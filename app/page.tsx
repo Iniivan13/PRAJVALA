@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { BadgeCheck, Quote, ThumbsUp } from "lucide-react";
+import { BadgeCheck, Quote } from "lucide-react";
 import { HeroSearch } from "@/components/landing/hero-search";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { LandingKpis } from "@/components/landing/landing-kpis";
 import { LandingSnapshot } from "@/components/landing/landing-snapshot";
 import { ProjectCard } from "@/components/projects/project-card";
+import { ReportEngagement } from "@/components/reports/report-engagement";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import {
@@ -460,11 +461,11 @@ export default function HomePage() {
                           </p>
                         </div>
                       </div>
-                      <span className="inline-flex items-center gap-1 border-2 border-pixel-line bg-white px-1.5 py-0.5 text-[10px] font-semibold text-pixel-line">
-                        <ThumbsUp size={10} aria-hidden="true" />
-                        {report.upvotes}
-                      </span>
                     </figcaption>
+                    <ReportEngagement
+                      reportId={report.id}
+                      baselineLikes={report.upvotes}
+                    />
                   </figure>
                 </Reveal>
               );

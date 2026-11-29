@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
+import { ReportEngagement } from "@/components/reports/report-engagement";
 import { CITIZEN_REPORTS, getProject, getRegion } from "@/lib/data";
 import type { Project, Suitability } from "@/types";
 import {
@@ -359,11 +360,7 @@ export function ReportsBoard() {
                   <p className="mt-0.5 pl-[18px] text-[9.5px] text-pixel-ink/65">
                     {project.location.district} · {region?.city}
                   </p>
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1 text-[9.5px] text-pixel-ink/65">
-                      <ThumbsUp size={9} aria-hidden="true" />
-                      {formatNumber(report.upvotes)} dukungan warga
-                    </span>
+                  <div className="mt-2 flex items-center justify-end gap-2">
                     <Link
                       href={`/proyek/${project.id}#validasi`}
                       className="inline-flex min-h-8 items-center gap-1 border-2 border-pixel-line bg-pixel-sun px-2 py-0.5 font-pixel text-[7px] uppercase text-pixel-line shadow-chip hover:-translate-y-0.5"
@@ -372,6 +369,11 @@ export function ReportsBoard() {
                       <ArrowRight size={10} aria-hidden="true" />
                     </Link>
                   </div>
+                  <ReportEngagement
+                    reportId={report.id}
+                    baselineLikes={report.upvotes}
+                    variant="board"
+                  />
                 </div>
               </article>
             );

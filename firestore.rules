@@ -196,6 +196,77 @@ service cloud.firestore {
         allow create, delete: if signedIn() && request.auth.uid == uid;
         allow update: if false;
       }
+
+      // Reaksi like/dislike real-time. Satu dokumen per warga per laporan;
+      // klien tidak pernah menulis penghitung agregat.
+      match /reactions/{uid} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+          && request.resource.data.value in ['like', 'dislike']
+          && request.resource.data.updatedAt == request.time;
+        allow update: if signedIn()
+          && request.auth.uid == uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'value',
+            'updatedAt'
+          ])
+          && request.resource.data.value in ['like', 'dislike']
+          && request.resource.data.updatedAt == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+
+      // Komentar publik pada laporan. Hanya penulis yang boleh membuat, dan
+      // hanya penulis atau admin yang boleh menghapus. Komentar tidak dapat
+      // diubah agar jejak diskusi tetap utuh.
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly([
+            'authorId',
+            'authorName',
+            'text',
+            'createdAt'
+          ])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() >= 3
+          && request.resource.data.authorName.size() <= 80
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 2
+          && request.resource.data.text.size() <= 600
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if signedIn() && (
+          resource.data.authorId == request.auth.uid || isAdmin()
+        );
+
+        match /reactions/{uid} {
+          allow read: if true;
+          allow create: if signedIn()
+            && request.auth.uid == uid
+            && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
+            && request.resource.data.value in ['like', 'dislike']
+            && request.resource.data.updatedAt == request.time;
+          allow update: if signedIn()
+            && request.auth.uid == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'value',
+              'updatedAt'
+            ])
+            && request.resource.data.value in ['like', 'dislike']
+            && request.resource.data.updatedAt == request.time;
+          allow delete: if signedIn() && request.auth.uid == uid;
+        }
+      }
+    }
+
+    // Angka dukungan historis untuk laporan statis. Hanya dapat dibaca publik;
+    // penulisan dilakukan lewat proses seed/admin, bukan dari klien.
+    match /reportStats/{reportId} {
+      allow read: if true;
+      allow write: if false;
     }
 
     // Daftar dukungan milik satu warga, dipakai untuk dasbor akun.
