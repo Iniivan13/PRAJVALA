@@ -15,6 +15,7 @@ import {
   type Unsubscribe,
 } from "firebase/firestore";
 import type { UserProfile } from "@/types";
+import { maskName } from "@/lib/utils";
 import { createFirebaseClient } from "@/utils/firebase/client";
 
 export type ReactionValue = "like" | "dislike";
@@ -269,7 +270,7 @@ export async function addComment(
 
   await addDoc(collection(client.db, "reports", reportId, "comments"), {
     authorId: user.id,
-    authorName: user.name,
+    authorName: maskName(user.name),
     text: text.trim(),
     createdAt: serverTimestamp(),
   });
