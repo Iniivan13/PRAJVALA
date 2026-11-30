@@ -1,2 +1,11 @@
-# Exclude backup ZIP
+# Local archive, never part of a deployment
 prajvala_backup.zip
+
+# Agent workspace and design scratch files
+.opencode/
+preview-design.html
+
+# Local environment files (Vercel injects Production env vars)
+.env
+.env.local
+.env.*.local
