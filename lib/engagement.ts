@@ -1,15 +1,15 @@
 import {
-  addDoc,
   collection,
-  deleteDoc,
   doc,
+  getDocs,
   onSnapshot,
   orderBy,
   query,
+  runTransaction,
   serverTimestamp,
-  setDoc,
   Timestamp,
-  type CollectionReference,
+  where,
+  writeBatch,
   type DocumentData,
   type DocumentReference,
   type Unsubscribe,
@@ -28,10 +28,11 @@ export interface ReactionSummary {
 
 export interface EngagementComment {
   id: string;
-  authorId: string;
   authorName: string;
   text: string;
   createdAt: Date | null;
+  /** Diisi hanya jika komentar milik penonton; tidak pernah memuat UID publik. */
+  isOwn?: boolean;
 }
 
 export interface EngagementBaseline {
@@ -60,46 +61,67 @@ function toDate(value: unknown): Date | null {
   return null;
 }
 
-function mapComment(id: string, data: DocumentData): EngagementComment {
+function mapComment(id: string, data: DocumentData, isOwn = false): EngagementComment {
   return {
     id,
-    authorId: typeof data.authorId === "string" ? data.authorId : "",
     authorName: typeof data.authorName === "string" ? data.authorName : "Warga",
     text: typeof data.text === "string" ? data.text : "",
     createdAt: toDate(data.createdAt),
+    isOwn,
   };
 }
 
-function subscribeReactionCollection(
-  target: CollectionReference,
-  uid: string | null,
+function subscribeReactionTarget(
+  statsRef: DocumentReference,
+  ownReactionRef: DocumentReference | null,
   onChange: (summary: ReactionSummary) => void,
 ): Unsubscribe {
-  return onSnapshot(
-    target,
+  let likes = 0;
+  let dislikes = 0;
+  let mine: ReactionValue | null = null;
+
+  const emit = () => onChange({ likes, dislikes, mine });
+
+  const unsubscribeStats = onSnapshot(
+    statsRef,
     (snapshot) => {
-      let likes = 0;
-      let dislikes = 0;
-      let mine: ReactionValue | null = null;
-
-      snapshot.forEach((item) => {
-        const value = item.data().value;
-        if (!isReactionValue(value)) return;
-        if (value === "like") likes += 1;
-        else dislikes += 1;
-        if (uid && item.id === uid) mine = value;
-      });
-
-      onChange({ likes, dislikes, mine });
+      const data = snapshot.data();
+      likes = typeof data?.likes === "number" ? data.likes : 0;
+      dislikes = typeof data?.dislikes === "number" ? data.dislikes : 0;
+      emit();
     },
-    () => onChange({ likes: 0, dislikes: 0, mine: null }),
+    () => {
+      likes = 0;
+      dislikes = 0;
+      emit();
+    },
   );
+
+  const unsubscribeOwn = ownReactionRef
+    ? onSnapshot(
+        ownReactionRef,
+        (snapshot) => {
+          const value = snapshot.data()?.value;
+          mine = isReactionValue(value) ? value : null;
+          emit();
+        },
+        () => {
+          mine = null;
+          emit();
+        },
+      )
+    : () => undefined;
+
+  return () => {
+    unsubscribeStats();
+    unsubscribeOwn();
+  };
 }
 
 /**
  * Statistik dasar laporan statis. Angka dukungan lama tetap dipertahankan
- * sebagai baseline, sementara reaksi baru disimpan per pengguna agar tidak
- * ada penghitung yang bisa dimanipulasi dari klien.
+ * sebagai baseline, sementara reaksi baru dihitung dari dokumen agregat
+ * publik agar reaksi per warga tidak membocorkan UID.
  */
 export function subscribeBaseline(
   reportId: string,
@@ -142,11 +164,18 @@ export function subscribeReportReactions(
     return () => undefined;
   }
 
-  return subscribeReactionCollection(
-    collection(client.db, "reports", reportId, "reactions"),
-    uid,
-    onChange,
+  const statsRef = doc(
+    client.db,
+    "reports",
+    reportId,
+    "reactionStats",
+    "summary",
   );
+  const ownReactionRef = uid
+    ? doc(client.db, "reports", reportId, "reactions", uid)
+    : null;
+
+  return subscribeReactionTarget(statsRef, ownReactionRef, onChange);
 }
 
 export function subscribeCommentReactions(
@@ -161,15 +190,33 @@ export function subscribeCommentReactions(
     return () => undefined;
   }
 
-  return subscribeReactionCollection(
-    collection(client.db, "reports", reportId, "comments", commentId, "reactions"),
-    uid,
-    onChange,
+  const statsRef = doc(
+    client.db,
+    "reports",
+    reportId,
+    "comments",
+    commentId,
+    "reactionStats",
+    "summary",
   );
+  const ownReactionRef = uid
+    ? doc(
+        client.db,
+        "reports",
+        reportId,
+        "comments",
+        commentId,
+        "reactions",
+        uid,
+      )
+    : null;
+
+  return subscribeReactionTarget(statsRef, ownReactionRef, onChange);
 }
 
 export function subscribeComments(
   reportId: string,
+  viewerId: string | null,
   onChange: (comments: EngagementComment[]) => void,
 ): Unsubscribe {
   const client = createFirebaseClient();
@@ -185,79 +232,146 @@ export function subscribeComments(
 
   return onSnapshot(
     commentsQuery,
-    (snapshot) => {
-      onChange(snapshot.docs.map((item) => mapComment(item.id, item.data())));
+    async (snapshot) => {
+      let owned = new Set<string>();
+      if (viewerId) {
+        try {
+          const privateComments = await getDocs(
+            query(
+              collection(client.db, "commentPrivate"),
+              where("authorId", "==", viewerId),
+              where("reportId", "==", reportId),
+            ),
+          );
+          owned = new Set(privateComments.docs.map((item) => item.id));
+        } catch {
+          owned = new Set();
+        }
+      }
+      onChange(
+        snapshot.docs.map((item) =>
+          mapComment(item.id, item.data(), owned.has(item.id)),
+        ),
+      );
     },
     () => onChange([]),
   );
 }
 
-function reactionRef(
+function reactionRefs(
   target: "report" | "comment",
   reportId: string,
   uid: string,
   commentId?: string,
-): DocumentReference {
+): { ownReactionRef: DocumentReference; statsRef: DocumentReference } {
   const client = createFirebaseClient();
   if (!client) throw new Error("Firebase belum dikonfigurasi.");
 
   if (target === "comment") {
     if (!commentId) throw new Error("Komentar tidak ditemukan.");
-    return doc(
-      client.db,
-      "reports",
-      reportId,
-      "comments",
-      commentId,
-      "reactions",
-      uid,
-    );
+    return {
+      ownReactionRef: doc(
+        client.db,
+        "reports",
+        reportId,
+        "comments",
+        commentId,
+        "reactions",
+        uid,
+      ),
+      statsRef: doc(
+        client.db,
+        "reports",
+        reportId,
+        "comments",
+        commentId,
+        "reactionStats",
+        "summary",
+      ),
+    };
   }
 
-  return doc(client.db, "reports", reportId, "reactions", uid);
+  return {
+    ownReactionRef: doc(client.db, "reports", reportId, "reactions", uid),
+    statsRef: doc(client.db, "reports", reportId, "reactionStats", "summary"),
+  };
 }
 
+/**
+ * Satu reaksi per warga disimpan di dokumen privat miliknya. Penghitung
+ * publik hanya berisi angka agregat, sehingga UID tidak pernah terekspos.
+ */
 async function toggleReaction(
-  ref: DocumentReference,
-  current: ReactionValue | null,
+  ownReactionRef: DocumentReference,
+  statsRef: DocumentReference,
   next: ReactionValue,
 ): Promise<void> {
-  if (current === next) {
-    await deleteDoc(ref);
-    return;
-  }
+  const client = createFirebaseClient();
+  if (!client) throw new Error("Firebase belum dikonfigurasi.");
 
-  await setDoc(ref, {
-    value: next,
-    updatedAt: serverTimestamp(),
+  await runTransaction(client.db, async (transaction) => {
+    const [reactionSnapshot, statsSnapshot] = await Promise.all([
+      transaction.get(ownReactionRef),
+      transaction.get(statsRef),
+    ]);
+
+    const previous = isReactionValue(reactionSnapshot.data()?.value)
+      ? (reactionSnapshot.data()?.value as ReactionValue)
+      : null;
+    const stats = statsSnapshot.data();
+    let likes = typeof stats?.likes === "number" ? stats.likes : 0;
+    let dislikes = typeof stats?.dislikes === "number" ? stats.dislikes : 0;
+
+    if (previous === "like") likes = Math.max(0, likes - 1);
+    if (previous === "dislike") dislikes = Math.max(0, dislikes - 1);
+
+    if (previous === next) {
+      transaction.delete(ownReactionRef);
+    } else {
+      if (next === "like") likes += 1;
+      else dislikes += 1;
+      transaction.set(ownReactionRef, {
+        value: next,
+        updatedAt: serverTimestamp(),
+      });
+    }
+
+    transaction.set(statsRef, {
+      likes,
+      dislikes,
+      updatedAt: serverTimestamp(),
+    });
   });
 }
 
 export async function setReportReaction(
   reportId: string,
   user: UserProfile,
-  current: ReactionValue | null,
+  _current: ReactionValue | null,
   next: ReactionValue,
 ): Promise<void> {
-  await toggleReaction(
-    reactionRef("report", reportId, user.id),
-    current,
-    next,
+  const { ownReactionRef, statsRef } = reactionRefs(
+    "report",
+    reportId,
+    user.id,
   );
+  await toggleReaction(ownReactionRef, statsRef, next);
 }
 
 export async function setCommentReaction(
   reportId: string,
   commentId: string,
   user: UserProfile,
-  current: ReactionValue | null,
+  _current: ReactionValue | null,
   next: ReactionValue,
 ): Promise<void> {
-  await toggleReaction(
-    reactionRef("comment", reportId, user.id, commentId),
-    current,
-    next,
+  const { ownReactionRef, statsRef } = reactionRefs(
+    "comment",
+    reportId,
+    user.id,
+    commentId,
   );
+  await toggleReaction(ownReactionRef, statsRef, next);
 }
 
 export async function addComment(
@@ -268,12 +382,21 @@ export async function addComment(
   const client = createFirebaseClient();
   if (!client) throw new Error("Firebase belum dikonfigurasi.");
 
-  await addDoc(collection(client.db, "reports", reportId, "comments"), {
-    authorId: user.id,
+  const commentRef = doc(
+    collection(client.db, "reports", reportId, "comments"),
+  );
+  const batch = writeBatch(client.db);
+  batch.set(commentRef, {
     authorName: maskName(user.name),
     text: text.trim(),
     createdAt: serverTimestamp(),
   });
+  batch.set(doc(client.db, "commentPrivate", commentRef.id), {
+    authorId: user.id,
+    reportId,
+    createdAt: serverTimestamp(),
+  });
+  await batch.commit();
 }
 
 export async function removeComment(
@@ -283,7 +406,8 @@ export async function removeComment(
   const client = createFirebaseClient();
   if (!client) throw new Error("Firebase belum dikonfigurasi.");
 
-  await deleteDoc(
-    doc(client.db, "reports", reportId, "comments", commentId),
-  );
+  const batch = writeBatch(client.db);
+  batch.delete(doc(client.db, "reports", reportId, "comments", commentId));
+  batch.delete(doc(client.db, "commentPrivate", commentId));
+  await batch.commit();
 }

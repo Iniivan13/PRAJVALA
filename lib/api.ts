@@ -1,17 +1,14 @@
 import {
-  addDoc,
   collection,
-  deleteDoc,
   doc,
   getDoc,
   getDocs,
   increment,
   query,
   runTransaction,
-  setDoc,
   Timestamp,
-  updateDoc,
   where,
+  writeBatch,
   type DocumentData,
 } from "firebase/firestore";
 import type {
@@ -49,14 +46,14 @@ type StoredReport = NewReportInput & {
   id: string;
   createdAt: string;
   upvotes: number;
-  authorId?: string;
   regionId: string;
   verified: boolean;
   official: boolean;
   moderationStatus: ModerationStatus;
   moderationNote?: string;
   moderatedAt?: string;
-  moderatedBy?: string;
+  /** Hanya diisi dari dokumen privat milik penonton; tidak pernah publik. */
+  isOwn?: boolean;
 };
 
 const NOT_CONFIGURED =
@@ -91,7 +88,6 @@ function mapReport(id: string, data: DocumentData): StoredReport {
     id,
     projectId: typeof data.projectId === "string" ? data.projectId : "",
     author: typeof data.authorName === "string" ? data.authorName : "Warga Anonim",
-    authorId: typeof data.authorId === "string" ? data.authorId : undefined,
     suitability: data.suitability as Suitability,
     rating: typeof data.rating === "number" ? data.rating : 0,
     comment: typeof data.comment === "string" ? data.comment : "",
@@ -110,9 +106,29 @@ function mapReport(id: string, data: DocumentData): StoredReport {
       typeof data.moderationNote === "string" ? data.moderationNote : undefined,
     moderatedAt:
       typeof data.moderatedAt !== "undefined" ? toIso(data.moderatedAt) : undefined,
-    moderatedBy:
-      typeof data.moderatedBy === "string" ? data.moderatedBy : undefined,
   };
+}
+
+/**
+ * Pemilik laporan disimpan di koleksi privat. Fungsi ini hanya mengembalikan
+ * ID laporan milik penonton, bukan UID siapa pun.
+ */
+async function loadOwnedReportIds(
+  client: NonNullable<ReturnType<typeof createFirebaseClient>>,
+  viewerId: string | undefined,
+): Promise<Set<string>> {
+  if (!viewerId) return new Set();
+  try {
+    const owned = await getDocs(
+      query(
+        collection(client.db, "reportPrivate"),
+        where("authorId", "==", viewerId),
+      ),
+    );
+    return new Set(owned.docs.map((item) => item.id));
+  } catch {
+    return new Set();
+  }
 }
 
 function sortNewestFirst(reports: StoredReport[]): StoredReport[] {
@@ -122,25 +138,42 @@ function sortNewestFirst(reports: StoredReport[]): StoredReport[] {
 }
 
 export const prajvalaApi = {
-  async getReports(projectId: string): Promise<StoredReport[]> {
+  async getReports(
+    projectId: string,
+    viewerId?: string,
+  ): Promise<StoredReport[]> {
     const client = createFirebaseClient();
     if (!client) return [];
 
-    const snapshot = await getDocs(
-      query(collection(client.db, "reports"), where("projectId", "==", projectId)),
-    );
+    const [snapshot, ownedIds] = await Promise.all([
+      getDocs(
+        query(collection(client.db, "reports"), where("projectId", "==", projectId)),
+      ),
+      loadOwnedReportIds(client, viewerId),
+    ]);
 
     return sortNewestFirst(
-      snapshot.docs.map((item) => mapReport(item.id, item.data())),
+      snapshot.docs.map((item) => ({
+        ...mapReport(item.id, item.data()),
+        isOwn: ownedIds.has(item.id),
+      })),
     );
   },
 
-  async getAllReports(): Promise<StoredReport[]> {
+  async getAllReports(viewerId?: string): Promise<StoredReport[]> {
     const client = createFirebaseClient();
     if (!client) return [];
 
-    const snapshot = await getDocs(collection(client.db, "reports"));
-    return sortNewestFirst(snapshot.docs.map((item) => mapReport(item.id, item.data())));
+    const [snapshot, ownedIds] = await Promise.all([
+      getDocs(collection(client.db, "reports")),
+      loadOwnedReportIds(client, viewerId),
+    ]);
+    return sortNewestFirst(
+      snapshot.docs.map((item) => ({
+        ...mapReport(item.id, item.data()),
+        isOwn: ownedIds.has(item.id),
+      })),
+    );
   },
 
   async submitReport(input: NewReportInput): Promise<StoredReport> {
@@ -149,9 +182,13 @@ export const prajvalaApi = {
     const maskedAuthor = maskName(rawAuthor);
     const safeAuthorName = maskedAuthor.length >= 3 ? maskedAuthor : "Warga Anonim";
 
+    const uid = client.auth.currentUser?.uid;
+    if (!uid) {
+      throw new Error("Masuk ke akun Anda terlebih dahulu untuk mengirim laporan.");
+    }
+
     const payload = {
       projectId: input.projectId,
-      authorId: client.auth.currentUser?.uid ?? null,
       authorName: safeAuthorName,
       suitability: input.suitability,
       rating: input.rating,
@@ -165,8 +202,15 @@ export const prajvalaApi = {
     };
 
     try {
-      const created = await addDoc(collection(client.db, "reports"), payload);
-      return mapReport(created.id, payload);
+      const reportRef = doc(collection(client.db, "reports"));
+      const batch = writeBatch(client.db);
+      batch.set(reportRef, payload);
+      batch.set(doc(client.db, "reportPrivate", reportRef.id), {
+        authorId: uid,
+        createdAt: Timestamp.now(),
+      });
+      await batch.commit();
+      return { ...mapReport(reportRef.id, payload), isOwn: true };
     } catch (error) {
       throw new Error(
         error instanceof Error && error.message.includes("permission")
@@ -195,7 +239,6 @@ export const prajvalaApi = {
 
     const payload = {
       projectId: input.projectId,
-      authorId: uid,
       authorName: "Tim PRAJVALA",
       suitability: input.suitability,
       rating: input.rating,
@@ -207,13 +250,20 @@ export const prajvalaApi = {
       official: true,
       moderationStatus: "verified" as ModerationStatus,
       moderatedAt: Timestamp.now(),
-      moderatedBy: uid,
       createdAt: Timestamp.now(),
     };
 
     try {
-      const created = await addDoc(collection(client.db, "reports"), payload);
-      return mapReport(created.id, payload);
+      const reportRef = doc(collection(client.db, "reports"));
+      const batch = writeBatch(client.db);
+      batch.set(reportRef, payload);
+      batch.set(doc(client.db, "reportPrivate", reportRef.id), {
+        authorId: uid,
+        moderatedBy: uid,
+        createdAt: Timestamp.now(),
+      });
+      await batch.commit();
+      return mapReport(reportRef.id, payload);
     } catch (error) {
       throw new Error(
         error instanceof Error && error.message.includes("permission")
@@ -235,13 +285,14 @@ export const prajvalaApi = {
     }
 
     try {
-      await updateDoc(doc(client.db, "reports", reportId), {
+      const batch = writeBatch(client.db);
+      batch.update(doc(client.db, "reports", reportId), {
         verified: status === "verified",
         moderationStatus: status,
         moderationNote: note?.trim() ? note.trim() : null,
         moderatedAt: Timestamp.now(),
-        moderatedBy: uid,
       });
+      await batch.commit();
     } catch (error) {
       throw new Error(
         error instanceof Error && error.message.includes("permission")
@@ -329,7 +380,10 @@ export const prajvalaApi = {
     }
 
     try {
-      await deleteDoc(doc(client.db, "reports", reportId));
+      const batch = writeBatch(client.db);
+      batch.delete(doc(client.db, "reports", reportId));
+      batch.delete(doc(client.db, "reportPrivate", reportId));
+      await batch.commit();
       return true;
     } catch (error) {
       throw new Error(
@@ -341,7 +395,7 @@ export const prajvalaApi = {
   },
 
   toFeedItem(stored: StoredReport, currentUserId?: string): CitizenReport {
-    const isOwn = Boolean(currentUserId && stored.authorId === currentUserId);
+    const isOwn = Boolean(currentUserId && stored.isOwn);
     const displayAuthor = stored.official
       ? stored.author || "Tim PRAJVALA"
       : maskName(stored.author ?? "Warga Anonim");
@@ -350,7 +404,6 @@ export const prajvalaApi = {
       id: stored.id,
       projectId: stored.projectId,
       author: displayAuthor,
-      authorId: stored.authorId,
       initials: initialsFor(displayAuthor),
       verified: stored.verified,
       suitability: stored.suitability,
@@ -366,7 +419,6 @@ export const prajvalaApi = {
       moderationStatus: stored.moderationStatus,
       moderationNote: stored.moderationNote,
       moderatedAt: stored.moderatedAt,
-      moderatedBy: stored.moderatedBy,
     };
   },
 };
@@ -424,11 +476,21 @@ export async function getAccountData(
   let remoteVotes = 0;
 
   if (client && user.source === "firebase") {
-    const snapshot = await getDocs(
-      query(collection(client.db, "reports"), where("authorId", "==", user.id)),
+    const owned = await getDocs(
+      query(
+        collection(client.db, "reportPrivate"),
+        where("authorId", "==", user.id),
+      ),
     );
+
+    const reportDocs = await Promise.all(
+      owned.docs.map((item) => getDoc(doc(client.db, "reports", item.id))),
+    );
+
     remoteReports = sortNewestFirst(
-      snapshot.docs.map((item) => mapReport(item.id, item.data())),
+      reportDocs
+        .filter((item) => item.exists())
+        .map((item) => ({ ...mapReport(item.id, item.data()), isOwn: true })),
     );
 
     const votesSnapshot = await getDocs(

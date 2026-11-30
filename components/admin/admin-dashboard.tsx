@@ -180,7 +180,7 @@ export function AdminDashboard() {
     setLoadingReports(true);
     setLoadError("");
     try {
-      const stored = await prajvalaApi.getAllReports();
+      const stored = await prajvalaApi.getAllReports(user?.id);
       setReports(stored.map((item) => prajvalaApi.toFeedItem(item, user?.id)));
     } catch {
       setLoadError(

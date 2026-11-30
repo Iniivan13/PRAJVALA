@@ -159,7 +159,7 @@ function CommentRow({
 
   const canDelete =
     Boolean(currentUser) &&
-    (comment.authorId === currentUser?.id || currentUser?.role === "admin");
+    (Boolean(comment.isOwn) || currentUser?.role === "admin");
   const maskedName = maskName(comment.authorName);
 
   return (
@@ -281,8 +281,8 @@ export function ReportEngagement({
   }, [reportId, user?.id]);
 
   useEffect(() => {
-    return subscribeComments(reportId, setComments);
-  }, [reportId]);
+    return subscribeComments(reportId, user?.id ?? null, setComments);
+  }, [reportId, user?.id]);
 
   async function react(next: ReactionValue) {
     if (!user) {

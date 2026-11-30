@@ -79,7 +79,7 @@ export function ValidationSection({ project }: { project: Project }) {
     setLoading(true);
 
     prajvalaApi
-      .getReports(project.id)
+      .getReports(project.id, user?.id)
       .then(async (stored) => {
         if (cancelled) return;
         const mapped = stored.map((item) => prajvalaApi.toFeedItem(item, user?.id));

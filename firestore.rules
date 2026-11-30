@@ -85,6 +85,8 @@ service cloud.firestore {
     }
 
     // Laporan warga: dapat dibaca publik, ditulis oleh warga yang masuk.
+    // Pemilik laporan (UID) tidak pernah disimpan di dokumen publik; UID hanya
+    // ada di `reportPrivate/{reportId}` yang hanya dapat dibaca pemilik/admin.
     match /reports/{reportId} {
       allow read: if true;
 
@@ -93,7 +95,30 @@ service cloud.firestore {
       // Admin: boleh menerbitkan bukti resmi dengan foto wajib.
       allow create: if signedIn() && (
         (
-          request.resource.data.authorId == request.auth.uid
+          request.resource.data.keys().hasOnly([
+            'projectId',
+            'authorName',
+            'suitability',
+            'rating',
+            'comment',
+            'photoUrl',
+            'regionId',
+            'upvoteCount',
+            'verified',
+            'moderationStatus',
+            'createdAt',
+            'official'
+          ])
+          && request.resource.data.projectId is string
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() >= 3
+          && request.resource.data.authorName.size() <= 80
+          && existsAfter(
+            /databases/$(database)/documents/reportPrivate/$(reportId)
+          )
+          && getAfter(
+            /databases/$(database)/documents/reportPrivate/$(reportId)
+          ).data.authorId == request.auth.uid
           && request.resource.data.upvoteCount == 0
           && request.resource.data.comment is string
           && request.resource.data.comment.size() >= 20
@@ -124,7 +149,32 @@ service cloud.firestore {
         )
         || (
           isAdmin()
-          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.keys().hasOnly([
+            'projectId',
+            'authorName',
+            'suitability',
+            'rating',
+            'comment',
+            'photoUrl',
+            'regionId',
+            'upvoteCount',
+            'verified',
+            'moderationStatus',
+            'createdAt',
+            'official',
+            'moderationNote',
+            'moderatedAt'
+          ])
+          && request.resource.data.projectId is string
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() >= 3
+          && request.resource.data.authorName.size() <= 80
+          && existsAfter(
+            /databases/$(database)/documents/reportPrivate/$(reportId)
+          )
+          && getAfter(
+            /databases/$(database)/documents/reportPrivate/$(reportId)
+          ).data.authorId == request.auth.uid
           && request.resource.data.upvoteCount == 0
           && request.resource.data.comment is string
           && request.resource.data.comment.size() >= 20
@@ -173,8 +223,7 @@ service cloud.firestore {
             'verified',
             'moderationStatus',
             'moderationNote',
-            'moderatedAt',
-            'moderatedBy'
+            'moderatedAt'
           ])
           && request.resource.data.moderationStatus in [
             'pending',
@@ -187,20 +236,26 @@ service cloud.firestore {
         )
       );
 
-      allow delete: if (signedIn() && resource.data.authorId == request.auth.uid)
+      allow delete: if (
+        signedIn()
+        && exists(/databases/$(database)/documents/reportPrivate/$(reportId))
+        && get(/databases/$(database)/documents/reportPrivate/$(reportId))
+          .data.authorId == request.auth.uid
+      )
         || canModerateReport(resource.data.regionId);
 
-      // Satu dokumen suara per warga per laporan.
+      // Satu dokumen suara per warga per laporan. Daftar suara tidak boleh
+      // dibaca publik karena ID dokumennya adalah UID.
       match /votes/{uid} {
-        allow read: if true;
+        allow read: if signedIn() && request.auth.uid == uid;
         allow create, delete: if signedIn() && request.auth.uid == uid;
         allow update: if false;
       }
 
-      // Reaksi like/dislike real-time. Satu dokumen per warga per laporan;
-      // klien tidak pernah menulis penghitung agregat.
+      // Reaksi like/dislike. Dokumen reaksi per warga hanya dapat dibaca
+      // pemiliknya; angka agregat disimpan pada `reactionStats/summary`.
       match /reactions/{uid} {
-        allow read: if true;
+        allow read: if signedIn() && request.auth.uid == uid;
         allow create: if signedIn()
           && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
@@ -217,33 +272,132 @@ service cloud.firestore {
         allow delete: if signedIn() && request.auth.uid == uid;
       }
 
-      // Komentar publik pada laporan. Hanya penulis yang boleh membuat, dan
-      // hanya penulis atau admin yang boleh menghapus. Komentar tidak dapat
-      // diubah agar jejak diskusi tetap utuh.
+      function reportReactionBefore() {
+        return exists(
+          /databases/$(database)/documents/reports/$(reportId)/reactions/$(request.auth.uid)
+        )
+          ? get(
+              /databases/$(database)/documents/reports/$(reportId)/reactions/$(request.auth.uid)
+            ).data.value
+          : null;
+      }
+
+      function reportReactionAfter() {
+        return existsAfter(
+          /databases/$(database)/documents/reports/$(reportId)/reactions/$(request.auth.uid)
+        )
+          ? getAfter(
+              /databases/$(database)/documents/reports/$(reportId)/reactions/$(request.auth.uid)
+            ).data.value
+          : null;
+      }
+
+      function likeDelta(before, after) {
+        return (after == 'like' ? 1 : 0) - (before == 'like' ? 1 : 0);
+      }
+
+      function dislikeDelta(before, after) {
+        return (after == 'dislike' ? 1 : 0) - (before == 'dislike' ? 1 : 0);
+      }
+
+      match /reactionStats/{statsId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && statsId == 'summary'
+          && request.resource.data.keys().hasOnly(['likes', 'dislikes', 'updatedAt'])
+          && request.resource.data.likes is int
+          && request.resource.data.dislikes is int
+          && request.resource.data.likes >= 0
+          && request.resource.data.dislikes >= 0
+          && request.resource.data.updatedAt == request.time
+          && (
+            (
+              reportReactionAfter() == 'like'
+              && request.resource.data.likes == 1
+              && request.resource.data.dislikes == 0
+            )
+            || (
+              reportReactionAfter() == 'dislike'
+              && request.resource.data.likes == 0
+              && request.resource.data.dislikes == 1
+            )
+          );
+        allow update: if signedIn()
+          && statsId == 'summary'
+          && request.resource.data.keys().hasOnly(['likes', 'dislikes', 'updatedAt'])
+          && request.resource.data.likes is int
+          && request.resource.data.dislikes is int
+          && request.resource.data.updatedAt == request.time
+          && request.resource.data.likes
+            == resource.data.likes + likeDelta(reportReactionBefore(), reportReactionAfter())
+          && request.resource.data.dislikes
+            == resource.data.dislikes + dislikeDelta(reportReactionBefore(), reportReactionAfter())
+          && request.resource.data.likes >= 0
+          && request.resource.data.dislikes >= 0;
+        allow delete: if false;
+      }
+
+      // Komentar publik pada laporan. Penulis disimpan di `commentPrivate` agar
+      // UID tidak terekspos. Hanya penulis yang boleh membuat, dan hanya
+      // penulis atau admin yang boleh menghapus. Komentar tidak dapat diubah.
       match /comments/{commentId} {
         allow read: if true;
         allow create: if signedIn()
           && request.resource.data.keys().hasOnly([
-            'authorId',
             'authorName',
             'text',
             'createdAt'
           ])
-          && request.resource.data.authorId == request.auth.uid
           && request.resource.data.authorName is string
           && request.resource.data.authorName.size() >= 3
           && request.resource.data.authorName.size() <= 80
           && request.resource.data.text is string
           && request.resource.data.text.size() >= 2
           && request.resource.data.text.size() <= 600
-          && request.resource.data.createdAt == request.time;
+          && request.resource.data.createdAt == request.time
+          && existsAfter(
+            /databases/$(database)/documents/commentPrivate/$(commentId)
+          )
+          && getAfter(
+            /databases/$(database)/documents/commentPrivate/$(commentId)
+          ).data.authorId == request.auth.uid
+          && getAfter(
+            /databases/$(database)/documents/commentPrivate/$(commentId)
+          ).data.reportId == reportId;
         allow update: if false;
-        allow delete: if signedIn() && (
-          resource.data.authorId == request.auth.uid || isAdmin()
-        );
+        allow delete: if isAdmin()
+          || (
+            signedIn()
+            && exists(
+              /databases/$(database)/documents/commentPrivate/$(commentId)
+            )
+            && get(
+              /databases/$(database)/documents/commentPrivate/$(commentId)
+            ).data.authorId == request.auth.uid
+          );
+
+        function commentReactionBefore() {
+          return exists(
+            /databases/$(database)/documents/reports/$(reportId)/comments/$(commentId)/reactions/$(request.auth.uid)
+          )
+            ? get(
+                /databases/$(database)/documents/reports/$(reportId)/comments/$(commentId)/reactions/$(request.auth.uid)
+              ).data.value
+            : null;
+        }
+
+        function commentReactionAfter() {
+          return existsAfter(
+            /databases/$(database)/documents/reports/$(reportId)/comments/$(commentId)/reactions/$(request.auth.uid)
+          )
+            ? getAfter(
+                /databases/$(database)/documents/reports/$(reportId)/comments/$(commentId)/reactions/$(request.auth.uid)
+              ).data.value
+            : null;
+        }
 
         match /reactions/{uid} {
-          allow read: if true;
+          allow read: if signedIn() && request.auth.uid == uid;
           allow create: if signedIn()
             && request.auth.uid == uid
             && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
@@ -259,7 +413,96 @@ service cloud.firestore {
             && request.resource.data.updatedAt == request.time;
           allow delete: if signedIn() && request.auth.uid == uid;
         }
+
+        match /reactionStats/{statsId} {
+          allow read: if true;
+          allow create: if signedIn()
+            && statsId == 'summary'
+            && request.resource.data.keys().hasOnly([
+              'likes',
+              'dislikes',
+              'updatedAt'
+            ])
+            && request.resource.data.likes is int
+            && request.resource.data.dislikes is int
+            && request.resource.data.likes >= 0
+            && request.resource.data.dislikes >= 0
+            && request.resource.data.updatedAt == request.time
+            && (
+              (
+                commentReactionAfter() == 'like'
+                && request.resource.data.likes == 1
+                && request.resource.data.dislikes == 0
+              )
+              || (
+                commentReactionAfter() == 'dislike'
+                && request.resource.data.likes == 0
+                && request.resource.data.dislikes == 1
+              )
+            );
+          allow update: if signedIn()
+            && statsId == 'summary'
+            && request.resource.data.keys().hasOnly([
+              'likes',
+              'dislikes',
+              'updatedAt'
+            ])
+            && request.resource.data.likes is int
+            && request.resource.data.dislikes is int
+            && request.resource.data.updatedAt == request.time
+            && request.resource.data.likes
+              == resource.data.likes + likeDelta(commentReactionBefore(), commentReactionAfter())
+            && request.resource.data.dislikes
+              == resource.data.dislikes + dislikeDelta(commentReactionBefore(), commentReactionAfter())
+            && request.resource.data.likes >= 0
+            && request.resource.data.dislikes >= 0;
+          allow delete: if false;
+        }
       }
+    }
+
+    // Pemilik laporan dan moderator. Dipisahkan dari dokumen publik supaya UID
+    // tidak dapat dibaca sembarang orang.
+    match /reportPrivate/{reportId} {
+      allow read: if signedIn() && (
+        resource.data.authorId == request.auth.uid || isAdmin()
+      );
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'authorId',
+          'moderatedBy',
+          'createdAt'
+        ])
+        && request.resource.data.authorId == request.auth.uid
+        && (
+          !('moderatedBy' in request.resource.data)
+          || request.resource.data.moderatedBy == request.auth.uid
+        );
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (
+          signedIn() && resource.data.authorId == request.auth.uid
+        );
+    }
+
+    // Pemilik komentar. Nama tampilan tetap publik, UID hanya di sini.
+    match /commentPrivate/{commentId} {
+      allow read: if signedIn() && (
+        resource.data.authorId == request.auth.uid || isAdmin()
+      );
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+          'authorId',
+          'reportId',
+          'createdAt'
+        ])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.reportId is string;
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (
+          signedIn() && resource.data.authorId == request.auth.uid
+        );
     }
 
     // Angka dukungan historis untuk laporan statis. Hanya dapat dibaca publik;
