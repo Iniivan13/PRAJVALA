@@ -33,3 +33,6 @@ Thumbs.db
 
 # Generated DJPK upload payload (derived from snapshots)
 data/djpk/firestore-docs.json
+
+# Local agent skill workspace (kept on disk, not part of the product repo)
+.agents/
