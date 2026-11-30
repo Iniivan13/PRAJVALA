@@ -6,7 +6,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Dashboard Anggaran",
   description:
-    "Visualisasi realisasi APBD, APBDes, dan Dana Desa: pagu vs realisasi, komposisi sektor, serta rincian RAB dan LPJ dengan indikator kewajaran harga.",
+    "Visualisasi pagu dan realisasi anggaran wilayah serta rincian RAB/LPJ dari dataset demonstrasi, dengan penanda sumber dan indikator kewajaran harga.",
   path: "/anggaran",
 });
 

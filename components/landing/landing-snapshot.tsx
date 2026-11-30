@@ -6,10 +6,11 @@ import { useRegion } from "@/components/providers/region-provider";
 import { SectorDonut } from "@/components/charts/sector-donut";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { SourceBadge } from "@/components/ui/source-badge";
 import { STATUS_STYLES } from "@/components/ui/status-badge";
 import { Reveal } from "@/components/ui/reveal";
 import { SpriteBudget, SpriteQuest } from "@/components/ui/pixel-sprites";
-import { getProjectsForRegion } from "@/lib/data";
+import { REGIONS, getProjectsForRegion } from "@/lib/data";
 import {
   formatCompactIDR,
   formatNumber,
@@ -63,6 +64,9 @@ export function LandingSnapshot() {
                   <h3 className="mt-2 font-pixel text-[11px] uppercase leading-[1.8] text-pixel-line">
                     Ke mana dana mengalir?
                   </h3>
+                  <div className="mt-2">
+                    <SourceBadge source="demonstration" compact />
+                  </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-white px-2 py-1 text-[10px] font-semibold text-pixel-line shadow-chip">
                   <MapPin size={10} aria-hidden="true" />
@@ -124,6 +128,9 @@ export function LandingSnapshot() {
                   </span>
                   <span className="font-pixel text-[7px] uppercase text-ink-600">TA 2026</span>
                 </div>
+                <div className="mt-2 flex items-center gap-2">
+                  <SourceBadge source="demonstration" compact />
+                </div>
 
                 <h3 className="mt-3.5 font-pixel text-[10px] uppercase leading-[1.8]">
                   {activeRegion
@@ -133,7 +140,7 @@ export function LandingSnapshot() {
                 <p className="mt-2.5 text-[11.5px] leading-relaxed text-pixel-ink/85">
                   {activeRegion
                     ? activeRegion.description
-                    : "Tiga wilayah percontohan memperlihatkan bagaimana anggaran publik dapat dipantau dan diverifikasi bersama warga."}
+                    : `${REGIONS.length} wilayah percontohan memperlihatkan bagaimana anggaran publik dapat dipantau dan diverifikasi bersama warga.`}
                 </p>
 
                 <div className="mt-4 flex items-center gap-2.5 border-[3px] border-pixel-line bg-white px-2.5 py-2">

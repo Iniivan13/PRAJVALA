@@ -1,54 +1,48 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  formatCompactIDR,
-  formatIDR,
-  formatNumber,
-  formatPercent,
-} from "@/lib/utils";
-
-type CountFormat = "compactCurrency" | "currency" | "percent" | "number" | "score";
+import { formatMetricValue, type MetricFormat } from "@/lib/utils";
 
 interface CountUpProps {
   value: number;
-  format?: CountFormat;
+  format?: MetricFormat;
   decimals?: number;
   duration?: number;
   className?: string;
   prefix?: string;
   suffix?: string;
+  /**
+   * Animasi dimatikan secara default. Nilai finansial tidak boleh pernah
+   * dirender sebagai 0 saat SSR/hydration.
+   */
+  animate?: boolean;
 }
 
-function renderValue(value: number, format: CountFormat, decimals?: number): string {
-  switch (format) {
-    case "compactCurrency":
-      return formatCompactIDR(value);
-    case "currency":
-      return formatIDR(value);
-    case "percent":
-      return formatPercent(value, decimals ?? 1);
-    case "score":
-      return formatNumber(value, decimals ?? 0);
-    case "number":
-    default:
-      return formatNumber(value, decimals ?? 0);
-  }
-}
-
+/**
+ * Angka metrik yang aman untuk SSR.
+ *
+ * Render pertama selalu memakai nilai final. Jika `animate` diaktifkan, animasi
+ * dimulai dari 90% nilai (bukan 0) agar tidak pernah menampilkan angka palsu.
+ */
 export function CountUp({
   value,
   format = "number",
   decimals,
-  duration = 1200,
+  duration = 700,
   className,
-  prefix,
-  suffix,
+  prefix = "",
+  suffix = "",
+  animate = false,
 }: CountUpProps) {
-  const [display, setDisplay] = useState(0);
+  const [display, setDisplay] = useState(value);
   const frameRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (!animate) {
+      setDisplay(value);
+      return;
+    }
+
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -58,30 +52,37 @@ export function CountUp({
       return;
     }
 
+    const startValue = value === 0 ? 0 : value * 0.9;
     const start = performance.now();
-    const animate = (now: number) => {
+
+    const tick = (now: number) => {
       const progress = Math.min((now - start) / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplay(value * eased);
+      setDisplay(startValue + (value - startValue) * eased);
       if (progress < 1) {
-        frameRef.current = requestAnimationFrame(animate);
+        frameRef.current = requestAnimationFrame(tick);
       }
     };
-    frameRef.current = requestAnimationFrame(animate);
+
+    frameRef.current = requestAnimationFrame(tick);
 
     return () => {
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
-  }, [value, duration]);
+  }, [value, duration, animate]);
 
-  const finalLabel = `${prefix ?? ""}${renderValue(value, format, decimals)}${suffix ?? ""}`;
+  const finalLabel = `${prefix}${formatMetricValue(
+    value,
+    format,
+    decimals,
+    suffix,
+  )}`;
 
   return (
     <span className={className} aria-label={finalLabel}>
       <span aria-hidden="true" className="tabular">
         {prefix}
-        {renderValue(display, format, decimals)}
-        {suffix}
+        {formatMetricValue(display, format, decimals, suffix)}
       </span>
     </span>
   );

@@ -1,14 +1,13 @@
 import type { LucideIcon } from "lucide-react";
 import { ArrowDownRight, ArrowUpRight } from "lucide-react";
-import { CountUp } from "@/components/ui/count-up";
-import { cn } from "@/lib/utils";
+import { SourceBadge } from "@/components/ui/source-badge";
+import { cn, formatMetricValue, type MetricFormat } from "@/lib/utils";
+import type { DataSource } from "@/types";
 
 /**
  * Inventory-style stat slot.
  *
- * The reference presents achievements as backpack slots: a small icon plate, a
- * large pixel counter, and a label. This component keeps that shape and repurposes
- * it for budget indicators.
+ * Nilai dirender final di server. Tidak ada CountUp yang memulai dari 0.
  */
 const TONES = {
   navy: { plate: "bg-navy-soft text-navy" },
@@ -22,8 +21,8 @@ type Tone = keyof typeof TONES;
 
 interface KpiCardProps {
   label: string;
-  value: number;
-  format?: "compactCurrency" | "currency" | "percent" | "number" | "score";
+  value: number | null;
+  format?: MetricFormat;
   decimals?: number;
   icon: LucideIcon;
   tone?: Tone;
@@ -32,6 +31,12 @@ interface KpiCardProps {
   deltaDirection?: "up" | "down" | "neutral";
   suffix?: string;
   className?: string;
+  /** Badge sumber wajib untuk komponen angka. */
+  source?: DataSource;
+  /** Label cakupan, mis. "Alokasi wilayah · demo". */
+  scope?: string;
+  asOf?: string;
+  emptyLabel?: string;
 }
 
 export function KpiCard({
@@ -46,9 +51,17 @@ export function KpiCard({
   deltaDirection = "up",
   suffix,
   className,
+  source,
+  scope,
+  asOf,
+  emptyLabel = "Belum tersedia",
 }: KpiCardProps) {
   const style = TONES[tone];
   const DeltaIcon = deltaDirection === "down" ? ArrowDownRight : ArrowUpRight;
+  const rendered =
+    value === null || value === undefined
+      ? emptyLabel
+      : formatMetricValue(value, format, decimals, suffix);
 
   return (
     <div
@@ -72,13 +85,20 @@ export function KpiCard({
       </div>
 
       <div className="mt-3 whitespace-nowrap font-pixel text-[10px] uppercase leading-[1.5] text-pixel-line min-[380px]:text-[12px] sm:text-[16px] xl:text-[18px]">
-        <CountUp
-          value={value}
-          format={format}
-          decimals={decimals}
-          suffix={suffix}
-        />
+        {rendered}
       </div>
+
+      {(source || scope) && (
+        <div className="mt-2 flex flex-wrap items-center gap-1.5">
+          {source ? <SourceBadge source={source} compact /> : null}
+          {scope ? (
+            <span className="text-[9px] leading-snug text-pixel-ink/60">
+              {scope}
+              {asOf ? ` · ${asOf}` : ""}
+            </span>
+          ) : null}
+        </div>
+      )}
 
       <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
         {delta ? (

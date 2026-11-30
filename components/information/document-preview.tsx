@@ -101,6 +101,40 @@ export function DocumentPreview({ doc, regionName, onClose }: DocumentPreviewPro
                   { label: "Kategori", value: doc.category, mono: false },
                   { label: "Wilayah", value: regionName, mono: false },
                   { label: "Tahun anggaran", value: String(doc.year), mono: true },
+                  {
+                    label: "Institusi",
+                    value: doc.issuingInstitution ?? "Belum tercatat",
+                    mono: false,
+                  },
+                  {
+                    label: "Nomor dokumen",
+                    value: doc.documentNumber ?? "Belum tercatat",
+                    mono: true,
+                  },
+                  {
+                    label: "Halaman rujukan",
+                    value: doc.pageReference ?? "Belum tercatat",
+                    mono: true,
+                  },
+                  {
+                    label: "Tanggal diambil",
+                    value: doc.retrievedAt
+                      ? formatDateLong(doc.retrievedAt)
+                      : "Belum tercatat",
+                    mono: false,
+                  },
+                  {
+                    label: "Status verifikasi",
+                    value:
+                      doc.verificationStatus === "verified"
+                        ? "Terverifikasi"
+                        : doc.verificationStatus === "partially_verified"
+                          ? "Verifikasi parsial"
+                          : doc.verificationStatus === "pending"
+                            ? "Menunggu verifikasi"
+                            : "Belum diverifikasi",
+                    mono: false,
+                  },
                 ].map((row) => (
                   <div
                     key={row.label}
@@ -146,6 +180,21 @@ export function DocumentPreview({ doc, regionName, onClose }: DocumentPreviewPro
                   ))}
                 </ol>
               </div>
+
+              {doc.sourceUrl ? (
+                <a
+                  href={doc.sourceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 inline-flex min-h-8 items-center gap-1.5 border-2 border-pixel-line bg-white px-2 py-1 font-pixel text-[6.5px] uppercase text-pixel-wood-cta shadow-chip hover:bg-pixel-sun"
+                >
+                  Buka dokumen sumber
+                </a>
+              ) : (
+                <p className="mt-3 border-2 border-amber-300 bg-amber-50 px-2 py-1.5 text-[9.5px] text-amber-900">
+                  Tautan sumber resmi belum tersedia untuk dokumen demo ini.
+                </p>
+              )}
 
               <div className="mt-3 border-2 border-pixel-line/40 bg-white p-2.5">
                 <p className="flex items-center gap-1.5 font-pixel text-[6px] uppercase leading-[1.7] text-ink-600">

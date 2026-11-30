@@ -25,7 +25,8 @@ import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useRegion } from "@/components/providers/region-provider";
-import { PROJECTS, REGIONS, TOTAL_CITIZEN_REPORTS } from "@/lib/data";
+import { getPlatformMetrics } from "@/lib/aggregation";
+import { REGIONS } from "@/lib/data";
 import { cn, formatNumber, initialsFor } from "@/lib/utils";
 import {
   checkFirebaseReady,
@@ -95,6 +96,7 @@ const BENEFITS = [
  */
 export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   const copy = COPY[mode];
+  const platform = getPlatformMetrics();
   const target = safeRedirect(redirectTo);
   const router = useRouter();
   const { user, login, register, logout, isFirebaseMode } = useAuth();
@@ -210,8 +212,11 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
               <div className="mt-auto pt-8">
                 <div className="grid grid-cols-3 gap-2 border-2 border-pixel-cream/25 bg-pixel-wood-darker p-3">
                   {[
-                    { value: formatNumber(TOTAL_CITIZEN_REPORTS), label: "Laporan warga" },
-                    { value: PROJECTS.length, label: "Proyek terpantau" },
+                    {
+                      value: formatNumber(platform.reports.published),
+                      label: "Laporan terpublikasi",
+                    },
+                    { value: platform.projects, label: "Proyek demo" },
                     { value: REGIONS.length, label: "Wilayah" },
                   ].map((stat) => (
                     <div key={stat.label}>

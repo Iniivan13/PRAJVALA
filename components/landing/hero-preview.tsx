@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
-import { TOTAL_CITIZEN_REPORTS } from "@/lib/data";
+import { SourceBadge } from "@/components/ui/source-badge";
+import { getReportMetrics } from "@/lib/aggregation";
+import { REGIONS } from "@/lib/data";
 import { SpriteBudget, SpriteQuest } from "@/components/ui/pixel-sprites";
 import {
   formatCompactIDR,
@@ -20,6 +22,7 @@ import {
  */
 export function HeroPreview() {
   const { summary, activeRegion, activeRegionId } = useRegion();
+  const reports = getReportMetrics(activeRegionId);
   const maxCashflow = Math.max(...summary.cashflow.map((item) => item.realized), 1);
   const latestMonth = summary.cashflow[summary.cashflow.length - 1];
   const scoreSteps = 10;
@@ -57,7 +60,9 @@ export function HeroPreview() {
           <div className="mt-3.5">
             <p className="flex items-center gap-1.5 text-[11px] font-medium text-pixel-ink/80">
               <MapPin size={11} className="text-pixel-wood-cta" aria-hidden="true" />
-              {activeRegionId === "all" ? "Agregat 3 wilayah" : activeRegion?.fullName}
+              {activeRegionId === "all"
+                ? `Agregat ${REGIONS.length} wilayah`
+                : activeRegion?.fullName}
             </p>
             <p className="mt-2 font-pixel text-[22px] leading-[1.5] tabular">
               {formatCompactIDR(summary.totalBudget)}
@@ -156,8 +161,8 @@ export function HeroPreview() {
           <div className="mt-3 grid grid-cols-3 border-[3px] border-pixel-line bg-pixel-panel">
             {[
               { value: summary.totalProjects, label: "Proyek" },
-              { value: formatNumber(TOTAL_CITIZEN_REPORTS), label: "Laporan" },
-              { value: summary.verifiedProjects, label: "Valid" },
+              { value: formatNumber(reports.published), label: "Laporan" },
+              { value: summary.verifiedProjects, label: "Skor ≥85" },
             ].map((item, index) => (
               <div
                 key={item.label}
@@ -173,6 +178,9 @@ export function HeroPreview() {
                 </p>
               </div>
             ))}
+          </div>
+          <div className="mt-2 flex items-center justify-end">
+            <SourceBadge source="demonstration" compact />
           </div>
         </div>
       </div>

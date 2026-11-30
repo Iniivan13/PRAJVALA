@@ -54,7 +54,7 @@ export function Footer() {
                 SDG 16 · Strong Institutions
               </span>
               <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-pixel-cream px-2 py-1 font-pixel text-[7px] uppercase text-pixel-line shadow-chip">
-                3 wilayah percontohan
+                {REGIONS.length} wilayah percontohan
               </span>
             </div>
           </div>

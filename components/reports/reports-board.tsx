@@ -22,6 +22,7 @@ import {
 import { useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
 import { ReportEngagement } from "@/components/reports/report-engagement";
+import { SourceBadge } from "@/components/ui/source-badge";
 import { CITIZEN_REPORTS, getProject, getRegion } from "@/lib/data";
 import type { Project, Suitability } from "@/types";
 import {
@@ -126,9 +127,9 @@ export function ReportsBoard() {
 
   const stats = [
     {
-      label: "Laporan terkumpul",
+      label: "Laporan terpublikasi",
       value: formatNumber(reports.length),
-      hint: `${formatNumber(verifiedCount)} terverifikasi lokasi`,
+      hint: `${formatNumber(verifiedCount)} lolos moderasi · dataset demo`,
       icon: MessageSquare,
       tone: "bg-pixel-sun text-pixel-line",
     },
@@ -137,8 +138,11 @@ export function ReportsBoard() {
       value:
         counts.Semua > 0
           ? formatPercent((counts["Sesuai Target"] / counts.Semua) * 100)
-          : "0%",
-      hint: `${formatNumber(counts["Sesuai Target"])} laporan warga`,
+          : "—",
+      hint:
+        counts.Semua > 0
+          ? `${formatNumber(counts["Sesuai Target"])} laporan`
+          : "belum ada laporan",
       icon: CheckCircle2,
       tone: "bg-emerald-100 text-emerald-900",
     },
@@ -152,7 +156,7 @@ export function ReportsBoard() {
     {
       label: "Dukungan warga",
       value: formatNumber(totalUpvotes),
-      hint: "total tanda membantu",
+      hint: "dukungan, bukan bukti penyelesaian",
       icon: ThumbsUp,
       tone: "bg-navy-soft text-navy",
     },
@@ -192,9 +196,12 @@ export function ReportsBoard() {
 
       <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
-          <span className="inline-flex border-2 border-pixel-line bg-pixel-sun px-2 py-0.5 font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line shadow-chip">
-            Papan laporan warga
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex border-2 border-pixel-line bg-pixel-sun px-2 py-0.5 font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line shadow-chip">
+              Papan laporan warga
+            </span>
+            <SourceBadge source="demonstration" />
+          </div>
           <h2 className="mt-2 font-pixel text-[16px] uppercase leading-[1.8] text-pixel-line sm:text-[19px]">
             Catatan lapangan dari warga.
           </h2>

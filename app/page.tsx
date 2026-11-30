@@ -20,13 +20,12 @@ import {
   SpriteReport,
   SpriteSun,
 } from "@/components/ui/pixel-sprites";
-import {
-  CITIZEN_REPORTS,
-  PROJECTS,
-  TOTAL_CITIZEN_REPORTS,
-  getProject,
-} from "@/lib/data";
+import { SourceBadge } from "@/components/ui/source-badge";
+import { getPlatformMetrics } from "@/lib/aggregation";
+import { CITIZEN_REPORTS, PROJECTS, getProject } from "@/lib/data";
 import { formatDateShort, formatIDR, formatNumber } from "@/lib/utils";
+
+const PLATFORM = getPlatformMetrics();
 
 const FEATURED_IDS = [
   "revitalisasi-jalan-h-saidi",
@@ -41,7 +40,7 @@ const STEP_ITEMS = [
     title: "Pilih wilayah Anda",
     description:
       "Telusuri kelurahan, desa, atau kecamatan. Setiap wilayah memiliki ringkasan anggaran, serapan, dan skor akuntabilitasnya sendiri.",
-    note: "3 wilayah percontohan · 9 proyek",
+    note: `${PLATFORM.regions} wilayah percontohan · ${PLATFORM.projects} proyek demo`,
   },
   {
     number: "02",
@@ -57,7 +56,7 @@ const STEP_ITEMS = [
     title: "Verifikasi dari lapangan",
     description:
       "Kirim foto, koordinat, dan temuan Anda. Laporan warga memperkuat pengawasan dan membantu memprioritaskan audit.",
-    note: `${TOTAL_CITIZEN_REPORTS} laporan warga telah masuk`,
+    note: `${PLATFORM.reports.published} laporan terpublikasi (demo)`,
   },
 ];
 
@@ -70,7 +69,7 @@ const TRUST_ITEMS = [
   {
     Sprite: SpriteQuest,
     title: "Peta geospasial",
-    subtitle: "Koordinat & bukti fisik",
+    subtitle: "Koordinat & foto ilustrasi",
   },
   {
     Sprite: SpriteReport,
@@ -152,8 +151,8 @@ export default function HomePage() {
 
             <p className="mt-5 max-w-[540px] font-retro text-[19px] leading-snug text-pixel-ink sm:text-[20px]">
               PRAJVALA membuka jalur langsung antara warga dan anggaran publik.
-              Pantau Dana Desa dan APBD, telusuri bukti proyek, lalu verifikasi
-              sendiri kondisi di lapangan.
+              Pantau Dana Desa dan APBD, telusuri jejak proyek, lalu bandingkan
+              dengan kondisi di lapangan.
             </p>
 
             <HeroSearch />
@@ -173,10 +172,10 @@ export default function HomePage() {
                 </div>
                 <div>
                   <p className="font-pixel text-[8px] uppercase leading-[1.6] text-pixel-line">
-                    {formatNumber(TOTAL_CITIZEN_REPORTS)} laporan warga
+                    {formatNumber(PLATFORM.reports.published)} laporan terpublikasi
                   </p>
                   <p className="mt-1 text-[11.5px] text-pixel-ink/80">
-                    di 3 wilayah percontohan
+                    di {PLATFORM.regions} wilayah percontohan · data demo
                   </p>
                 </div>
               </div>
@@ -381,20 +380,23 @@ export default function HomePage() {
                 Yang melihat langsung, tahu lebih banyak.
               </h2>
               <p className="mt-4 font-retro text-[18px] leading-snug text-pixel-cream/90">
-                Laporan warga kami tampilkan apa adanya: lengkap dengan foto,
-                waktu, koordinat, dan dukungan komunitas. Bukan untuk menghakimi,
-                tetapi untuk memastikan pertanyaan yang tepat sampai ke meja yang
-                tepat.
+                Kutipan laporan dari dataset demo kami tampilkan apa adanya:
+                lengkap dengan waktu, konteks, dan dukungan komunitas. Bukan untuk
+                menghakimi, tetapi untuk memastikan pertanyaan yang tepat sampai ke
+                meja yang tepat.
               </p>
+              <div className="mt-3">
+                <SourceBadge source="demonstration" />
+              </div>
 
               <div className="mt-6 grid grid-cols-3 gap-3">
                 {[
-                  { value: formatNumber(TOTAL_CITIZEN_REPORTS), label: "Laporan" },
+                  { value: formatNumber(PLATFORM.reports.published), label: "Laporan" },
                   {
                     value: PROJECTS.filter((project) => project.validationScore >= 85).length,
-                    label: "Terverifikasi",
+                    label: "Skor ≥85",
                   },
-                  { value: 3, label: "Wilayah" },
+                  { value: PLATFORM.regions, label: "Wilayah" },
                 ].map((stat) => (
                   <div
                     key={stat.label}
@@ -452,7 +454,7 @@ export default function HomePage() {
                               <BadgeCheck
                                 size={12}
                                 className="text-emerald-700"
-                                aria-label="Warga terverifikasi"
+                                aria-label="Laporan lolos moderasi"
                               />
                             ) : null}
                           </p>

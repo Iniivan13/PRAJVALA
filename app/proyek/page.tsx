@@ -10,7 +10,7 @@ import { buildPageMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildPageMetadata({
   title: "Peta & Proyek Publik",
   description:
-    "Jelajahi peta geotagging proyek publik: progres fisik, anggaran, bukti sebelum-sesudah, dan laporan verifikasi warga.",
+    "Jelajahi peta proyek percontohan: progres, pagu, foto ilustrasi, dan laporan warga sebagai bukti pendukung.",
   path: "/proyek",
 });
 
@@ -26,7 +26,7 @@ export default async function ProyekPage({ searchParams }: ProyekPageProps) {
       <PageHero
         eyebrow="Peta proyek publik"
         title="Lihat proyeknya, bukan hanya anggarannya."
-        description="Setiap titik di peta adalah proyek publik dengan anggaran, progres, bukti fisik, dan catatan warga. Pilih wilayah lalu bandingkan kondisi lapangan."
+        description="Setiap titik di peta adalah proyek percontohan dengan pagu, progres, foto ilustrasi, dan catatan warga. Pilih wilayah lalu bandingkan kondisi lapangan."
         breadcrumb={[{ label: "Peta Proyek" }]}
         actions={
           <>
@@ -48,11 +48,11 @@ export default async function ProyekPage({ searchParams }: ProyekPageProps) {
               aria-hidden="true"
               className="h-2 w-2 border border-pixel-line bg-amber-600"
             />
-            Koordinat langsung dari lokasi proyek
+            Koordinat dari dataset demo
           </span>
           <span className="inline-flex items-center gap-1.5">
             <ShieldCheck size={12} aria-hidden="true" />
-            Laporan warga terverifikasi
+            Laporan warga lolos moderasi
           </span>
         </div>
       </PageHero>

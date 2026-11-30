@@ -1,4 +1,13 @@
-export type RegionLevel = "Kelurahan" | "Desa" | "Kecamatan";
+export type RegionLevel = "Kelurahan" | "Desa" | "Kecamatan" | "Kota" | "Koridor";
+
+/**
+ * Asal data yang tampil di UI. Jangan pernah mencampur ketiganya tanpa badge.
+ *
+ * - `official`        — diterbitkan lembaga resmi (mis. DJPK SIKD).
+ * - `demonstration`   — data percontohan/arsip, bukan klaim resmi.
+ * - `citizen_submitted` — dikirim warga, belum tentu terverifikasi.
+ */
+export type DataSource = "official" | "demonstration" | "citizen_submitted";
 
 export type ProjectCategory =
   | "Infrastruktur Jalan"
@@ -63,6 +72,15 @@ export interface Region {
   headline: string;
   sectors: SectorAllocation[];
   cashflow: CashflowPoint[];
+  /** Asal data wilayah. Default UI: demonstrasi sampai data resmi tersedia. */
+  dataSource?: DataSource;
+  /** Wilayah lama yang tidak lagi menjadi cakupan aktif. */
+  archived?: boolean;
+  /** Entitas APBD yang menjadi sumber angka, terpisah dari cakupan wilayah. */
+  apbdEntityId?: string | null;
+  /** `direct` = APBD wilayah itu sendiri; `parent_only` = APBD entitas induk. */
+  budgetScope?: "direct" | "parent_only";
+  coverageNote?: string;
 }
 
 export interface ProjectImage {
@@ -115,6 +133,12 @@ export interface Project {
   after: ProjectImage;
   milestones: Milestone[];
   specs: { label: string; value: string }[];
+  /** Asal data proyek. Proyek percontohan wajib `demonstration`. */
+  dataSource?: DataSource;
+  /** Proyek lama yang tidak lagi tampil di cakupan aktif. */
+  archived?: boolean;
+  /** Asal foto before/after; foto stok tidak boleh disebut bukti lapangan. */
+  evidenceSource?: DataSource;
 }
 
 export interface BudgetItem {
@@ -131,6 +155,20 @@ export interface BudgetItem {
   fairness: FairnessStatus;
   benchmarkUnitPrice: number;
   note?: string;
+  /** Asal data RAB. Default: demonstrasi. */
+  dataSource?: DataSource;
+  /**
+   * Metadata pembanding harga. Wajib sebelum verdict kewajaran ditampilkan
+   * sebagai temuan yang dapat diaudit.
+   */
+  benchmarkReference?: string;
+  benchmarkYear?: number;
+  benchmarkSpecification?: string;
+  benchmarkUnit?: string;
+  benchmarkRegionId?: string;
+  benchmarkUpdatedAt?: string;
+  benchmarkMethod?: "hspk" | "median" | "mean" | "market_survey";
+  benchmarkSource?: DataSource;
 }
 
 export type StorageSource = "firebase";
@@ -160,7 +198,12 @@ export interface CitizenReport {
   upvotes: number;
   photoUrl?: string;
   isUserSubmitted?: boolean;
+  /** Sumber penyimpanan; dipertahankan untuk kompatibilitas Firebase. */
   source?: StorageSource;
+  /** Asal data untuk badge publik: warga, resmi, atau demo. */
+  dataSource?: DataSource;
+  /** Persetujuan eksplisit untuk menampilkan nama lengkap. Default false. */
+  authorConsent?: boolean;
   /** Wilayah proyek saat laporan dibuat; dipakai untuk moderasi daerah. */
   regionId?: string;
   /** Laporan resmi yang diterbitkan pengelola, bukan warga. */
@@ -182,6 +225,19 @@ export interface PublicDocument {
   pageCount: number;
   summaryPoints: string[];
   highlight: string;
+  /** Asal data dokumen. Default: demonstrasi. */
+  dataSource?: DataSource;
+  /** Metadata provenance; `null` berarti belum tersedia, bukan dikarang. */
+  issuingInstitution?: string | null;
+  documentNumber?: string | null;
+  sourceUrl?: string | null;
+  pageReference?: string | null;
+  retrievedAt?: string | null;
+  verificationStatus?: "verified" | "partially_verified" | "unverified" | "pending";
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  projectId?: string;
+  accessLevel?: "public" | "restricted";
 }
 
 /** Jenis dokumen publik yang boleh dicari: hanya Drive/Docs resmi. */

@@ -22,13 +22,16 @@ import { ProjectTimeline } from "@/components/projects/project-timeline";
 import { ShareButton } from "@/components/projects/share-button";
 import { ValidationSection } from "@/components/validation/validation-section";
 import { CategoryBadge } from "@/components/ui/category-badge";
+import { DataNotice } from "@/components/ui/data-notice";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { SourceBadge } from "@/components/ui/source-badge";
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
   SpriteBudget,
   SpriteDocument,
   SpriteQuest,
 } from "@/components/ui/pixel-sprites";
+import { getProjectReportMetrics } from "@/lib/aggregation";
 import { BUDGET_ITEMS, PROJECTS, getProject, getRegion } from "@/lib/data";
 import { buildPageMetadata } from "@/lib/seo";
 import {
@@ -90,7 +93,33 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
 
   const region = getRegion(project.regionId);
   const items = BUDGET_ITEMS.filter((item) => item.projectId === project.id);
+  const reports = getProjectReportMetrics(project.id);
   const remaining = project.budget - project.realized;
+  const verificationRows = [
+    {
+      label: "Lokasi",
+      status: "Belum diverifikasi",
+      detail:
+        "Koordinat proyek tersedia, tetapi belum ada kunjungan lapangan independen pada dataset demo.",
+    },
+    {
+      label: "Dokumen",
+      status: items.length > 0 ? "Parsial" : "Belum tersedia",
+      detail: `${items.length} item RAB demo; nomor kontrak dan LPJ belum ditautkan ke berkas sumber.`,
+    },
+    {
+      label: "Fisik",
+      status: "Ilustrasi",
+      detail:
+        "Foto sebelum/sesudah adalah ilustrasi, bukan bukti geotag lapangan.",
+    },
+    {
+      label: "Penyelesaian resmi",
+      status: "Belum ada",
+      detail:
+        "Status proyek belum dikonfirmasi melalui berita acara serah terima resmi.",
+    },
+  ];
   const related = PROJECTS.filter(
     (candidate) => candidate.regionId === project.regionId && candidate.id !== project.id,
   ).slice(0, 2);
@@ -210,10 +239,13 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                 >
                   Bukti fisik: sebelum &amp; sesudah
                 </h2>
-                <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-emerald-50 px-2 py-1 font-pixel text-[7px] uppercase leading-[1.6] text-emerald-900 shadow-chip">
-                  <ShieldCheck size={10} aria-hidden="true" />
-                  2 foto geotag terverifikasi
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <SourceBadge source={project.evidenceSource ?? "demonstration"} />
+                  <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-amber-50 px-2 py-1 font-pixel text-[7px] uppercase leading-[1.6] text-amber-900 shadow-chip">
+                    <ShieldCheck size={10} aria-hidden="true" />
+                    Foto ilustrasi, bukan bukti lapangan
+                  </span>
+                </div>
               </div>
               <BeforeAfterSlider
                 before={project.before}
@@ -274,6 +306,46 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                   <ExternalLink size={10} aria-hidden="true" />
                 </a>
               </div>
+            </Panel>
+
+            <Panel>
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-pixel text-[11px] uppercase leading-[1.8] text-pixel-line">
+                    Matriks verifikasi
+                  </h2>
+                  <p className="mt-1.5 text-[11px] text-pixel-ink/75">
+                    Empat dimensi terpisah — jangan disamakan
+                  </p>
+                </div>
+                <SourceBadge source="demonstration" compact />
+              </div>
+              <div className="space-y-2">
+                {verificationRows.map((row) => (
+                  <div
+                    key={row.label}
+                    className="flex flex-col gap-1 border-2 border-pixel-line/40 bg-pixel-cream-deep px-3 py-2 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+                  >
+                    <div className="min-w-0">
+                      <p className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line">
+                        {row.label}
+                      </p>
+                      <p className="mt-0.5 text-[10.5px] leading-relaxed text-pixel-ink/70">
+                        {row.detail}
+                      </p>
+                    </div>
+                    <span className="shrink-0 self-start border-2 border-pixel-line bg-white px-2 py-0.5 text-[9px] font-bold text-pixel-line">
+                      {row.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <DataNotice tone="info" title="Dukungan warga bukan bukti penyelesaian" className="mt-3">
+                <p>
+                  Upvote dan skor warga menunjukkan partisipasi, bukan verifikasi
+                  lokasi, dokumen, fisik, atau penyelesaian resmi.
+                </p>
+              </DataNotice>
             </Panel>
 
             <Panel>
@@ -395,8 +467,8 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                       },
                       {
                         icon: CheckCircle2,
-                        label: "Laporan",
-                        value: formatNumber(project.reportCount),
+                        label: "Laporan publik",
+                        value: formatNumber(reports.published),
                         tone: "bg-pixel-sun text-pixel-line",
                       },
                     ].map((stat) => (
@@ -486,8 +558,8 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
 
                   <p className="mt-3 flex items-start gap-1.5 text-[9px] leading-relaxed text-pixel-ink/65">
                     <SpriteDocument size={12} className="mt-0.5 shrink-0 text-pixel-wood-cta" />
-                    Data bersumber dari RAB, kontrak, LPJ, dan laporan warga.
-                    Terakhir diperbarui November 2026.
+                    Dataset demonstrasi: RAB, jadwal, dan foto ilustrasi. Nomor
+                    kontrak serta LPJ belum ditautkan ke berkas sumber.
                   </p>
                 </div>
               </div>
@@ -521,7 +593,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                 </p>
                 <p className="flex items-center gap-1 text-[9.5px] font-semibold text-pixel-line">
                   <SpriteQuest size={10} />
-                  RAB · Kontrak · LPJ · Laporan warga
+                  RAB demo · laporan warga (belum terhubung)
                 </p>
               </div>
             </div>

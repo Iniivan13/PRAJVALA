@@ -18,8 +18,10 @@ import {
 import { useMemo, useState } from "react";
 import { DocumentPreview } from "@/components/information/document-preview";
 import { useRegion } from "@/components/providers/region-provider";
+import { DataNotice } from "@/components/ui/data-notice";
 import { Reveal } from "@/components/ui/reveal";
-import { getDocumentsForRegion, getRegion } from "@/lib/data";
+import { SourceBadge } from "@/components/ui/source-badge";
+import { REGIONS, getDocumentsForRegion, getRegion } from "@/lib/data";
 import {
   downloadDocumentFile,
   downloadDocumentIndex,
@@ -149,7 +151,7 @@ export function InformationCenter() {
                 note={
                   activeRegion
                     ? `Cakupan ${activeRegion.name}`
-                    : "Agregat 3 wilayah percontohan"
+                    : `Agregat ${REGIONS.length} wilayah percontohan`
                 }
               />
               <StatCard
@@ -211,8 +213,11 @@ export function InformationCenter() {
               <p className="mt-2.5 font-retro text-[17px] leading-snug text-pixel-ink/85">
                 {activeRegion
                   ? `Menampilkan dokumen publik untuk ${activeRegion.fullName}.`
-                  : "Menampilkan dokumen publik dari tiga wilayah percontohan."}
+                  : `Menampilkan dokumen publik dari ${REGIONS.length} wilayah percontohan.`}
               </p>
+              <div className="mt-2">
+                <SourceBadge source="demonstration" />
+              </div>
             </div>
 
             <label className="relative block w-full lg:w-[340px]">
@@ -241,6 +246,15 @@ export function InformationCenter() {
               ) : null}
             </label>
           </div>
+
+          <DataNotice tone="warning" title="Metadata dokumen belum lengkap" className="mt-4">
+            <p>
+              Sebagian dokumen demo belum memiliki institusi penerbit, nomor
+              dokumen, tanggal terbit, tautan sumber, halaman rujukan, dan tanggal
+              pengambilan. Kolom yang kosong ditandai “belum tercatat”, bukan
+              diisi dengan tebakan.
+            </p>
+          </DataNotice>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             {CATEGORIES.map((item) => {
@@ -406,6 +420,64 @@ function DocumentCard({
           {region ? region.name : "Wilayah percontohan"} · {doc.year}
         </span>
       </div>
+
+      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+        <SourceBadge source={doc.dataSource ?? "demonstration"} compact />
+        <span className="border-2 border-pixel-line bg-pixel-panel px-1.5 py-0.5 text-[8.5px] font-semibold text-pixel-line">
+          {doc.verificationStatus === "verified"
+            ? "Terverifikasi"
+            : doc.verificationStatus === "partially_verified"
+              ? "Verifikasi parsial"
+              : doc.verificationStatus === "pending"
+                ? "Menunggu verifikasi"
+                : "Belum diverifikasi"}
+        </span>
+      </div>
+
+      <dl className="mt-2.5 grid grid-cols-1 gap-x-3 gap-y-1 border-y-2 border-pixel-line/15 py-2 text-[9.5px] leading-snug text-pixel-ink/70 sm:grid-cols-2">
+        <div className="min-w-0">
+          <dt className="font-pixel text-[5.5px] uppercase leading-[1.7] text-ink-600">
+            Institusi
+          </dt>
+          <dd className="truncate">{doc.issuingInstitution ?? "Belum tercatat"}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="font-pixel text-[5.5px] uppercase leading-[1.7] text-ink-600">
+            Nomor
+          </dt>
+          <dd className="truncate">{doc.documentNumber ?? "Belum tercatat"}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="font-pixel text-[5.5px] uppercase leading-[1.7] text-ink-600">
+            Halaman rujukan
+          </dt>
+          <dd className="truncate">{doc.pageReference ?? "Belum tercatat"}</dd>
+        </div>
+        <div className="min-w-0">
+          <dt className="font-pixel text-[5.5px] uppercase leading-[1.7] text-ink-600">
+            Diambil
+          </dt>
+          <dd className="truncate">
+            {doc.retrievedAt ? formatDateShort(doc.retrievedAt) : "Belum tercatat"}
+          </dd>
+        </div>
+      </dl>
+
+      {doc.sourceUrl ? (
+        <a
+          href={doc.sourceUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 inline-flex min-h-7 items-center gap-1 font-pixel text-[6.5px] uppercase text-pixel-wood-cta hover:text-pixel-line"
+        >
+          Buka sumber asli
+          <ArrowUpRight size={9} aria-hidden="true" />
+        </a>
+      ) : (
+        <p className="mt-1 text-[9px] text-amber-800">
+          Tautan sumber belum tersedia.
+        </p>
+      )}
 
       <button
         type="button"

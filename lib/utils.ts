@@ -48,6 +48,51 @@ export function formatPercent(value: number, fractionDigits = 1): string {
   }).format(value)}%`;
 }
 
+export type MetricFormat =
+  | "compactCurrency"
+  | "currency"
+  | "percent"
+  | "number"
+  | "score";
+
+/**
+ * Formatter tunggal untuk angka metrik.
+ *
+ * `null`/`undefined` berarti belum tersedia — jangan pernah dikonversi ke 0.
+ */
+export function formatMetricValue(
+  value: number | null | undefined,
+  format: MetricFormat = "number",
+  decimals?: number,
+  suffix = "",
+): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return "Belum tersedia";
+  }
+
+  let text: string;
+  switch (format) {
+    case "compactCurrency":
+      text = formatCompactIDR(value);
+      break;
+    case "currency":
+      text = formatIDR(value);
+      break;
+    case "percent":
+      text = formatPercent(value, decimals ?? 1);
+      break;
+    case "score":
+      text = formatNumber(value, decimals ?? 0);
+      break;
+    case "number":
+    default:
+      text = formatNumber(value, decimals ?? 0);
+      break;
+  }
+
+  return `${text}${suffix}`;
+}
+
 export function formatDateLong(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return value;
@@ -112,7 +157,14 @@ export function maskName(name: string): string {
   const trimmed = name.trim();
   if (!trimmed) return "Warga Anonim";
   const parts = trimmed.split(/\s+/);
-  if (parts.length === 1) return parts[0];
+  if (parts.length === 1) {
+    // Nama tunggal tetap berisiko mengidentifikasi. Simpan inisial + bintang.
+    const only = parts[0];
+    if (only.length <= 2) return `${only.charAt(0).toUpperCase()}.`;
+    return `${only.charAt(0).toUpperCase()}${"*".repeat(
+      Math.min(3, Math.max(1, only.length - 1)),
+    )}`;
+  }
   return `${parts[0]} ${parts[parts.length - 1].charAt(0).toUpperCase()}.`;
 }
 

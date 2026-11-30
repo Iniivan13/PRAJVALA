@@ -7,8 +7,9 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
+import { DataNotice } from "@/components/ui/data-notice";
 import { KpiCard } from "@/components/ui/kpi-card";
-import { TOTAL_CITIZEN_REPORTS } from "@/lib/data";
+import { getBudgetMetrics, getReportMetrics } from "@/lib/aggregation";
 import { formatCompactIDR, formatNumber } from "@/lib/utils";
 
 /**
@@ -16,53 +17,90 @@ import { formatCompactIDR, formatNumber } from "@/lib/utils";
  * backpack grid) and a single row of four slots on wide screens.
  */
 export function LandingKpis() {
-  const { summary } = useRegion();
+  const { summary, activeRegionId } = useRegion();
+  const budget = getBudgetMetrics(activeRegionId);
+  const reports = getReportMetrics(activeRegionId);
 
   return (
-    <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-      <KpiCard
-        label="Total Anggaran Terpantau"
-        value={summary.totalBudget}
-        format="compactCurrency"
-        icon={Landmark}
-        tone="navy"
-        delta="TA 2026"
-        deltaDirection="neutral"
-        hint={`${summary.totalProjects} proyek · ${formatNumber(TOTAL_CITIZEN_REPORTS)} laporan`}
-      />
-      <KpiCard
-        label="Persentase Serapan Dana"
-        value={summary.absorptionRate}
-        format="percent"
-        decimals={1}
-        icon={TrendingUp}
-        tone="amber"
-        delta={formatCompactIDR(summary.absorbed)}
-        deltaDirection="neutral"
-        hint="terealisasi dari pagu"
-      />
-      <KpiCard
-        label="Proyek Terverifikasi Warga"
-        value={summary.verifiedProjects}
-        format="number"
-        icon={BadgeCheck}
-        tone="emerald"
-        delta={`dari ${summary.totalProjects} proyek`}
-        deltaDirection="neutral"
-        hint="skor validasi ≥ 85"
-      />
-      <KpiCard
-        label="Tingkat Akuntabilitas"
-        value={summary.accountabilityScore}
-        format="score"
-        decimals={1}
-        suffix="/100"
-        icon={ShieldCheck}
-        tone="sky"
-        delta="Indeks wilayah"
-        deltaDirection="neutral"
-        hint="gabungan transparansi & validasi"
-      />
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
+        <KpiCard
+          label="Total Anggaran Terpantau"
+          value={budget.regionAllocation}
+          format="compactCurrency"
+          icon={Landmark}
+          tone="navy"
+          delta="TA 2026"
+          deltaDirection="neutral"
+          hint={`${budget.projects} proyek · ${formatNumber(reports.published)} laporan terpublikasi`}
+          source="demonstration"
+          scope="Alokasi wilayah"
+          asOf="Nov 2026"
+        />
+        <KpiCard
+          label="Persentase Serapan Dana"
+          value={budget.regionAbsorptionRate}
+          format="percent"
+          decimals={1}
+          icon={TrendingUp}
+          tone="amber"
+          delta={formatCompactIDR(budget.regionAbsorbed)}
+          deltaDirection="neutral"
+          hint="terealisasi dari pagu wilayah"
+          source="demonstration"
+          scope="Realisasi wilayah"
+          asOf="Nov 2026"
+        />
+        <KpiCard
+          label="Proyek Skor Warga ≥85"
+          value={summary.verifiedProjects}
+          format="number"
+          icon={BadgeCheck}
+          tone="emerald"
+          delta={`dari ${summary.totalProjects} proyek`}
+          deltaDirection="neutral"
+          hint="skor warga ≥ 85"
+          source="demonstration"
+          scope="Skor warga, bukan audit resmi"
+          asOf="Nov 2026"
+        />
+        <KpiCard
+          label="Tingkat Akuntabilitas"
+          value={summary.accountabilityScore}
+          format="score"
+          decimals={1}
+          suffix="/100"
+          icon={ShieldCheck}
+          tone="sky"
+          delta="Indeks wilayah"
+          deltaDirection="neutral"
+          hint="metode belum dipublikasikan"
+          source="demonstration"
+          scope="Indeks wilayah"
+          asOf="Nov 2026"
+        />
+      </div>
+
+      <DataNotice
+        tone="warning"
+        title="Pagu wilayah bukan jumlah pagu proyek"
+        action={
+          <p className="text-[10px] leading-relaxed">
+            Pagu wilayah <strong>{formatCompactIDR(budget.regionAllocation)}</strong>{" "}
+            adalah amplop alokasi. Pagu proyek/RAB yang sudah dipetakan{" "}
+            <strong>{formatCompactIDR(budget.projectPortfolio)}</strong>. Selisih{" "}
+            <strong>{formatCompactIDR(budget.unmappedAllocation)}</strong> belum
+            terpetakan ke proyek. APBD resmi DJPK dipisahkan di{" "}
+            <a href="/fiskal" className="underline decoration-2 underline-offset-2">
+              Monitor Fiskal
+            </a>
+            .
+          </p>
+        }
+      >
+        Proyek, RAB, dan laporan di beranda saat ini adalah data demonstrasi.
+        Jangan membacanya sebagai temuan audit resmi.
+      </DataNotice>
     </div>
   );
 }

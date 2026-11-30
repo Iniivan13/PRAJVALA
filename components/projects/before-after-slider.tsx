@@ -137,9 +137,9 @@ export function BeforeAfterSlider({ before, after, projectName }: BeforeAfterSli
             Sesudah: <span className="font-mono">{formatDateTime(after.takenAt)}</span>
           </span>
         </div>
-        <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-emerald-50 px-2 py-0.5 text-[9.5px] font-semibold text-emerald-900">
+        <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-amber-50 px-2 py-0.5 text-[9.5px] font-semibold text-amber-900">
           <ShieldCheck size={10} aria-hidden="true" />
-          Koordinat &amp; waktu terverifikasi
+          Foto ilustrasi · waktu belum terverifikasi
         </span>
       </div>
     </div>

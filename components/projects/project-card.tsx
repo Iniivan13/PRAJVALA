@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { MapPin, MessageSquare, ShieldCheck } from "lucide-react";
 import type { Project } from "@/types";
+import { getProjectReportMetrics } from "@/lib/aggregation";
 import { getRegion } from "@/lib/data";
 import { formatCompactIDR } from "@/lib/utils";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -23,6 +24,7 @@ interface ProjectCardProps {
  */
 export function ProjectCard({ project, className }: ProjectCardProps) {
   const region = getRegion(project.regionId);
+  const reports = getProjectReportMetrics(project.id);
 
   return (
     <Link
@@ -104,7 +106,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
             <div className="flex items-center gap-2">
               <span className="flex items-center gap-1 text-[10.5px] font-medium text-pixel-ink/70">
                 <MessageSquare size={12} aria-hidden="true" />
-                {project.reportCount}
+                {reports.published}
               </span>
               <span className="grid h-8 w-8 place-items-center border-2 border-pixel-line bg-pixel-panel font-pixel text-[9px] text-pixel-line transition-colors group-hover:bg-pixel-sun">
                 <span aria-hidden="true">&gt;</span>

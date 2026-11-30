@@ -15,6 +15,8 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
+import { DataNotice } from "@/components/ui/data-notice";
+import { SourceBadge } from "@/components/ui/source-badge";
 import { getBudgetItems, getProject } from "@/lib/data";
 import type { BudgetItem, ProjectCategory } from "@/types";
 import {
@@ -71,6 +73,11 @@ function FairnessBadge({ item }: { item: BudgetItem }) {
       >
         Acuan {formatIDR(item.benchmarkUnitPrice)} · {difference > 0 ? "+" : ""}
         {difference}%
+      </p>
+      <p className="mt-0.5 text-[9px] leading-snug text-pixel-ink/55">
+        {item.benchmarkReference
+          ? `${item.benchmarkReference}${item.benchmarkYear ? ` · ${item.benchmarkYear}` : ""}`
+          : "Metadata acuan belum lengkap"}
       </p>
     </div>
   );
@@ -212,9 +219,12 @@ export function BudgetTable() {
       <div className="border-b-4 border-pixel-line bg-pixel-panel p-4 sm:p-5">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div>
-            <h2 className="font-pixel text-[11px] uppercase leading-[1.8] text-pixel-line">
-              Rincian RAB &amp; LPJ
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-pixel text-[11px] uppercase leading-[1.8] text-pixel-line">
+                Rincian RAB &amp; LPJ
+              </h2>
+              <SourceBadge source="demonstration" compact />
+            </div>
             <p className="mt-2 text-[11.5px] text-pixel-ink/80">
               {formatNumber(allItems.length)} item pengeluaran di{" "}
               <span className="font-semibold text-pixel-line">{summary.name}</span> ·{" "}
@@ -306,6 +316,18 @@ export function BudgetTable() {
             </select>
           </div>
         </div>
+      </div>
+
+      <div className="px-4 pt-3 sm:px-5">
+        <DataNotice tone="warning" title="Acuan harga masih percontohan">
+          <p>
+            Selisih harga dihitung terhadap harga acuan demo. Verdict kewajaran
+            baru dapat diaudit setelah referensi, tahun, spesifikasi, satuan,
+            wilayah, tanggal pembaruan, dan metode perhitungan tersedia untuk
+            setiap item. Harga tinggi hanya penanda untuk meminta klarifikasi,
+            bukan bukti pelanggaran.
+          </p>
+        </DataNotice>
       </div>
 
       <div className="relative">

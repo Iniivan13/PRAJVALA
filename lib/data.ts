@@ -10,6 +10,7 @@ import type {
   RegionSummary,
   SectorAllocation,
 } from "@/types";
+import { initialsFor, maskName } from "@/lib/utils";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov"];
 
@@ -1345,7 +1346,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   },
 ];
 
-export const CITIZEN_REPORTS: CitizenReport[] = [
+const CITIZEN_REPORTS_RAW: CitizenReport[] = [
   {
     id: "rep-01",
     projectId: "revitalisasi-jalan-h-saidi",
@@ -1614,6 +1615,29 @@ export const CITIZEN_REPORTS: CitizenReport[] = [
     upvotes: 29,
   },
 ];
+
+/**
+ * Laporan statis selalu keluar dalam bentuk tersamar.
+ *
+ * Masking dilakukan di sumber data, bukan hanya di komponen, supaya nama
+ * lengkap tidak ikut masuk ke bundle publik atau payload apa pun.
+ */
+export const CITIZEN_REPORTS: CitizenReport[] = CITIZEN_REPORTS_RAW.map(
+  (report) => {
+    const maskedAuthor = maskName(report.author);
+    return {
+      ...report,
+      author: maskedAuthor,
+      initials: initialsFor(maskedAuthor),
+      regionId:
+        report.regionId ??
+        PROJECTS.find((project) => project.id === report.projectId)?.regionId ??
+        "",
+      dataSource: report.dataSource ?? "demonstration",
+      authorConsent: report.authorConsent ?? false,
+    };
+  },
+);
 
 export const PUBLIC_DOCUMENTS: PublicDocument[] = [
   {
@@ -1998,7 +2022,11 @@ export function getRegionSummary(regionId: string | "all"): RegionSummary {
 
 export const NATIONAL_SUMMARY = getRegionSummary("all");
 
-export const TOTAL_CITIZEN_REPORTS = PROJECTS.reduce(
+/**
+ * Jumlah laporan historis per proyek hanya untuk arsip/demo.
+ * Jangan pernah memakainya sebagai jumlah laporan aktif.
+ */
+export const LEGACY_DEMO_REPORT_COUNT = PROJECTS.reduce(
   (sum, project) => sum + project.reportCount,
   0,
 );

@@ -14,21 +14,28 @@ import { BudgetTable } from "@/components/budget/budget-table";
 import { CashflowChart } from "@/components/charts/cashflow-chart";
 import { SectorDonut } from "@/components/charts/sector-donut";
 import { PageHero } from "@/components/layout/page-hero";
+import { DataNotice } from "@/components/ui/data-notice";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { RegionPicker } from "@/components/ui/region-picker";
+import { SourceBadge } from "@/components/ui/source-badge";
 import { SpriteArrowRight, SpriteBudget, SpriteDocument, SpriteSun } from "@/components/ui/pixel-sprites";
-import { getBudgetItems } from "@/lib/data";
+import { getBudgetMetrics } from "@/lib/aggregation";
+import { REGIONS } from "@/lib/data";
 import { formatCompactIDR, formatPercent } from "@/lib/utils";
 
 export function BudgetDashboard() {
   const { summary, activeRegion, activeRegionId } = useRegion();
-  const items = getBudgetItems(activeRegionId);
-  const reviewItems = items.filter((item) => item.fairness === "Perlu Tinjauan");
-  const remaining = summary.totalBudget - summary.absorbed;
-  const topSector = [...summary.sectors].sort((a, b) => b.pagu - a.pagu)[0];
+  const budget = getBudgetMetrics(activeRegionId);
+  const regionRemaining = budget.regionAllocation - budget.regionAbsorbed;
+  const projectRemaining = budget.projectPortfolio - budget.projectRealized;
+  const averageMonthly =
+    budget.cashflow.length > 0
+      ? budget.regionAbsorbed / budget.cashflow.length
+      : null;
+  const topSector = [...budget.sectors].sort((a, b) => b.pagu - a.pagu)[0];
   const topSectorShare =
-    topSector && summary.totalBudget > 0
-      ? (topSector.pagu / summary.totalBudget) * 100
+    topSector && budget.regionAllocation > 0
+      ? (topSector.pagu / budget.regionAllocation) * 100
       : 0;
 
   return (
@@ -62,7 +69,9 @@ export function BudgetDashboard() {
           </span>
           <span className="inline-flex items-center gap-1.5">
             <BadgeInfo size={12} aria-hidden="true" />
-            {activeRegion ? activeRegion.fullName : "Agregat 3 wilayah percontohan"}
+            {activeRegion
+              ? activeRegion.fullName
+              : `Agregat ${REGIONS.length} wilayah percontohan`}
           </span>
         </div>
       </PageHero>
@@ -95,46 +104,108 @@ export function BudgetDashboard() {
           {/* Inventory slots: 1 column on tiny phones, 2 up from 380px. */}
           <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
             <KpiCard
-              label="Total Pagu Anggaran"
-              value={summary.totalBudget}
+              label="Pagu Wilayah"
+              value={budget.regionAllocation}
               format="compactCurrency"
               icon={Landmark}
               tone="navy"
-              delta={`${summary.totalProjects} proyek`}
+              delta={`${budget.projects} proyek`}
               deltaDirection="neutral"
-              hint="batas belanja TA 2026"
+              hint="amplop alokasi, bukan total RAB"
+              source="demonstration"
+              scope="Alokasi wilayah"
+              asOf="Nov 2026"
             />
             <KpiCard
-              label="Realisasi Anggaran"
-              value={summary.absorbed}
-              format="compactCurrency"
-              icon={TrendingUp}
-              tone="emerald"
-              delta={formatPercent(summary.absorptionRate)}
-              deltaDirection="up"
-              hint="dari total pagu"
-            />
-            <KpiCard
-              label="Sisa Pagu Tersedia"
-              value={remaining}
+              label="Pagu Proyek / RAB"
+              value={budget.projectPortfolio}
               format="compactCurrency"
               icon={PiggyBank}
               tone="amber"
-              delta={`${items.length} item RAB`}
+              delta={`${budget.budgetItems} item RAB`}
               deltaDirection="neutral"
-              hint="belum terealisasi"
+              hint="yang sudah dipetakan ke proyek"
+              source="demonstration"
+              scope="Portofolio proyek"
+              asOf="Nov 2026"
+            />
+            <KpiCard
+              label="Realisasi Proyek"
+              value={budget.projectRealized}
+              format="compactCurrency"
+              icon={TrendingUp}
+              tone="emerald"
+              delta={
+                budget.projectAbsorptionRate === null
+                  ? "belum tersedia"
+                  : formatPercent(budget.projectAbsorptionRate)
+              }
+              deltaDirection="neutral"
+              hint="dari pagu proyek/RAB"
+              source="demonstration"
+              scope="Realisasi proyek"
+              asOf="Nov 2026"
             />
             <KpiCard
               label="Item Perlu Tinjauan"
-              value={reviewItems.length}
+              value={budget.reviewItems}
               format="number"
               icon={AlertTriangle}
               tone="rose"
-              delta={`dari ${items.length} item`}
-              deltaDirection={reviewItems.length > 0 ? "down" : "neutral"}
-              hint="harga di atas acuan"
+              delta={`dari ${budget.budgetItems} item`}
+              deltaDirection={budget.reviewItems > 0 ? "down" : "neutral"}
+              hint="indikasi, bukan tuduhan"
+              source="demonstration"
+              scope="Harga acuan demo"
+              asOf="Nov 2026"
             />
           </div>
+
+          <DataNotice
+            tone="warning"
+            title="Rekonsiliasi pagu wilayah vs pagu proyek"
+            className="mt-4"
+          >
+            <div className="grid gap-2 text-[10.5px] sm:grid-cols-2">
+              <p>
+                Pagu wilayah:{" "}
+                <strong>{formatCompactIDR(budget.regionAllocation)}</strong>
+              </p>
+              <p>
+                Pagu proyek/RAB:{" "}
+                <strong>{formatCompactIDR(budget.projectPortfolio)}</strong>
+              </p>
+              <p>
+                Belum terpetakan:{" "}
+                <strong>{formatCompactIDR(budget.unmappedAllocation)}</strong>
+              </p>
+              <p>
+                RAB terinci: <strong>{formatCompactIDR(budget.rabTotal)}</strong>
+              </p>
+              <p>
+                Realisasi wilayah:{" "}
+                <strong>{formatCompactIDR(budget.regionAbsorbed)}</strong>
+              </p>
+              <p>
+                Realisasi proyek:{" "}
+                <strong>{formatCompactIDR(budget.projectRealized)}</strong>
+              </p>
+              <p>
+                Sisa wilayah: <strong>{formatCompactIDR(regionRemaining)}</strong>
+              </p>
+              <p>
+                Sisa proyek: <strong>{formatCompactIDR(projectRemaining)}</strong>
+              </p>
+            </div>
+            <p className="mt-2 text-[10px] leading-relaxed">
+              Kedua angka sah untuk cakupan berbeda. Jangan menjumlahkannya. APBD
+              resmi DJPK tidak dicampur ke halaman ini; buka{" "}
+              <a href="/fiskal" className="underline decoration-2 underline-offset-2">
+                Monitor Fiskal
+              </a>
+              .
+            </p>
+          </DataNotice>
 
           <div className="mt-5 grid gap-5 lg:grid-cols-2">
             {/* ---- Cashflow board ---- */}
@@ -147,6 +218,9 @@ export function BudgetDashboard() {
                   <p className="mt-1.5 text-[11.5px] text-pixel-ink/75">
                     Pagu vs realisasi Januari–November 2026
                   </p>
+                  <div className="mt-2">
+                    <SourceBadge source="demonstration" compact />
+                  </div>
                 </div>
                 <div className="flex items-center gap-3 text-[10px] font-medium text-pixel-ink/80">
                   <span className="flex items-center gap-1.5">
@@ -166,15 +240,18 @@ export function BudgetDashboard() {
                 </div>
               </div>
               <div className="mt-4">
-                <CashflowChart data={summary.cashflow} height={278} />
+                <CashflowChart data={budget.cashflow} height={278} />
               </div>
               <div className="mt-3 grid grid-cols-3 border-t-[3px] border-pixel-line/20 pt-3">
                 {[
-                  { label: "Terserap", value: formatCompactIDR(summary.absorbed) },
-                  { label: "Sisa", value: formatCompactIDR(remaining) },
+                  { label: "Terserap", value: formatCompactIDR(budget.regionAbsorbed) },
+                  { label: "Sisa", value: formatCompactIDR(regionRemaining) },
                   {
                     label: "Rata-rata/bln",
-                    value: formatCompactIDR(summary.absorbed / summary.cashflow.length),
+                    value:
+                      averageMonthly === null
+                        ? "—"
+                        : formatCompactIDR(averageMonthly),
                   },
                 ].map((stat, index) => (
                   <div
@@ -206,13 +283,16 @@ export function BudgetDashboard() {
                   <p className="mt-1.5 text-[11.5px] text-pixel-ink/75">
                     Alokasi pagu menurut bidang pembangunan
                   </p>
+                  <div className="mt-2">
+                    <SourceBadge source="demonstration" compact />
+                  </div>
                 </div>
                 <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-pixel-panel px-2 py-0.5 font-pixel text-[7px] uppercase text-pixel-line">
-                  {summary.sectors.length} sektor
+                  {budget.sectors.length} sektor
                 </span>
               </div>
               <div className="mt-5">
-                <SectorDonut sectors={summary.sectors} total={summary.totalBudget} />
+                <SectorDonut sectors={budget.sectors} total={budget.regionAllocation} />
               </div>
             </div>
           </div>
@@ -231,7 +311,7 @@ export function BudgetDashboard() {
                   <span className="font-semibold">{topSector?.sector}</span> mendominasi{" "}
                   {formatPercent(topSectorShare)} pagu wilayah (
                   {formatCompactIDR(topSector?.pagu ?? 0)}). Pastikan porsi besar ini
-                  diikuti bukti fisik yang memadai.
+                  diikuti dokumen pendukung yang memadai.
                 </p>
                 <Link
                   href="#tabel-rab"
@@ -244,19 +324,19 @@ export function BudgetDashboard() {
 
             <div
               className={
-                reviewItems.length > 0
+                budget.reviewItems > 0
                   ? "flex items-start gap-3 border-4 border-pixel-line bg-rose-50 p-4 shadow-card"
                   : "flex items-start gap-3 border-4 border-pixel-line bg-emerald-50 p-4 shadow-card"
               }
             >
               <span
                 className={
-                  reviewItems.length > 0
+                  budget.reviewItems > 0
                     ? "grid h-9 w-9 shrink-0 place-items-center border-[3px] border-pixel-line bg-rose-100 text-rose-800"
                     : "grid h-9 w-9 shrink-0 place-items-center border-[3px] border-pixel-line bg-emerald-100 text-emerald-800"
                 }
               >
-                {reviewItems.length > 0 ? (
+                {budget.reviewItems > 0 ? (
                   <AlertTriangle size={16} aria-hidden="true" />
                 ) : (
                   <SpriteSun size={16} className="text-pixel-line" />
@@ -265,27 +345,27 @@ export function BudgetDashboard() {
               <div>
                 <p
                   className={
-                    reviewItems.length > 0
+                    budget.reviewItems > 0
                       ? "font-pixel text-[8px] uppercase leading-[1.7] text-rose-900"
                       : "font-pixel text-[8px] uppercase leading-[1.7] text-emerald-900"
                   }
                 >
-                  {reviewItems.length > 0
-                    ? `${reviewItems.length} item harga perlu tinjauan`
+                  {budget.reviewItems > 0
+                    ? `${budget.reviewItems} item harga perlu tinjauan`
                     : "Tidak ada item harga yang mencolok"}
                 </p>
                 <p
                   className={
-                    reviewItems.length > 0
+                    budget.reviewItems > 0
                       ? "mt-1.5 text-[11.5px] leading-relaxed text-rose-900/85"
                       : "mt-1.5 text-[11.5px] leading-relaxed text-emerald-900/85"
                   }
                 >
-                  {reviewItems.length > 0
+                  {budget.reviewItems > 0
                     ? "Harga satuan berada di atas harga acuan regional. Ini bukan tuduhan, melainkan ajakan meminta klarifikasi spesifikasi dan volume pekerjaan."
                     : "Seluruh harga satuan berada dalam rentang kewajaran harga acuan regional."}
                 </p>
-                {reviewItems.length > 0 ? (
+                {budget.reviewItems > 0 ? (
                   <Link
                     href="#tabel-rab"
                     className="mt-2 inline-flex min-h-8 items-center gap-1.5 font-pixel text-[7.5px] uppercase text-rose-900 underline decoration-2 underline-offset-4"

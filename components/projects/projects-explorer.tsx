@@ -17,8 +17,9 @@ import { useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
 import { ProjectMap } from "@/components/maps/project-map";
 import { ProjectCard } from "@/components/projects/project-card";
+import { SourceBadge } from "@/components/ui/source-badge";
 import { STATUS_STYLES } from "@/components/ui/status-badge";
-import { getProjectsForRegion } from "@/lib/data";
+import { REGIONS, getProjectsForRegion } from "@/lib/data";
 import type { ProjectCategory, ProjectStatus } from "@/types";
 import { cn, formatCompactIDR, formatNumber } from "@/lib/utils";
 
@@ -245,7 +246,7 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
         })}
         <span className="ml-auto hidden items-center gap-1.5 text-[10px] text-pixel-ink/70 sm:flex">
           <MapPin size={11} aria-hidden="true" />
-          {activeRegionId === "all" ? "3 wilayah percontohan" : summary.name} · peta interaktif
+          {activeRegionId === "all" ? `${REGIONS.length} wilayah percontohan` : summary.name} · peta interaktif
         </span>
       </div>
 
@@ -350,13 +351,16 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
           </h2>
           <p className="mt-1.5 text-[11.5px] text-pixel-ink/75">
             {filtered.length} proyek · total pagu {formatCompactIDR(totalPagu)} · klik kartu
-            untuk melihat bukti fisik dan validasi warga.
+            untuk melihat foto ilustrasi, progres, dan partisipasi warga.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-white px-2 py-1 font-pixel text-[7px] uppercase text-pixel-line shadow-chip">
-          <BadgeCheck size={10} className="text-emerald-600" aria-hidden="true" />
-          Data diperbarui November 2026
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <SourceBadge source="demonstration" />
+          <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-white px-2 py-1 font-pixel text-[7px] uppercase text-pixel-line shadow-chip">
+            <BadgeCheck size={10} className="text-emerald-600" aria-hidden="true" />
+            Dataset demo · Nov 2026
+          </span>
+        </div>
       </div>
 
       {filtered.length > 0 ? (
@@ -388,8 +392,8 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
         {[
           {
             icon: Building2,
-            title: "Lokasi terverifikasi",
-            text: "Setiap pin peta memiliki koordinat dan alamat proyek.",
+            title: "Lokasi proyek",
+            text: "Pin peta memakai koordinat dataset demo; belum dikunjungi independen.",
           },
           {
             icon: TrendingUp,
@@ -398,8 +402,8 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
           },
           {
             icon: ShieldCheck,
-            title: "Validasi warga",
-            text: "Baca laporan lapangan atau kirim temuan Anda sendiri.",
+            title: "Partisipasi warga",
+            text: "Laporan warga adalah bukti pendukung, bukan bukti penyelesaian.",
           },
         ].map((item) => (
           <div key={item.title} className="flex items-start gap-2.5">

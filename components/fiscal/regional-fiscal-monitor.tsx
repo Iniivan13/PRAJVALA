@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { FiscalTrendChart } from "@/components/charts/fiscal-trend-chart";
 import { PageHero } from "@/components/layout/page-hero";
+import { SourceBadge } from "@/components/ui/source-badge";
 import {
   DJPK_ATTRIBUTION,
   DJPK_MONTHS,
@@ -492,6 +493,7 @@ export function RegionalFiscalMonitor({
         }
       >
         <div className="flex flex-wrap items-center gap-2">
+          <SourceBadge source="official" detail="Diterbitkan melalui Portal Data SIKD DJPK." />
           <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-pixel-cream px-2.5 py-1 font-pixel text-[8px] uppercase text-pixel-line shadow-chip">
             <Clock size={11} aria-hidden="true" />
             Periode {periodLabel(snapshot)} · APBD {snapshot.budget_version}
