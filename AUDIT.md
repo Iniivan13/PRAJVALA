@@ -731,13 +731,14 @@ type PriceReviewStatus =
 
 ---
 
-## 17. Status GitHub dan deployment
+## 17. Status GitHub, Vercel, dan Firestore
 
 - Branch implementasi: `fix/production-quality`.
-- Commit remediasi: `72b5e14` (agregasi & badge), `70f58d6` (tiga wilayah pilot), `0d33e20` (privasi laporan/komentar/reaksi), dan commit mode data/provenance setelahnya.
-- `firestore.rules` lolos kompilasi `firebase deploy --only firestore:rules --dry-run`, tetapi belum diuji dengan Firestore Rules Emulator.
-- **Urutan deployment wajib:** deploy client baru lebih dulu, lalu rules. Rules baru menolak `authorId` pada create laporan/komentar; client lama yang masih berjalan akan gagal menulis jika rules dipasang lebih dulu.
-- **Migrasi data lama belum dijalankan.** Dokumen `reports`/`comments` historis masih menyimpan `authorId` di dokumen publik dan belum memiliki pasangan `reportPrivate`/`commentPrivate`. Sebelum produksi, jalankan migrasi untuk memindahkan UID ke dokumen privat, menghapus field UID dari dokumen publik, dan mengisi pasangan privat agar pemilik lama tetap dapat menghapus kontribusinya.
+- Commit remediasi: `72b5e14` (agregasi & badge), `70f58d6` (tiga wilayah pilot), `0d33e20` (privasi laporan/komentar/reaksi), `2236a5b` (mode data/provenance), `5bbcb77` (verifikasi hilang), `187eb5b` (lint), `7390f81` (exclude deploy), `0ec663f` (tanggal WIB deterministik).
+- **Vercel production sudah dideploy** dari build lokal yang lolos lint/typecheck/build: https://prajvala.vercel.app (deployment `dpl_ASQFLhx2XMt7PDRrtRb364gNrZ1j`).
+- **Firestore Rules sudah dideploy** ke project `prajvala` setelah client live. Probe anonim memastikan `reactionStats` dapat dibaca publik, reaksi per-UID ditolak, dan komentar publik tetap dapat dibaca.
+- **Pemeriksaan produksi 30 November 2026:** koleksi `reports` berisi **0 dokumen**. Tidak ada PII historis yang perlu dimigrasikan saat ini. Migrasi tetap diperlukan bila backup/lingkungan lain menyimpan laporan lama.
+- **Urutan deployment berikutnya:** deploy client lebih dulu, lalu rules. Rules baru menolak `authorId` pada create laporan/komentar; client lama yang masih berjalan akan gagal menulis jika rules dipasang lebih dulu.
 - **Jangan push ke `Iniivan13/PRAJVALA`.** Semua push hanya ke remote `private`.
 
 ---
@@ -746,4 +747,4 @@ type PriceReviewStatus =
 
 Audit ini dimulai tanpa mengubah kode. Remediasi kemudian dijalankan pada branch terpisah dan hanya di-push ke repo privat. Yang sudah tervalidasi: agregasi tunggal, tiga wilayah pilot, pemisahan sumber/demo, badge provenance, pemisahan dokumen publik/privat, mode data default `Resmi`, metadata acuan demo, dan QA visual 1440/768/390/320 tanpa overflow horizontal.
 
-Yang belum boleh dianggap selesai: migrasi data historis, pengujian rules dengan emulator, verifikasi empat dimensi (lokasi/dokumen/fisik/konfirmasi resmi), halaman metodologi publik, kebijakan retensi, dan pengujian beban/penetrasi. Deployment produksi baru boleh dilakukan setelah poin-poin itu ditutup.
+Yang belum boleh dianggap selesai: pengujian rules dengan emulator, verifikasi empat dimensi (lokasi/dokumen/fisik/konfirmasi resmi), halaman metodologi publik, kebijakan retensi, serta pengujian beban/penetrasi. Deployment produksi sudah dilakukan dengan catatan poin-poin itu masih terbuka.
