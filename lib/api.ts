@@ -74,7 +74,9 @@ function toIso(value: unknown): string {
 }
 
 function mapReport(id: string, data: DocumentData): StoredReport {
-  const verified = typeof data.verified === "boolean" ? data.verified : true;
+  // Status verifikasi yang tidak tercatat tidak boleh dianggap sudah lolos
+  // moderasi. Default ke false agar badge tidak pernah menyesatkan.
+  const verified = typeof data.verified === "boolean" ? data.verified : false;
   const moderationStatus: ModerationStatus =
     data.moderationStatus === "pending" ||
     data.moderationStatus === "verified" ||
