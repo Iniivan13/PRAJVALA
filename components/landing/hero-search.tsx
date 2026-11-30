@@ -231,6 +231,8 @@ export function HeroSearch() {
           }}
           placeholder="Cari proyek, kelurahan, atau desa…"
           autoComplete="off"
+          role="combobox"
+          aria-haspopup="listbox"
           aria-autocomplete="list"
           aria-expanded={shouldRender}
           aria-controls={listboxId}

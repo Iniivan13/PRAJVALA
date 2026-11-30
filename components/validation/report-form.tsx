@@ -17,7 +17,6 @@ import {
   Star,
   Trash2,
   UploadCloud,
-  X,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";

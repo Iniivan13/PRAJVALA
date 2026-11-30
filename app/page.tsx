@@ -278,7 +278,7 @@ export default function HomePage() {
           </Reveal>
 
           <div className="relative mt-10 grid gap-5 md:grid-cols-3">
-            {STEP_ITEMS.map((step, index) => {
+            {STEP_ITEMS.map((step) => {
               const Sprite = step.Sprite;
               return (
                 <Reveal key={step.number}>
