@@ -93,38 +93,88 @@ export function formatMetricValue(
   return `${text}${suffix}`;
 }
 
-export function formatDateLong(value: string): string {
+/**
+ * Format tanggal deterministik untuk HTML server dan klien.
+ *
+ * `Intl` memakai zona waktu mesin perender (Vercel: UTC, warga: lokal), sehingga
+ * tanggal bisa berbeda satu hari antara HTML server dan hasil hidrasi. Semua
+ * tampilan tanggal PRAJVALA memakai WIB (UTC+7, tanpa DST) dan nama bulan tetap
+ * agar hasilnya identik di server maupun browser.
+ */
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+] as const;
+
+const MONTHS_LONG = [
+  "Januari",
+  "Februari",
+  "Maret",
+  "April",
+  "Mei",
+  "Juni",
+  "Juli",
+  "Agustus",
+  "September",
+  "Oktober",
+  "November",
+  "Desember",
+] as const;
+
+function jakartaParts(value: string): {
+  day: number;
+  month: number;
+  year: number;
+  hour: number;
+  minute: number;
+} | null {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(date);
+  if (Number.isNaN(date.getTime())) return null;
+
+  const shifted = new Date(date.getTime() + WIB_OFFSET_MS);
+  return {
+    day: shifted.getUTCDate(),
+    month: shifted.getUTCMonth(),
+    year: shifted.getUTCFullYear(),
+    hour: shifted.getUTCHours(),
+    minute: shifted.getUTCMinutes(),
+  };
+}
+
+function pad2(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+export function formatDateLong(value: string): string {
+  const parts = jakartaParts(value);
+  if (!parts) return value;
+  return `${parts.day} ${MONTHS_LONG[parts.month]} ${parts.year}`;
 }
 
 export function formatDateShort(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(date);
+  const parts = jakartaParts(value);
+  if (!parts) return value;
+  return `${parts.day} ${MONTHS_SHORT[parts.month]} ${parts.year}`;
 }
 
 export function formatDateTime(value: string): string {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  })
-    .format(date)
-    .replace(".", ":");
+  const parts = jakartaParts(value);
+  if (!parts) return value;
+  return `${parts.day} ${MONTHS_SHORT[parts.month]} ${parts.year}, ${pad2(
+    parts.hour,
+  )}:${pad2(parts.minute)}`;
 }
 
 export function timeAgo(value: string): string {
