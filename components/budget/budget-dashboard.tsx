@@ -10,11 +10,13 @@ import {
   Wallet,
 } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
+import { useDataMode } from "@/components/providers/data-mode-provider";
 import { BudgetTable } from "@/components/budget/budget-table";
 import { CashflowChart } from "@/components/charts/cashflow-chart";
 import { SectorDonut } from "@/components/charts/sector-donut";
 import { PageHero } from "@/components/layout/page-hero";
 import { DataNotice } from "@/components/ui/data-notice";
+import { OfficialEmptyPanel } from "@/components/ui/data-mode";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { SourceBadge } from "@/components/ui/source-badge";
@@ -25,6 +27,7 @@ import { formatCompactIDR, formatPercent } from "@/lib/utils";
 
 export function BudgetDashboard() {
   const { summary, activeRegion, activeRegionId } = useRegion();
+  const { isDemonstration } = useDataMode();
   const budget = getBudgetMetrics(activeRegionId);
   const regionRemaining = budget.regionAllocation - budget.regionAbsorbed;
   const projectRemaining = budget.projectPortfolio - budget.projectRealized;
@@ -37,6 +40,41 @@ export function BudgetDashboard() {
     topSector && budget.regionAllocation > 0
       ? (topSector.pagu / budget.regionAllocation) * 100
       : 0;
+
+  if (!isDemonstration) {
+    return (
+      <>
+        <PageHero
+          eyebrow="Dashboard realisasi anggaran"
+          title="Anggaran yang bisa dibaca semua orang."
+          description="Mode Resmi hanya menampilkan data anggaran yang memiliki sumber resmi. RAB dan proyek percontohan tetap tersedia lewat Mode Demonstrasi."
+          breadcrumb={[{ label: "Anggaran" }]}
+          actions={
+            <RegionPicker className="w-full sm:w-[270px]" label="Wilayah anggaran" />
+          }
+        >
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-pixel-ink/85">
+            <span className="inline-flex items-center gap-1.5">
+              <Wallet size={12} aria-hidden="true" />
+              {activeRegion?.fullName ?? "Wilayah pilot"}
+            </span>
+            <SourceBadge source="official" />
+          </div>
+        </PageHero>
+        <div className="bg-pixel-cream">
+          <div className="container-page py-8 sm:py-10">
+            <OfficialEmptyPanel
+              title="Belum ada RAB atau proyek resmi untuk wilayah ini"
+              description={
+                activeRegion?.coverageNote ??
+                "APBD resmi dari DJPK SIKD dapat diperiksa di Monitor Fiskal. RAB dan proyek demonstrasi tidak ditampilkan dalam Mode Resmi."
+              }
+            />
+          </div>
+        </div>
+      </>
+    );
+  }
 
   if (!budget.available) {
     return (

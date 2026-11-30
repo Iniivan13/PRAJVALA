@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
+import { DemoDataGate } from "@/components/ui/data-mode";
 import { DataNotice } from "@/components/ui/data-notice";
 import { SourceBadge } from "@/components/ui/source-badge";
 import { getBudgetMetrics, getReportMetrics } from "@/lib/aggregation";
@@ -31,6 +32,11 @@ export function HeroPreview() {
   const filledSteps = Math.round((summary.accountabilityScore / 100) * scoreSteps);
 
   return (
+    <DemoDataGate
+      className="relative mx-auto w-full max-w-[470px]"
+      title="Ringkasan demo disembunyikan"
+      description="Mode Resmi tidak menampilkan angka proyek dan RAB demonstrasi. Buka Monitor Fiskal untuk APBD resmi dari DJPK SIKD, atau aktifkan mode demonstrasi untuk melihat contoh panel ini."
+    >
     <div className="relative mx-auto w-full max-w-[470px]">
       <div className="border-4 border-pixel-line bg-pixel-wood-dark p-2 shadow-panel">
         <div className="border-[3px] border-pixel-line bg-pixel-cream p-4 text-pixel-line sm:p-5">
@@ -208,5 +214,6 @@ export function HeroPreview() {
         Buka dashboard anggaran
       </Link>
     </div>
+    </DemoDataGate>
   );
 }

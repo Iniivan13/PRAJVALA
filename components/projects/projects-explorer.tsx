@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
+import { DemoDataGate } from "@/components/ui/data-mode";
 import { ProjectMap } from "@/components/maps/project-map";
 import { ProjectCard } from "@/components/projects/project-card";
 import { SourceBadge } from "@/components/ui/source-badge";
@@ -170,6 +171,11 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
   ];
 
   return (
+    <DemoDataGate
+      className="container-page py-8 sm:py-10"
+      title="Belum ada proyek resmi untuk peta"
+      description="Mode Resmi hanya menampilkan proyek dengan dokumen dan sumber resmi. Dataset proyek saat ini adalah demonstrasi, jadi tidak ditampilkan di peta sampai sumber resmi tersedia."
+    >
     <div className="container-page py-8 sm:py-10">
       {/* Inventory counters */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
@@ -438,5 +444,6 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
         </a>
       </div>
     </div>
+    </DemoDataGate>
   );
 }

@@ -457,7 +457,7 @@ export function ValidationSection({ project }: { project: Project }) {
                   )}
                 >
                   {userReports.length === 0
-                    ? "Dihitung dari laporan terverifikasi"
+                    ? "Dihitung dari laporan lolos moderasi"
                     : delta === 0
                       ? "Skor stabil setelah laporan Anda"
                       : `${delta > 0 ? "↑" : "↓"} ${delta > 0 ? `+${delta}` : delta} poin dari laporan Anda`}
@@ -538,7 +538,7 @@ export function ValidationSection({ project }: { project: Project }) {
             ))}
           </div>
           <p className="mt-3.5 border-t-2 border-pixel-line/20 pt-2.5 text-[9.5px] leading-relaxed text-pixel-ink/70">
-            Persentase dihitung dari seluruh laporan terverifikasi, termasuk laporan
+            Persentase dihitung dari seluruh laporan yang lolos moderasi, termasuk laporan
             yang tidak ditampilkan di feed terbaru.
           </p>
         </div>
@@ -627,7 +627,7 @@ export function ValidationSection({ project }: { project: Project }) {
                       ) : report.verified ? (
                         <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold text-emerald-900">
                           <BadgeCheck size={9} aria-hidden="true" />
-                          Terverifikasi
+                          Lolos moderasi
                         </span>
                       ) : null}
                       {report.isUserSubmitted ? (

@@ -21,6 +21,7 @@ import {
   SpriteSun,
 } from "@/components/ui/pixel-sprites";
 import { SourceBadge } from "@/components/ui/source-badge";
+import { DemoOnly } from "@/components/ui/data-mode";
 import { getPlatformMetrics } from "@/lib/aggregation";
 import { CITIZEN_REPORTS, PROJECTS, getProject } from "@/lib/data";
 import { formatDateShort, formatIDR, formatNumber } from "@/lib/utils";
@@ -158,6 +159,7 @@ export default function HomePage() {
             <HeroSearch />
 
             <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+              <DemoOnly>
               <div className="flex items-center gap-2.5">
                 <div className="flex">
                   {CITIZEN_REPORTS.slice(0, 4).map((report, index) => (
@@ -179,6 +181,7 @@ export default function HomePage() {
                   </p>
                 </div>
               </div>
+              </DemoOnly>
 
               <span
                 aria-hidden="true"
@@ -319,6 +322,7 @@ export default function HomePage() {
       </section>
 
       {/* ================= FEATURED PROJECTS ================= */}
+      <DemoOnly>
       <section className="bg-pixel-cream-deep py-16 sm:py-20">
         <div className="container-page">
           <Reveal>
@@ -362,8 +366,10 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </DemoOnly>
 
       {/* ================= CITIZEN REPORTS — message board on dirt ================= */}
+      <DemoOnly>
       <section className="relative overflow-hidden border-y-4 border-pixel-line bg-pixel-dirt py-16 text-pixel-cream sm:py-20">
         <div
           className="pointer-events-none absolute inset-0 opacity-20 surface-tiles"
@@ -479,6 +485,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </DemoOnly>
 
       {/* ================= CTA — wooden board ================= */}
       <section className="bg-pixel-cream py-16 sm:py-20">

@@ -176,7 +176,7 @@ export interface BudgetItem {
   benchmarkUnit?: string;
   benchmarkRegionId?: string;
   benchmarkUpdatedAt?: string;
-  benchmarkMethod?: "hspk" | "median" | "mean" | "market_survey";
+  benchmarkMethod?: "hspk" | "median" | "mean" | "market_survey" | "demonstration";
   benchmarkSource?: DataSource;
 }
 

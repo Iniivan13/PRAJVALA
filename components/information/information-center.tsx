@@ -18,6 +18,7 @@ import {
 import { useMemo, useState } from "react";
 import { DocumentPreview } from "@/components/information/document-preview";
 import { useRegion } from "@/components/providers/region-provider";
+import { DemoDataGate } from "@/components/ui/data-mode";
 import { DataNotice } from "@/components/ui/data-notice";
 import { Reveal } from "@/components/ui/reveal";
 import { SourceBadge } from "@/components/ui/source-badge";
@@ -138,6 +139,10 @@ export function InformationCenter() {
     : regionName;
 
   return (
+    <DemoDataGate
+      title="Dokumen publik demo disembunyikan"
+      description="Dokumen pada repositori ini adalah contoh tanpa tautan sumber asli. Mode Resmi tidak menampilkannya agar tidak disalahartikan sebagai dokumen resmi. Pustaka tautan resmi dari administrator tetap tersedia di bawah."
+    >
     <>
       <section id="dokumen" className="scroll-mt-24 py-10 sm:py-12">
         <div className="container-page">
@@ -249,10 +254,10 @@ export function InformationCenter() {
 
           <DataNotice tone="warning" title="Metadata dokumen belum lengkap" className="mt-4">
             <p>
-              Sebagian dokumen demo belum memiliki institusi penerbit, nomor
-              dokumen, tanggal terbit, tautan sumber, halaman rujukan, dan tanggal
-              pengambilan. Kolom yang kosong ditandai “belum tercatat”, bukan
-              diisi dengan tebakan.
+              Sebagian dokumen demo belum memiliki nomor dokumen, tautan sumber,
+              halaman rujukan, dan tanggal pengambilan. Institusi penerbit
+              ditandai sebagai demo. Kolom yang kosong ditandai “belum tercatat”,
+              bukan diisi dengan tebakan.
             </p>
           </DataNotice>
 
@@ -355,6 +360,7 @@ export function InformationCenter() {
         />
       ) : null}
     </>
+    </DemoDataGate>
   );
 }
 

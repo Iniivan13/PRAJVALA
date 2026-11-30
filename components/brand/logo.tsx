@@ -5,6 +5,8 @@ interface LogoProps {
   showTagline?: boolean;
   className?: string;
   markClassName?: string;
+  /** Allows the header to hide the wordmark on narrow screens. */
+  wordmarkClassName?: string;
 }
 
 /**
@@ -20,6 +22,7 @@ export function Logo({
   showTagline = false,
   className,
   markClassName,
+  wordmarkClassName,
 }: LogoProps) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
@@ -40,7 +43,7 @@ export function Logo({
           className="h-[31px] w-auto select-none [image-rendering:pixelated]"
         />
       </span>
-      <span className="flex min-w-0 flex-col leading-none">
+      <span className={cn("flex min-w-0 flex-col leading-none", wordmarkClassName)}>
         <span
           className={cn(
             "font-pixel text-[12px] uppercase tracking-[0.06em] sm:text-[13px]",

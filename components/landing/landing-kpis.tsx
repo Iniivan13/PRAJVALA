@@ -7,6 +7,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
+import { DemoDataGate } from "@/components/ui/data-mode";
 import { DataNotice } from "@/components/ui/data-notice";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { getBudgetMetrics, getReportMetrics } from "@/lib/aggregation";
@@ -22,6 +23,10 @@ export function LandingKpis() {
   const reports = getReportMetrics(activeRegionId);
 
   return (
+    <DemoDataGate
+      title="KPI proyek dan RAB menunggu data resmi"
+      description="Mode Resmi hanya menampilkan data anggaran resmi. Angka proyek, RAB, dan laporan pada panel ini berasal dari dataset demonstrasi, sehingga disembunyikan sampai ada sumber resmi."
+    >
     <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <KpiCard
@@ -120,5 +125,6 @@ export function LandingKpis() {
       </DataNotice>
       )}
     </div>
+    </DemoDataGate>
   );
 }

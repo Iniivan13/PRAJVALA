@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { useAuth } from "@/components/providers/auth-provider";
 import { RegionPicker } from "@/components/ui/region-picker";
+import { DataModeToggle } from "@/components/ui/data-mode";
 import { SpriteArrowRight, SpriteChevronDown, SpriteClose } from "@/components/ui/pixel-sprites";
 import { cn, initialsFor } from "@/lib/utils";
 
@@ -70,7 +71,7 @@ export function Navbar() {
           className="shrink-0 p-1 focus-visible:outline-offset-4"
           aria-label="PRAJVALA — kembali ke beranda"
         >
-          <Logo />
+          <Logo wordmarkClassName="hidden min-[430px]:flex" />
         </Link>
 
         <nav aria-label="Navigasi utama" className="hidden lg:block">
@@ -99,6 +100,7 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <RegionPicker className="hidden w-[196px] xl:block" label="Wilayah" />
+          <DataModeToggle />
 
           {!isHydrated ? (
             <span

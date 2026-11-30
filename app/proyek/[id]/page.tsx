@@ -22,6 +22,7 @@ import { ProjectTimeline } from "@/components/projects/project-timeline";
 import { ShareButton } from "@/components/projects/share-button";
 import { ValidationSection } from "@/components/validation/validation-section";
 import { CategoryBadge } from "@/components/ui/category-badge";
+import { DemoDataGate } from "@/components/ui/data-mode";
 import { DataNotice } from "@/components/ui/data-notice";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { SourceBadge } from "@/components/ui/source-badge";
@@ -129,6 +130,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
   const osmLink = `https://www.openstreetmap.org/?mlat=${project.location.coordinates.lat}&mlon=${project.location.coordinates.lng}#map=17/${project.location.coordinates.lat}/${project.location.coordinates.lng}`;
 
   return (
+    <DemoDataGate
+      className="container-page py-10"
+      title="Halaman proyek demo disembunyikan"
+      description="Mode Resmi tidak menampilkan proyek yang belum memiliki sumber dan dokumen resmi. Aktifkan Mode Demonstrasi untuk melihat contoh halaman proyek ini."
+    >
     <>
       {/* ================= Header band ================= */}
       <div className="relative overflow-hidden border-b-4 border-pixel-line bg-pixel-sky">
@@ -601,5 +607,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
         </div>
       </div>
     </>
+    </DemoDataGate>
   );
 }

@@ -10,6 +10,8 @@ import { Navbar } from "@/components/layout/navbar";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { Footer } from "@/components/layout/footer";
 import { RegionProvider } from "@/components/providers/region-provider";
+import { DataModeProvider } from "@/components/providers/data-mode-provider";
+import { DataModeBanner } from "@/components/ui/data-mode";
 import { AuthProvider } from "@/components/providers/auth-provider";
 import {
   OG_IMAGE,
@@ -174,6 +176,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }}
         />
         <RegionProvider>
+          <DataModeProvider>
           <AuthProvider>
             <a
               href="#konten-utama"
@@ -182,6 +185,7 @@ export default function RootLayout({
               Lewati ke konten utama
             </a>
             <Navbar />
+            <DataModeBanner />
             {/* Offset for the fixed mobile bar; no-op at lg and above. */}
             <div className="pb-mobile-nav">
               <main id="konten-utama" className="min-h-[60vh]">
@@ -191,6 +195,7 @@ export default function RootLayout({
             </div>
             <MobileBottomNav />
           </AuthProvider>
+          </DataModeProvider>
         </RegionProvider>
       </body>
     </html>

@@ -22,6 +22,7 @@ import {
 import { useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
 import { ReportEngagement } from "@/components/reports/report-engagement";
+import { DemoDataGate } from "@/components/ui/data-mode";
 import { SourceBadge } from "@/components/ui/source-badge";
 import { CITIZEN_REPORTS, REGIONS, getProject, getRegion } from "@/lib/data";
 import type { Project, Suitability } from "@/types";
@@ -169,6 +170,11 @@ export function ReportsBoard() {
   };
 
   return (
+    <DemoDataGate
+      className="container-page py-8 sm:py-10"
+      title="Papan laporan demo disembunyikan"
+      description="Laporan pada papan ini adalah data demonstrasi. Dalam Mode Resmi, laporan warga yang benar-benar dikirim akan tampil di halaman proyek masing-masing setelah lolos moderasi."
+    >
     <div className="container-page py-8 sm:py-10">
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {stats.map((stat) => (
@@ -306,7 +312,7 @@ export function ReportsBoard() {
                         {report.verified ? (
                           <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold text-emerald-900">
                             <BadgeCheck size={9} aria-hidden="true" />
-                            Terverifikasi
+                            Lolos moderasi
                           </span>
                         ) : null}
                       </p>
@@ -447,5 +453,6 @@ export function ReportsBoard() {
         ))}
       </div>
     </div>
+    </DemoDataGate>
   );
 }

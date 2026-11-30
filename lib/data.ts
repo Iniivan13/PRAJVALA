@@ -1485,6 +1485,17 @@ export const BUDGET_ITEMS: BudgetItem[] = BUDGET_ITEMS_RAW.filter((item) =>
 ).map((item) => ({
   ...item,
   dataSource: item.dataSource ?? "demonstration",
+  // Metadata acuan dilengkapi sebagai acuan demo yang eksplisit. Ini bukan
+  // HSPK resmi dan tidak boleh dipakai untuk verdict pelanggaran.
+  benchmarkReference:
+    item.benchmarkReference ?? "Acuan demo internal PRAJVALA",
+  benchmarkYear: item.benchmarkYear ?? 2026,
+  benchmarkSpecification: item.benchmarkSpecification ?? item.item,
+  benchmarkUnit: item.benchmarkUnit ?? item.unit,
+  benchmarkRegionId: item.benchmarkRegionId ?? item.regionId,
+  benchmarkUpdatedAt: item.benchmarkUpdatedAt ?? "2026-11-27",
+  benchmarkMethod: item.benchmarkMethod ?? "demonstration",
+  benchmarkSource: item.benchmarkSource ?? "demonstration",
 }));
 
 const CITIZEN_REPORTS_RAW: CitizenReport[] = [
@@ -1988,6 +1999,14 @@ export const PUBLIC_DOCUMENTS: PublicDocument[] = PUBLIC_DOCUMENTS_RAW.filter(
 ).map((document) => ({
   ...document,
   dataSource: document.dataSource ?? "demonstration",
+  // Institusi penerbit demo ditandai eksplisit; nomor, tautan, dan halaman
+  // rujukan tetap kosong karena tidak ada dokumen asli yang dapat dirujuk.
+  issuingInstitution:
+    document.issuingInstitution ??
+    (document.regionId === "kota-depok"
+      ? "Pemerintah Kelurahan Sukamaju (demo)"
+      : null),
+  verificationStatus: document.verificationStatus ?? "unverified",
 }));
 
 export const FAQS: FaqItem[] = [

@@ -17,7 +17,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 const ANCHORS = [
-  { href: "#dokumen", label: "Dokumen publik", icon: FileText, note: "11 dokumen" },
+  { href: "#dokumen", label: "Dokumen publik", icon: FileText, note: "Repositori demo" },
   { href: "#faq", label: "Pertanyaan umum", icon: HelpCircle, note: "6 jawaban" },
   { href: "#glosarium", label: "Glosarium", icon: BookOpen, note: "12 istilah" },
 ];

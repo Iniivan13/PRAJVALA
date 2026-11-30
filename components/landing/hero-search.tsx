@@ -12,6 +12,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { createPortal } from "react-dom";
+import { useDataMode } from "@/components/providers/data-mode-provider";
 import { PROJECTS, REGIONS } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
@@ -42,6 +43,7 @@ interface SearchPosition {
  */
 export function HeroSearch() {
   const router = useRouter();
+  const { isDemonstration } = useDataMode();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<SearchPosition | null>(null);
@@ -144,7 +146,7 @@ export function HeroSearch() {
   };
 
   const results =
-    normalized.length >= 2
+    isDemonstration && normalized.length >= 2
       ? PROJECTS.filter((project) => {
           const region = REGIONS.find((item) => item.id === project.regionId);
           return [
@@ -313,12 +315,26 @@ export function HeroSearch() {
                 </>
               ) : (
                 <div className="px-4 py-5 text-center">
-                  <p className="text-[12.5px] font-semibold text-pixel-line">
-                    Belum ada hasil untuk “{query.trim()}”
-                  </p>
-                  <p className="mt-1.5 text-[11px] text-pixel-ink/75">
-                    Coba kata kunci seperti “jalan”, “drainase”, atau nama desa.
-                  </p>
+                  {isDemonstration ? (
+                    <>
+                      <p className="text-[12.5px] font-semibold text-pixel-line">
+                        Belum ada hasil untuk “{query.trim()}”
+                      </p>
+                      <p className="mt-1.5 text-[11px] text-pixel-ink/75">
+                        Coba kata kunci seperti “jalan”, “drainase”, atau nama desa.
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[12.5px] font-semibold text-pixel-line">
+                        Mode Resmi aktif
+                      </p>
+                      <p className="mt-1.5 text-[11px] text-pixel-ink/75">
+                        Pencarian proyek demonstrasi dinonaktifkan. Data APBD
+                        resmi dapat diperiksa di Monitor Fiskal.
+                      </p>
+                    </>
+                  )}
                 </div>
               )}
             </div>,
@@ -326,6 +342,7 @@ export function HeroSearch() {
           )
         : null}
 
+      {isDemonstration ? (
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <span className="font-pixel text-[7.5px] uppercase text-pixel-line/70">Coba:</span>
         {QUICK_LINKS.map((link) => (
@@ -344,6 +361,7 @@ export function HeroSearch() {
           </button>
         ))}
       </div>
+      ) : null}
     </div>
   );
 }

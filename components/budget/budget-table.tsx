@@ -17,7 +17,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
 import { DataNotice } from "@/components/ui/data-notice";
 import { SourceBadge } from "@/components/ui/source-badge";
-import { getBudgetItems, getProject } from "@/lib/data";
+import { getBudgetItems, getProject, getRegion } from "@/lib/data";
 import type { BudgetItem, ProjectCategory } from "@/types";
 import {
   cn,
@@ -46,6 +46,16 @@ function FairnessBadge({ item }: { item: BudgetItem }) {
   const difference = Math.round(
     ((item.unitPrice - item.benchmarkUnitPrice) / item.benchmarkUnitPrice) * 100,
   );
+  const benchmarkRegion = item.benchmarkRegionId
+    ? getRegion(item.benchmarkRegionId)
+    : undefined;
+  const methodLabel: Record<string, string> = {
+    hspk: "HSPK",
+    median: "Median pasar",
+    mean: "Rata-rata pasar",
+    market_survey: "Survei pasar",
+    demonstration: "Acuan demo",
+  };
 
   return (
     <div>
@@ -79,6 +89,45 @@ function FairnessBadge({ item }: { item: BudgetItem }) {
           ? `${item.benchmarkReference}${item.benchmarkYear ? ` · ${item.benchmarkYear}` : ""}`
           : "Metadata acuan belum lengkap"}
       </p>
+      {item.benchmarkReference ? (
+        <details className="mt-0.5 text-[9px] leading-snug text-pixel-ink/55">
+          <summary className="cursor-pointer text-[8.5px] font-semibold text-pixel-wood-cta underline decoration-1 underline-offset-2">
+            Detail acuan
+          </summary>
+          <dl className="mt-1 space-y-0.5 border-l-2 border-pixel-line/20 pl-2">
+            <div>
+              <dt className="inline font-semibold">Spesifikasi: </dt>
+              <dd className="inline">
+                {item.benchmarkSpecification ?? "Belum tercatat"}
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-semibold">Satuan: </dt>
+              <dd className="inline">{item.benchmarkUnit ?? item.unit}</dd>
+            </div>
+            <div>
+              <dt className="inline font-semibold">Wilayah acuan: </dt>
+              <dd className="inline">
+                {benchmarkRegion?.name ?? item.benchmarkRegionId ?? "Belum tercatat"}
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-semibold">Diperbarui: </dt>
+              <dd className="inline">
+                {item.benchmarkUpdatedAt ?? "Belum tercatat"}
+              </dd>
+            </div>
+            <div>
+              <dt className="inline font-semibold">Metode: </dt>
+              <dd className="inline">
+                {item.benchmarkMethod
+                  ? methodLabel[item.benchmarkMethod] ?? item.benchmarkMethod
+                  : "Belum tercatat"}
+              </dd>
+            </div>
+          </dl>
+        </details>
+      ) : null}
     </div>
   );
 }
@@ -321,11 +370,11 @@ export function BudgetTable() {
       <div className="px-4 pt-3 sm:px-5">
         <DataNotice tone="warning" title="Acuan harga masih percontohan">
           <p>
-            Selisih harga dihitung terhadap harga acuan demo. Verdict kewajaran
-            baru dapat diaudit setelah referensi, tahun, spesifikasi, satuan,
-            wilayah, tanggal pembaruan, dan metode perhitungan tersedia untuk
-            setiap item. Harga tinggi hanya penanda untuk meminta klarifikasi,
-            bukan bukti pelanggaran.
+            Selisih harga dihitung terhadap acuan demo internal PRAJVALA. Setiap item
+            mencantumkan referensi, tahun, spesifikasi, satuan, wilayah, tanggal
+            pembaruan, dan metode acuan. Karena acuan ini bukan HSPK resmi,
+            verdict kewajaran tidak boleh dibaca sebagai temuan pelanggaran;
+            harga tinggi hanya penanda untuk meminta klarifikasi.
           </p>
         </DataNotice>
       </div>

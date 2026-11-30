@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Mail } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { REGIONS } from "@/lib/data";
+import { DataModeToggle } from "@/components/ui/data-mode";
 import { SpriteArrowRight } from "@/components/ui/pixel-sprites";
 
 const NAVIGATION = [
@@ -138,7 +139,10 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t-[3px] border-pixel-cream/25 pt-5 text-[11px] text-pixel-cream/80 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 PRAJVALA. Ruang publik untuk transparansi anggaran.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <DataModeToggle />
+            <p>© 2026 PRAJVALA. Ruang publik untuk transparansi anggaran.</p>
+          </div>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span>Dikembangkan oleh</span>
             <span className="font-semibold text-pixel-cream">Tim Aetherion Vanakei</span>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
 import { SectorDonut } from "@/components/charts/sector-donut";
+import { DemoDataGate } from "@/components/ui/data-mode";
 import { DataNotice } from "@/components/ui/data-notice";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -29,6 +30,11 @@ export function LandingSnapshot() {
     .slice(0, 3);
 
   return (
+    <DemoDataGate
+      className="container-page py-10"
+      title="Ringkasan wilayah demonstrasi disembunyikan"
+      description="Angka serapan, komposisi sektor, dan daftar proyek pada panel ini adalah data demonstrasi. Mode Resmi hanya menampilkan data anggaran resmi di Monitor Fiskal."
+    >
     <section
       className="relative border-b-4 border-pixel-line bg-pixel-sky py-16 sm:py-20"
       id="ringkasan"
@@ -239,5 +245,6 @@ export function LandingSnapshot() {
         </div>
       </div>
     </section>
+    </DemoDataGate>
   );
 }

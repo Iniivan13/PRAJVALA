@@ -1,12 +1,12 @@
 # PRAJVALA — Laporan Audit Teknis & Rencana Remediasi
 
-> **Status:** DRAFT — belum ada perubahan kode aplikasi. Dokumen ini disusun pada branch `audit/production-readiness` dan belum di-push.
+> **Status:** REMEDIASI BERTAHAP — Fase 1–3, mode data, dan sebagian Fase 4 sudah diimplementasikan pada branch `fix/production-quality`. Verifikasi empat dimensi, halaman metodologi publik, migrasi data lama, dan pengujian Firestore Rules Emulator masih terbuka.
 >
 > **Tanggal audit:** 29–30 November 2026
 > **Live:** https://prajvala.vercel.app/
-> **Basis kode:** `main` @ `324c65c`
-> **Remote terpasang:** `https://github.com/Iniivan13/PRAJVALA.git` (public)
-> **Metode:** pembacaan HTML live, screenshot headless Firefox 1440×1800, inspeksi source, penghitungan record, dan review Firestore Rules. Tidak ada data atau kode yang diubah.
+> **Basis kode audit:** `main` @ `324c65c`
+> **Remote tujuan push:** `private` → `Iniivan13/PRAJVALA-private` (repo privat). `origin` publik tidak disentuh.
+> **Metode:** pembacaan HTML live, screenshot headless Firefox 1440×1800, inspeksi source, penghitungan record, review Firestore Rules, lalu implementasi bertahap dengan lint/typecheck/build dan QA visual desktop/tablet/mobile.
 
 ---
 
@@ -720,27 +720,30 @@ type PriceReviewStatus =
 
 ---
 
-## 16. Keputusan yang dibutuhkan
+## 16. Keputusan yang sudah diambil
 
-1. **Setujui rencana ini?** P0 dulu, lalu P1/P2.
-2. **Mode data default:** `Resmi` + tombol demo (rekomendasi), atau `Demonstrasi` dengan banner?
-3. **Nasib proyek lama:** arsip semua, atau pertahankan `sukamaju` sebagai demo `kota-depok` jika lokasi cocok?
-4. **Privasi:** Opsi A (pisah dokumen publik/privat) atau Opsi B (server API)?
-5. **Retensi:** berapa lama laporan/bukti disimpan sebelum purge?
-6. **Repo tujuan push:** remote saat ini hanya `Iniivan13/PRAJVALA` (public). Beri URL repo privat/remote lain, atau izinkan saya membuat repo privat baru.
+1. **Rencana:** P0 → P1/P2, tanpa redesign. Fase 1–3 selesai; Fase 4 sebagian.
+2. **Mode data default:** `Resmi`, dengan sakelar `Demo` eksplisit yang tersimpan di `prajvala:data-mode:v1`. Default tidak pernah berubah menjadi demo tanpa tindakan pengguna.
+3. **Nasib proyek lama:** semua wilayah dan record lama diarsipkan; `sukamaju` dipertahankan sebagai demo `kota-depok` karena alamat/koordinatnya berada di Depok. Cibinong dan TB Simatupang boleh menampilkan nol proyek/anggaran.
+4. **Privasi:** pisah dokumen publik/privat (`reportPrivate`, `commentPrivate`), UID reaksi hanya dapat dibaca pemilik, agregat reaksi publik di `reactionStats/summary`.
+5. **Retensi:** belum diputuskan. Perlu kebijakan purge laporan/bukti sebelum produksi.
+6. **Repo tujuan:** `Iniivan13/PRAJVALA-private`; `origin` publik tidak di-push.
 
 ---
 
-## 17. Status GitHub
+## 17. Status GitHub dan deployment
 
-- Branch audit: `audit/production-readiness`.
-- Dokumen ini belum di-commit/di-push saat dibuat.
-- `origin` hanya `https://github.com/Iniivan13/PRAJVALA.git` (public).
-- Sesuai instruksi, **tidak ada push ke `Iniivan13/PRAJVALA`**.
-- Untuk push, dibutuhkan remote/repo tujuan yang tidak publik.
+- Branch implementasi: `fix/production-quality`.
+- Commit remediasi: `72b5e14` (agregasi & badge), `70f58d6` (tiga wilayah pilot), `0d33e20` (privasi laporan/komentar/reaksi), dan commit mode data/provenance setelahnya.
+- `firestore.rules` lolos kompilasi `firebase deploy --only firestore:rules --dry-run`, tetapi belum diuji dengan Firestore Rules Emulator.
+- **Urutan deployment wajib:** deploy client baru lebih dulu, lalu rules. Rules baru menolak `authorId` pada create laporan/komentar; client lama yang masih berjalan akan gagal menulis jika rules dipasang lebih dulu.
+- **Migrasi data lama belum dijalankan.** Dokumen `reports`/`comments` historis masih menyimpan `authorId` di dokumen publik dan belum memiliki pasangan `reportPrivate`/`commentPrivate`. Sebelum produksi, jalankan migrasi untuk memindahkan UID ke dokumen privat, menghapus field UID dari dokumen publik, dan mengisi pasangan privat agar pemilik lama tetap dapat menghapus kontribusinya.
+- **Jangan push ke `Iniivan13/PRAJVALA`.** Semua push hanya ke remote `private`.
 
 ---
 
 ## 18. Catatan akhir
 
-Audit ini tidak mengubah kode, data, atau konfigurasi produksi. Semua temuan di atas berasal dari kode/live site yang ada. Setelah rencana disetujui, implementasi dimulai dari Fase 1 (P0 konsistensi data), bukan dari redesign.
+Audit ini dimulai tanpa mengubah kode. Remediasi kemudian dijalankan pada branch terpisah dan hanya di-push ke repo privat. Yang sudah tervalidasi: agregasi tunggal, tiga wilayah pilot, pemisahan sumber/demo, badge provenance, pemisahan dokumen publik/privat, mode data default `Resmi`, metadata acuan demo, dan QA visual 1440/768/390/320 tanpa overflow horizontal.
+
+Yang belum boleh dianggap selesai: migrasi data historis, pengujian rules dengan emulator, verifikasi empat dimensi (lokasi/dokumen/fisik/konfirmasi resmi), halaman metodologi publik, kebijakan retensi, dan pengujian beban/penetrasi. Deployment produksi baru boleh dilakukan setelah poin-poin itu ditutup.
