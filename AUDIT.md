@@ -739,7 +739,9 @@ type PriceReviewStatus =
 - **Firestore Rules sudah dideploy** ke project `prajvala` setelah client live. Probe anonim memastikan `reactionStats` dapat dibaca publik, reaksi per-UID ditolak, dan komentar publik tetap dapat dibaca.
 - **Pemeriksaan produksi 30 November 2026:** koleksi `reports` berisi **0 dokumen**. Tidak ada PII historis yang perlu dimigrasikan saat ini. Migrasi tetap diperlukan bila backup/lingkungan lain menyimpan laporan lama.
 - **Urutan deployment berikutnya:** deploy client lebih dulu, lalu rules. Rules baru menolak `authorId` pada create laporan/komentar; client lama yang masih berjalan akan gagal menulis jika rules dipasang lebih dulu.
-- **Jangan push ke `Iniivan13/PRAJVALA`.** Semua push hanya ke remote `private`.
+- **Publikasi GitHub:** commit `324c65c..6be74a7` sudah di-push ke repo publik `Iniivan13/PRAJVALA` pada branch `main` dan `fix/production-quality` (fast-forward, tanpa merge commit).
+- **`.agents/skills` sudah dikeluarkan** dari repo (`6be74a7`). Folder itu tooling lokal, bukan bagian produk, dan tidak lagi ada di GitHub maupun disk.
+- **Jangan commit rahasia** ke repo publik. Hanya `.env.example` yang dilacak; nilai produksi tetap di Vercel Environment Variables.
 
 ---
 
