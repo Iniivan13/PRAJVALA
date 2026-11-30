@@ -11,7 +11,8 @@ import {
 import { REGIONS, getRegion, getRegionSummary } from "@/lib/data";
 import type { Region, RegionSummary } from "@/types";
 
-const STORAGE_KEY = "prajvala:region:v1";
+const STORAGE_KEY = "prajvala:region:v2";
+const LEGACY_STORAGE_KEY = "prajvala:region:v1";
 
 interface RegionContextValue {
   activeRegionId: string;
@@ -29,10 +30,19 @@ export function RegionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
+      const current = window.localStorage.getItem(STORAGE_KEY);
+      const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      const stored = current ?? legacy;
+
       if (stored && (stored === "all" || REGIONS.some((region) => region.id === stored))) {
         setActiveRegionIdState(stored);
+      } else if (legacy) {
+        // ID lama (tanjung-barat/sukamaju/tembalang) tidak lagi valid.
+        window.localStorage.setItem(STORAGE_KEY, "all");
+        window.localStorage.removeItem(LEGACY_STORAGE_KEY);
       }
+
+      if (legacy) window.localStorage.removeItem(LEGACY_STORAGE_KEY);
     } catch {
       // localStorage bisa tidak tersedia pada mode privat.
     }

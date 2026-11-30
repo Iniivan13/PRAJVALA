@@ -47,9 +47,12 @@ import type {
 } from "@/types";
 
 const TAB_LABELS: Record<string, { name: string; note: string }> = {
-  "kota-depok": { name: "Kota Depok", note: "APBD Kota" },
-  "kabupaten-bogor": { name: "Kab. Bogor", note: "cakupan Cibinong" },
-  "provinsi-dki-jakarta": { name: "DKI Jakarta", note: "koridor TB Simatupang" },
+  "kota-depok": { name: "Kota Depok", note: "entitas APBD kota" },
+  "kabupaten-bogor": { name: "Kab. Bogor", note: "entitas APBD · cakupan Cibinong" },
+  "provinsi-dki-jakarta": {
+    name: "DKI Jakarta",
+    note: "entitas APBD · koridor TB Simatupang",
+  },
 };
 
 const QUALITY_STYLE: Record<

@@ -284,7 +284,7 @@ export function RegionPicker({
                       Semua wilayah
                     </span>
                     <span className="block text-[10px] text-ink-600">
-                      Agregat tiga wilayah percontohan
+                      Agregat {REGIONS.length} wilayah percontohan
                     </span>
                   </span>
                   {activeRegionId === "all" ? (

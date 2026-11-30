@@ -143,14 +143,17 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
     },
     {
       label: "Total pagu proyek",
-      value: formatCompactIDR(totalPagu),
+      value: filtered.length > 0 ? formatCompactIDR(totalPagu) : "—",
       hint: "sesuai filter aktif",
       icon: Landmark,
       color: "text-pixel-wood-cta",
     },
     {
       label: "Rata-rata validasi",
-      value: `${formatNumber(averageValidation, 0)}/100`,
+      value:
+        filtered.length > 0
+          ? `${formatNumber(averageValidation, 0)}/100`
+          : "—",
       hint: "skor laporan warga",
       icon: ShieldCheck,
       color: "text-emerald-600",
@@ -375,11 +378,14 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
             <FolderSearch size={20} aria-hidden="true" />
           </span>
           <h3 className="mt-3 font-pixel text-[10px] uppercase leading-[1.8] text-pixel-line">
-            Belum ada proyek yang cocok
+            {regionProjects.length === 0 && !hasFilters
+              ? "Belum ada proyek untuk wilayah ini"
+              : "Belum ada proyek yang cocok"}
           </h3>
           <p className="mt-1.5 max-w-sm text-[11.5px] leading-relaxed text-pixel-ink/75">
-            Coba kata kunci lain, ubah kategori, atau pilih wilayah berbeda melalui
-            tombol wilayah di atas.
+            {regionProjects.length === 0 && !hasFilters
+              ? "Kami tidak memindahkan proyek dari wilayah lain agar peta terlihat terisi. Data akan muncul setelah ada sumber proyek yang sah untuk wilayah ini."
+              : "Coba kata kunci lain, ubah kategori, atau pilih wilayah berbeda melalui tombol wilayah di atas."}
           </p>
           <button type="button" onClick={reset} className="btn-secondary mt-4 h-9 px-3 py-0 text-[8px]">
             <RotateCcw size={12} aria-hidden="true" />

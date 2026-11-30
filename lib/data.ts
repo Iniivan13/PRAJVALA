@@ -112,7 +112,7 @@ const tembalangSectors: SectorAllocation[] = [
   { sector: "Infrastruktur Umum", pagu: 504_000_000, realized: 159_400_000, color: "#F43F5E" },
 ];
 
-export const REGIONS: Region[] = [
+const LEGACY_REGIONS: Region[] = [
   {
     id: "tanjung-barat",
     name: "Tanjung Barat",
@@ -175,7 +175,108 @@ export const REGIONS: Region[] = [
   },
 ];
 
-export const PROJECTS: Project[] = [
+/**
+ * Tiga wilayah pilot aktif.
+ *
+ * `region_id` sengaja dipisahkan dari `apbdEntityId`: Cibinong dan TB
+ * Simatupang memakai APBD entitas induk, bukan anggaran wilayahnya sendiri.
+ */
+const PILOT_REGIONS: Region[] = [
+  {
+    id: "kota-depok",
+    name: "Kota Depok",
+    fullName: "Kota Depok, Jawa Barat",
+    level: "Kota",
+    city: "Depok",
+    province: "Jawa Barat",
+    population: 14_280,
+    populationScope: "Kelurahan Sukamaju (demo)",
+    budgetYear: 2026,
+    totalBudget: 1_950_000_000,
+    absorbed: 1_257_750_000,
+    accountabilityScore: 81,
+    coordinates: { lat: -6.402, lng: 106.892 },
+    zoom: 12,
+    headline: "Dana desa untuk konektivitas dan layanan dasar",
+    description:
+      "Cakupan demo Kota Depok memakai data Kelurahan Sukamaju, Kecamatan Tapos. Angka ini bukan APBD Kota Depok secara utuh dan tidak boleh dibaca sebagai temuan resmi.",
+    sectors: sukamajuSectors,
+    cashflow: buildCashflow(1_950_000_000, 1_257_750_000),
+    dataSource: "demonstration",
+    apbdEntityId: "kota-depok",
+    budgetScope: "direct",
+    budgetAvailable: true,
+    coverageNote:
+      "Anggaran demo mencakup Kelurahan Sukamaju, bukan seluruh Kota Depok. APBD resmi Kota Depok hanya ada di Monitor Fiskal.",
+  },
+  {
+    id: "cibinong",
+    name: "Cibinong",
+    fullName: "Kecamatan Cibinong, Kabupaten Bogor",
+    level: "Kecamatan",
+    city: "Kabupaten Bogor",
+    province: "Jawa Barat",
+    population: 0,
+    budgetYear: 2026,
+    totalBudget: 0,
+    absorbed: 0,
+    accountabilityScore: 0,
+    coordinates: { lat: -6.4819, lng: 106.854 },
+    zoom: 13,
+    headline: "APBD Kabupaten Bogor, bukan anggaran Cibinong",
+    description:
+      "Belum ada data proyek atau RAB khusus Cibinong. APBD yang tersedia adalah milik Kabupaten Bogor dan tidak dialokasikan ke kecamatan tanpa data pendukung.",
+    sectors: [],
+    cashflow: [],
+    dataSource: "demonstration",
+    apbdEntityId: "kabupaten-bogor",
+    budgetScope: "parent_only",
+    budgetAvailable: false,
+    coverageNote:
+      "APBD Kabupaten Bogor tidak boleh dibaca sebagai APBD Kecamatan Cibinong.",
+  },
+  {
+    id: "tb-simatupang",
+    name: "TB Simatupang",
+    fullName: "Koridor TB Simatupang, Jakarta Selatan",
+    level: "Koridor",
+    city: "Jakarta Selatan",
+    province: "DKI Jakarta",
+    population: 0,
+    budgetYear: 2026,
+    totalBudget: 0,
+    absorbed: 0,
+    accountabilityScore: 0,
+    coordinates: { lat: -6.291, lng: 106.763 },
+    zoom: 13,
+    headline: "APBD DKI Jakarta, bukan anggaran koridor",
+    description:
+      "Belum ada data proyek atau RAB khusus koridor TB Simatupang. APBD yang tersedia adalah milik Provinsi DKI Jakarta, bukan anggaran koridor.",
+    sectors: [],
+    cashflow: [],
+    dataSource: "demonstration",
+    apbdEntityId: "provinsi-dki-jakarta",
+    budgetScope: "parent_only",
+    budgetAvailable: false,
+    coverageNote:
+      "APBD Provinsi DKI Jakarta tidak boleh dibaca sebagai anggaran khusus TB Simatupang.",
+  },
+];
+
+export const ARCHIVED_REGIONS: Region[] = LEGACY_REGIONS.map((region) => ({
+  ...region,
+  archived: true,
+  dataSource: region.dataSource ?? "demonstration",
+  budgetAvailable: true,
+  coverageNote:
+    region.coverageNote ??
+    "Wilayah arsip demo. Tidak muncul di pemilih wilayah aktif.",
+}));
+
+export const REGIONS: Region[] = PILOT_REGIONS;
+export const ALL_REGIONS: Region[] = [...PILOT_REGIONS, ...ARCHIVED_REGIONS];
+
+const PROJECTS_RAW: Project[] = [
   {
     id: "revitalisasi-jalan-h-saidi",
     name: "Revitalisasi Jalan Lingkungan H. Saidi",
@@ -347,7 +448,7 @@ export const PROJECTS: Project[] = [
   {
     id: "jembatan-dusun-krajan",
     name: "Pembangunan Jembatan Penghubung Dusun Krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Jalan",
     status: "Dalam Pengerjaan",
     summary:
@@ -403,7 +504,7 @@ export const PROJECTS: Project[] = [
   {
     id: "rehabilitasi-sdn-sukamaju-02",
     name: "Rehabilitasi 3 Ruang Kelas SDN Sukamaju 02",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Pendidikan",
     status: "Terverifikasi",
     summary:
@@ -459,7 +560,7 @@ export const PROJECTS: Project[] = [
   {
     id: "pju-surya-sukamaju",
     name: "Pengadaan Penerangan Jalan Umum Tenaga Surya",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Umum",
     status: "Perlu Audit",
     summary:
@@ -682,7 +783,32 @@ export const PROJECTS: Project[] = [
   },
 ];
 
-export const BUDGET_ITEMS: BudgetItem[] = [
+const ACTIVE_REGION_IDS = new Set(REGIONS.map((region) => region.id));
+
+/**
+ * Proyek lama tetap tersimpan, tetapi tidak masuk hitungan aktif.
+ * Jangan memindahkannya ke wilayah pilot hanya agar terlihat terisi.
+ */
+export const ARCHIVED_PROJECTS: Project[] = PROJECTS_RAW.filter(
+  (project) => !ACTIVE_REGION_IDS.has(project.regionId),
+).map((project) => ({
+  ...project,
+  archived: true,
+  dataSource: project.dataSource ?? "demonstration",
+  evidenceSource: project.evidenceSource ?? "demonstration",
+}));
+
+export const PROJECTS: Project[] = PROJECTS_RAW.filter((project) =>
+  ACTIVE_REGION_IDS.has(project.regionId),
+).map((project) => ({
+  ...project,
+  dataSource: project.dataSource ?? "demonstration",
+  evidenceSource: project.evidenceSource ?? "demonstration",
+}));
+
+const ALL_PROJECTS = [...PROJECTS, ...ARCHIVED_PROJECTS];
+
+export const BUDGET_ITEMS_RAW: BudgetItem[] = [
   {
     id: "rab-01",
     projectId: "revitalisasi-jalan-h-saidi",
@@ -898,7 +1024,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-16",
     projectId: "jembatan-dusun-krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Jalan",
     item: "Pondasi bore pile Ø40 cm",
     quantity: 8,
@@ -912,7 +1038,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-17",
     projectId: "jembatan-dusun-krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Jalan",
     item: "Struktur balok & pelat beton K-350",
     quantity: 95,
@@ -926,7 +1052,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-18",
     projectId: "jembatan-dusun-krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Jalan",
     item: "Railing & lantai jembatan",
     quantity: 1,
@@ -940,7 +1066,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-19",
     projectId: "jembatan-dusun-krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Jalan",
     item: "Oprit & jalan pendekat",
     quantity: 1,
@@ -954,7 +1080,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-20",
     projectId: "jembatan-dusun-krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Jalan",
     item: "Pengujian mutu & pengawasan teknis",
     quantity: 1,
@@ -968,7 +1094,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-21",
     projectId: "jembatan-dusun-krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Jalan",
     item: "Pengamanan lalu lintas & K3",
     quantity: 1,
@@ -982,7 +1108,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-22",
     projectId: "rehabilitasi-sdn-sukamaju-02",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Pendidikan",
     item: "Bongkar partisi & perbaikan struktur",
     quantity: 1,
@@ -996,7 +1122,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-23",
     projectId: "rehabilitasi-sdn-sukamaju-02",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Pendidikan",
     item: "Plesteran, pengecatan & plafon",
     quantity: 285,
@@ -1010,7 +1136,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-24",
     projectId: "rehabilitasi-sdn-sukamaju-02",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Pendidikan",
     item: "Kusen, pintu & jendela",
     quantity: 12,
@@ -1024,7 +1150,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-25",
     projectId: "rehabilitasi-sdn-sukamaju-02",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Pendidikan",
     item: "Instalasi listrik & pencahayaan",
     quantity: 1,
@@ -1038,7 +1164,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-26",
     projectId: "rehabilitasi-sdn-sukamaju-02",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Pendidikan",
     item: "Furnitur kelas & papan tulis",
     quantity: 3,
@@ -1052,7 +1178,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-27",
     projectId: "rehabilitasi-sdn-sukamaju-02",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Pendidikan",
     item: "Pengawasan & dokumentasi akhir",
     quantity: 1,
@@ -1066,7 +1192,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-28",
     projectId: "pju-surya-sukamaju",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Umum",
     item: "Lampu PJU tenaga surya 80 W",
     quantity: 15,
@@ -1081,7 +1207,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-29",
     projectId: "pju-surya-sukamaju",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Umum",
     item: "Tiang galvanis 7 m",
     quantity: 15,
@@ -1095,7 +1221,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-30",
     projectId: "pju-surya-sukamaju",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Umum",
     item: "Instalasi & commissioning",
     quantity: 15,
@@ -1109,7 +1235,7 @@ export const BUDGET_ITEMS: BudgetItem[] = [
   {
     id: "rab-31",
     projectId: "pju-surya-sukamaju",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Infrastruktur Umum",
     item: "Pengawasan & garansi pemeliharaan",
     quantity: 1,
@@ -1345,6 +1471,21 @@ export const BUDGET_ITEMS: BudgetItem[] = [
     benchmarkUnitPrice: 48_000_000,
   },
 ];
+
+export const ARCHIVED_BUDGET_ITEMS: BudgetItem[] = BUDGET_ITEMS_RAW.filter(
+  (item) => !ACTIVE_REGION_IDS.has(item.regionId),
+).map((item) => ({
+  ...item,
+  archived: true,
+  dataSource: item.dataSource ?? "demonstration",
+}));
+
+export const BUDGET_ITEMS: BudgetItem[] = BUDGET_ITEMS_RAW.filter((item) =>
+  ACTIVE_REGION_IDS.has(item.regionId),
+).map((item) => ({
+  ...item,
+  dataSource: item.dataSource ?? "demonstration",
+}));
 
 const CITIZEN_REPORTS_RAW: CitizenReport[] = [
   {
@@ -1622,28 +1763,33 @@ const CITIZEN_REPORTS_RAW: CitizenReport[] = [
  * Masking dilakukan di sumber data, bukan hanya di komponen, supaya nama
  * lengkap tidak ikut masuk ke bundle publik atau payload apa pun.
  */
-export const CITIZEN_REPORTS: CitizenReport[] = CITIZEN_REPORTS_RAW.map(
-  (report) => {
-    const maskedAuthor = maskName(report.author);
-    return {
-      ...report,
-      author: maskedAuthor,
-      initials: initialsFor(maskedAuthor),
-      regionId:
-        report.regionId ??
-        PROJECTS.find((project) => project.id === report.projectId)?.regionId ??
-        "",
-      dataSource: report.dataSource ?? "demonstration",
-      authorConsent: report.authorConsent ?? false,
-    };
-  },
+const CITIZEN_REPORTS_ALL: CitizenReport[] = CITIZEN_REPORTS_RAW.map((report) => {
+  const maskedAuthor = maskName(report.author);
+  const project = ALL_PROJECTS.find((candidate) => candidate.id === report.projectId);
+  return {
+    ...report,
+    author: maskedAuthor,
+    initials: initialsFor(maskedAuthor),
+    regionId: report.regionId ?? project?.regionId ?? "",
+    dataSource: report.dataSource ?? "demonstration",
+    authorConsent: report.authorConsent ?? false,
+    archived: project?.archived ?? false,
+  };
+});
+
+export const ARCHIVED_CITIZEN_REPORTS: CitizenReport[] = CITIZEN_REPORTS_ALL.filter(
+  (report) => report.archived,
 );
 
-export const PUBLIC_DOCUMENTS: PublicDocument[] = [
+export const CITIZEN_REPORTS: CitizenReport[] = CITIZEN_REPORTS_ALL.filter(
+  (report) => !report.archived,
+);
+
+const PUBLIC_DOCUMENTS_RAW: PublicDocument[] = [
   {
     id: "doc-01",
     title: "APBDes Sukamaju 2026 — Ringkasan Program",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "APBD/APBDes",
     year: 2026,
     publishedAt: "2026-01-18",
@@ -1660,7 +1806,7 @@ export const PUBLIC_DOCUMENTS: PublicDocument[] = [
   {
     id: "doc-02",
     title: "RAB Pembangunan Jembatan Dusun Krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "RAB",
     year: 2026,
     publishedAt: "2026-04-22",
@@ -1677,7 +1823,7 @@ export const PUBLIC_DOCUMENTS: PublicDocument[] = [
   {
     id: "doc-03",
     title: "Dokumen Tender Jembatan Dusun Krajan",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "Tender",
     year: 2026,
     publishedAt: "2026-04-30",
@@ -1694,7 +1840,7 @@ export const PUBLIC_DOCUMENTS: PublicDocument[] = [
   {
     id: "doc-04",
     title: "LPJ Triwulan II Desa Sukamaju 2026",
-    regionId: "sukamaju",
+    regionId: "kota-depok",
     category: "LPJ",
     year: 2026,
     publishedAt: "2026-07-14",
@@ -1829,6 +1975,21 @@ export const PUBLIC_DOCUMENTS: PublicDocument[] = [
   },
 ];
 
+export const ARCHIVED_PUBLIC_DOCUMENTS: PublicDocument[] = PUBLIC_DOCUMENTS_RAW.filter(
+  (document) => !ACTIVE_REGION_IDS.has(document.regionId),
+).map((document) => ({
+  ...document,
+  archived: true,
+  dataSource: document.dataSource ?? "demonstration",
+}));
+
+export const PUBLIC_DOCUMENTS: PublicDocument[] = PUBLIC_DOCUMENTS_RAW.filter(
+  (document) => ACTIVE_REGION_IDS.has(document.regionId),
+).map((document) => ({
+  ...document,
+  dataSource: document.dataSource ?? "demonstration",
+}));
+
 export const FAQS: FaqItem[] = [
   {
     question: "Apa itu PRAJVALA?",
@@ -1926,20 +2087,26 @@ export const GLOSSARY: GlossaryItem[] = [
 ];
 
 export function getRegion(regionId: string): Region | undefined {
-  return REGIONS.find((region) => region.id === regionId);
+  return ALL_REGIONS.find((region) => region.id === regionId);
 }
 
 export function getProject(projectId: string): Project | undefined {
-  return PROJECTS.find((project) => project.id === projectId);
+  return ALL_PROJECTS.find((project) => project.id === projectId);
 }
 
 export function getProjectsForRegion(regionId: string | "all"): Project[] {
   if (regionId === "all") return PROJECTS;
+  if (ARCHIVED_REGIONS.some((region) => region.id === regionId)) {
+    return ARCHIVED_PROJECTS.filter((project) => project.regionId === regionId);
+  }
   return PROJECTS.filter((project) => project.regionId === regionId);
 }
 
 export function getBudgetItems(regionId: string | "all"): BudgetItem[] {
   if (regionId === "all") return BUDGET_ITEMS;
+  if (ARCHIVED_REGIONS.some((region) => region.id === regionId)) {
+    return ARCHIVED_BUDGET_ITEMS.filter((item) => item.regionId === regionId);
+  }
   return BUDGET_ITEMS.filter((item) => item.regionId === regionId);
 }
 
@@ -1949,25 +2116,36 @@ export function getReportsForProject(projectId: string): CitizenReport[] {
 
 export function getDocumentsForRegion(regionId: string | "all"): PublicDocument[] {
   if (regionId === "all") return PUBLIC_DOCUMENTS;
+  if (ARCHIVED_REGIONS.some((region) => region.id === regionId)) {
+    return ARCHIVED_PUBLIC_DOCUMENTS.filter(
+      (document) => document.regionId === regionId,
+    );
+  }
   return PUBLIC_DOCUMENTS.filter((document) => document.regionId === regionId);
 }
 
 export function getRegionSummary(regionId: string | "all"): RegionSummary {
   if (regionId === "all") {
-    const totalBudget = REGIONS.reduce((sum, region) => sum + region.totalBudget, 0);
-    const absorbed = REGIONS.reduce((sum, region) => sum + region.absorbed, 0);
-    const accountabilityScore = Math.round(
-      (REGIONS.reduce(
-        (sum, region) => sum + region.accountabilityScore * region.totalBudget,
-        0,
-      ) /
-        totalBudget) *
-        10,
-    ) / 10;
+    const fundedRegions = REGIONS.filter(
+      (region) => (region.budgetAvailable ?? true) && region.totalBudget > 0,
+    );
+    const totalBudget = fundedRegions.reduce((sum, region) => sum + region.totalBudget, 0);
+    const absorbed = fundedRegions.reduce((sum, region) => sum + region.absorbed, 0);
+    const accountabilityScore =
+      totalBudget > 0
+        ? Math.round(
+            (fundedRegions.reduce(
+              (sum, region) => sum + region.accountabilityScore * region.totalBudget,
+              0,
+            ) /
+              totalBudget) *
+              10,
+          ) / 10
+        : 0;
 
     const sectorMap = new Map<string, SectorAllocation>();
 
-    REGIONS.forEach((region) => {
+    fundedRegions.forEach((region) => {
       region.sectors.forEach((sector) => {
         const existing = sectorMap.get(sector.sector);
         if (existing) {
@@ -1981,27 +2159,38 @@ export function getRegionSummary(regionId: string | "all"): RegionSummary {
 
     const cashflow: CashflowPoint[] = MONTHS.map((month, index) => ({
       month,
-      planned: REGIONS.reduce((sum, region) => sum + (region.cashflow[index]?.planned ?? 0), 0),
-      realized: REGIONS.reduce((sum, region) => sum + (region.cashflow[index]?.realized ?? 0), 0),
+      planned: fundedRegions.reduce(
+        (sum, region) => sum + (region.cashflow[index]?.planned ?? 0),
+        0,
+      ),
+      realized: fundedRegions.reduce(
+        (sum, region) => sum + (region.cashflow[index]?.realized ?? 0),
+        0,
+      ),
     }));
 
     return {
       id: "all",
       name: "Semua Wilayah",
       level: "Nasional",
-      population: REGIONS.reduce((sum, region) => sum + region.population, 0),
+      population: fundedRegions.reduce((sum, region) => sum + region.population, 0),
       totalBudget,
       absorbed,
-      absorptionRate: Math.round((absorbed / totalBudget) * 1000) / 10,
+      absorptionRate:
+        totalBudget > 0 ? Math.round((absorbed / totalBudget) * 1000) / 10 : 0,
       accountabilityScore,
       verifiedProjects: PROJECTS.filter((project) => project.validationScore >= 85).length,
       totalProjects: PROJECTS.length,
       sectors: Array.from(sectorMap.values()),
       cashflow,
+      budgetAvailable: fundedRegions.length > 0,
+      coveredRegions: fundedRegions.length,
+      totalRegions: REGIONS.length,
     };
   }
 
   const region = getRegion(regionId) ?? REGIONS[0];
+  const available = (region.budgetAvailable ?? true) && region.totalBudget > 0;
   return {
     id: region.id,
     name: region.name,
@@ -2009,7 +2198,10 @@ export function getRegionSummary(regionId: string | "all"): RegionSummary {
     population: region.population,
     totalBudget: region.totalBudget,
     absorbed: region.absorbed,
-    absorptionRate: Math.round((region.absorbed / region.totalBudget) * 1000) / 10,
+    absorptionRate:
+      available && region.totalBudget > 0
+        ? Math.round((region.absorbed / region.totalBudget) * 1000) / 10
+        : 0,
     accountabilityScore: region.accountabilityScore,
     verifiedProjects: getProjectsForRegion(region.id).filter(
       (project) => project.validationScore >= 85,
@@ -2017,6 +2209,9 @@ export function getRegionSummary(regionId: string | "all"): RegionSummary {
     totalProjects: getProjectsForRegion(region.id).length,
     sectors: region.sectors,
     cashflow: region.cashflow,
+    budgetAvailable: available,
+    coveredRegions: available ? 1 : 0,
+    totalRegions: 1,
   };
 }
 

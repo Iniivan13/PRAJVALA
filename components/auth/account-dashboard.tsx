@@ -30,7 +30,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useRegion } from "@/components/providers/region-provider";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { getAccountData, type DeviceActivity } from "@/lib/api";
-import { getProject, getRegion } from "@/lib/data";
+import { REGIONS, getProject, getRegion } from "@/lib/data";
 import type { CitizenReport, Suitability } from "@/types";
 import {
   cn,
@@ -352,7 +352,7 @@ export function AccountDashboard() {
                   <p className="mt-0.5 text-[9.5px] text-pixel-ink/65">
                     {accountRegion
                       ? `${accountRegion.level}, ${accountRegion.city}`
-                      : "Agregat tiga wilayah percontohan"}
+                      : `Agregat ${REGIONS.length} wilayah percontohan`}
                   </p>
                 </div>
                 <div className="border-2 border-pixel-line bg-pixel-cream-deep p-2.5">

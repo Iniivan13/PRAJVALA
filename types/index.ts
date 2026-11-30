@@ -81,6 +81,13 @@ export interface Region {
   /** `direct` = APBD wilayah itu sendiri; `parent_only` = APBD entitas induk. */
   budgetScope?: "direct" | "parent_only";
   coverageNote?: string;
+  /**
+   * `false` berarti wilayah ini belum memiliki data anggaran/proyek sendiri.
+   * UI wajib menampilkan state kosong, bukan Rp0.
+   */
+  budgetAvailable?: boolean;
+  /** Populasi yang tersedia hanya untuk cakupan demo, bukan seluruh wilayah. */
+  populationScope?: string;
 }
 
 export interface ProjectImage {
@@ -157,6 +164,8 @@ export interface BudgetItem {
   note?: string;
   /** Asal data RAB. Default: demonstrasi. */
   dataSource?: DataSource;
+  /** Baris arsip; tidak masuk hitungan aktif. */
+  archived?: boolean;
   /**
    * Metadata pembanding harga. Wajib sebelum verdict kewajaran ditampilkan
    * sebagai temuan yang dapat diaudit.
@@ -204,6 +213,8 @@ export interface CitizenReport {
   dataSource?: DataSource;
   /** Persetujuan eksplisit untuk menampilkan nama lengkap. Default false. */
   authorConsent?: boolean;
+  /** Laporan arsip; tidak masuk hitungan aktif. */
+  archived?: boolean;
   /** Wilayah proyek saat laporan dibuat; dipakai untuk moderasi daerah. */
   regionId?: string;
   /** Laporan resmi yang diterbitkan pengelola, bukan warga. */
@@ -227,6 +238,8 @@ export interface PublicDocument {
   highlight: string;
   /** Asal data dokumen. Default: demonstrasi. */
   dataSource?: DataSource;
+  /** Dokumen arsip; tidak masuk hitungan aktif. */
+  archived?: boolean;
   /** Metadata provenance; `null` berarti belum tersedia, bukan dikarang. */
   issuingInstitution?: string | null;
   documentNumber?: string | null;
@@ -285,6 +298,11 @@ export interface RegionSummary {
   totalProjects: number;
   sectors: SectorAllocation[];
   cashflow: CashflowPoint[];
+  /** `false` = belum ada data anggaran untuk cakupan ini. */
+  budgetAvailable: boolean;
+  /** Jumlah wilayah aktif yang benar-benar menyumbang angka. */
+  coveredRegions: number;
+  totalRegions: number;
 }
 
 export interface NewReportInput {

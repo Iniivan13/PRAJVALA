@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
+import { DataNotice } from "@/components/ui/data-notice";
 import { SourceBadge } from "@/components/ui/source-badge";
-import { getReportMetrics } from "@/lib/aggregation";
+import { getBudgetMetrics, getReportMetrics } from "@/lib/aggregation";
 import { REGIONS } from "@/lib/data";
 import { SpriteBudget, SpriteQuest } from "@/components/ui/pixel-sprites";
 import {
@@ -22,6 +23,7 @@ import {
  */
 export function HeroPreview() {
   const { summary, activeRegion, activeRegionId } = useRegion();
+  const budget = getBudgetMetrics(activeRegionId);
   const reports = getReportMetrics(activeRegionId);
   const maxCashflow = Math.max(...summary.cashflow.map((item) => item.realized), 1);
   const latestMonth = summary.cashflow[summary.cashflow.length - 1];
@@ -65,13 +67,24 @@ export function HeroPreview() {
                 : activeRegion?.fullName}
             </p>
             <p className="mt-2 font-pixel text-[22px] leading-[1.5] tabular">
-              {formatCompactIDR(summary.totalBudget)}
+              {budget.available ? formatCompactIDR(summary.totalBudget) : "Belum tersedia"}
             </p>
             <p className="mt-1 text-[10.5px] text-pixel-ink/70">
-              Total pagu anggaran · TA 2026
+              {budget.available
+                ? "Total pagu anggaran · TA 2026"
+                : "Tidak ada data anggaran wilayah"}
             </p>
           </div>
 
+          {!budget.available ? (
+            <div className="mt-3.5">
+              <DataNotice tone="empty" title="APBD induk tidak didistribusikan ke sini">
+                {activeRegion?.coverageNote ??
+                  "Buka Monitor Fiskal untuk melihat APBD entitas induk."}
+              </DataNotice>
+            </div>
+          ) : (
+          <>
           {/* Accountability gauge — stepped, not a gradient ring */}
           <div className="mt-3.5 border-[3px] border-pixel-line bg-white px-3 py-2.5">
             <div className="flex items-center justify-between gap-2">
@@ -156,6 +169,8 @@ export function HeroPreview() {
               <span>{latestMonth?.month ?? "Nov"}</span>
             </div>
           </div>
+          </>
+          )}
 
           {/* Footer counters */}
           <div className="mt-3 grid grid-cols-3 border-[3px] border-pixel-line bg-pixel-panel">

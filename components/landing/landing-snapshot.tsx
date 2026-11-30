@@ -4,6 +4,7 @@ import Link from "next/link";
 import { MapPin } from "lucide-react";
 import { useRegion } from "@/components/providers/region-provider";
 import { SectorDonut } from "@/components/charts/sector-donut";
+import { DataNotice } from "@/components/ui/data-notice";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { SourceBadge } from "@/components/ui/source-badge";
@@ -75,16 +76,32 @@ export function LandingSnapshot() {
               </div>
 
               <div className="mt-5">
-                <SectorDonut sectors={summary.sectors} total={summary.totalBudget} />
+                {summary.budgetAvailable ? (
+                  <SectorDonut sectors={summary.sectors} total={summary.totalBudget} />
+                ) : (
+                  <DataNotice tone="empty" title="Belum ada komposisi anggaran">
+                    APBD entitas induk tidak didistribusikan ke wilayah ini.
+                  </DataNotice>
+                )}
               </div>
 
               <div className="mt-5 grid grid-cols-3 border-[3px] border-pixel-line bg-white">
                 {[
-                  { label: "Serapan", value: formatPercent(summary.absorptionRate) },
-                  { label: "Penduduk", value: formatNumber(summary.population) },
+                  {
+                    label: "Serapan",
+                    value: summary.budgetAvailable
+                      ? formatPercent(summary.absorptionRate)
+                      : "—",
+                  },
+                  {
+                    label: "Penduduk",
+                    value: summary.population > 0 ? formatNumber(summary.population) : "—",
+                  },
                   {
                     label: "Akuntabilitas",
-                    value: `${formatNumber(summary.accountabilityScore, 1)}/100`,
+                    value: summary.budgetAvailable
+                      ? `${formatNumber(summary.accountabilityScore, 1)}/100`
+                      : "—",
                   },
                 ].map((item, index) => (
                   <div
@@ -152,18 +169,28 @@ export function LandingSnapshot() {
                       Pagu wilayah
                     </p>
                     <p className="mt-0.5 tabular font-mono text-[12.5px] font-bold">
-                      {formatCompactIDR(summary.totalBudget)}
+                      {summary.budgetAvailable
+                        ? formatCompactIDR(summary.totalBudget)
+                        : "Belum tersedia"}
                     </p>
                   </div>
-                  <span className="ml-auto inline-flex shrink-0 items-center gap-1 border-2 border-pixel-line bg-emerald-100 px-1.5 py-0.5 font-pixel text-[6.5px] uppercase text-emerald-900">
-                    {summary.verifiedProjects} valid
-                  </span>
+                  {summary.budgetAvailable ? (
+                    <span className="ml-auto inline-flex shrink-0 items-center gap-1 border-2 border-pixel-line bg-emerald-100 px-1.5 py-0.5 font-pixel text-[6.5px] uppercase text-emerald-900">
+                      {summary.verifiedProjects} skor ≥85
+                    </span>
+                  ) : null}
                 </div>
 
                 <div className="mt-4 space-y-2">
                   <p className="font-pixel text-[7px] uppercase leading-[1.7] tracking-[0.03em] text-ink-600">
                     Validasi tertinggi
                   </p>
+                  {projects.length === 0 ? (
+                    <p className="border-2 border-dashed border-pixel-line/40 bg-white px-2 py-3 text-[10.5px] text-pixel-ink/70">
+                      Belum ada proyek untuk wilayah ini. Data tidak diisi dengan
+                      proyek wilayah lain.
+                    </p>
+                  ) : null}
                   {projects.map((project) => (
                     <Link
                       key={project.id}

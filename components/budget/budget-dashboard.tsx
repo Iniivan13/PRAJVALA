@@ -38,6 +38,54 @@ export function BudgetDashboard() {
       ? (topSector.pagu / budget.regionAllocation) * 100
       : 0;
 
+  if (!budget.available) {
+    return (
+      <>
+        <PageHero
+          eyebrow="Dashboard realisasi anggaran"
+          title="Anggaran yang bisa dibaca semua orang."
+          description="Wilayah ini belum memiliki data proyek atau RAB sendiri. APBD entitas induk tetap dapat diperiksa di Monitor Fiskal, tanpa didistribusikan ke wilayah ini."
+          breadcrumb={[{ label: "Anggaran" }]}
+          actions={
+            <RegionPicker className="w-full sm:w-[270px]" label="Wilayah anggaran" />
+          }
+        >
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] text-pixel-ink/85">
+            <span className="inline-flex items-center gap-1.5">
+              <Wallet size={12} aria-hidden="true" />
+              {activeRegion?.fullName ?? "Wilayah pilot"}
+            </span>
+            <SourceBadge source="demonstration" />
+          </div>
+        </PageHero>
+        <div className="bg-pixel-cream">
+          <div className="container-page py-8 sm:py-10">
+            <DataNotice
+              tone="empty"
+              title={`Belum ada data anggaran untuk ${activeRegion?.name ?? "wilayah ini"}`}
+              action={
+                <Link href="/fiskal" className="btn-secondary">
+                  Buka Monitor Fiskal
+                  <SpriteArrowRight size={11} />
+                </Link>
+              }
+            >
+              <p>
+                {activeRegion?.coverageNote ??
+                  "APBD entitas induk tidak boleh dibaca sebagai anggaran wilayah ini."}
+              </p>
+              <p className="mt-2">
+                Tidak ada angka Rp0 yang ditampilkan karena data memang belum
+                tersedia. Entitas APBD:{" "}
+                <strong>{activeRegion?.apbdEntityId ?? "belum tersedia"}</strong>.
+              </p>
+            </DataNotice>
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
     <>
       <PageHero

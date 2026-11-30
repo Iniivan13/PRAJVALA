@@ -29,6 +29,10 @@ export type AggregateScope = "all" | string;
 
 export interface BudgetMetrics {
   scope: AggregateScope;
+  /** `false` = belum ada data anggaran; UI harus menampilkan state kosong. */
+  available: boolean;
+  coveredRegions: number;
+  totalRegions: number;
   /** Amplop alokasi wilayah (dapat berasal dari entitas induk). */
   regionAllocation: number;
   regionAbsorbed: number;
@@ -125,6 +129,9 @@ export function getBudgetMetrics(scope: AggregateScope = "all"): BudgetMetrics {
 
   return {
     scope,
+    available: summary.budgetAvailable,
+    coveredRegions: summary.coveredRegions,
+    totalRegions: summary.totalRegions,
     regionAllocation,
     regionAbsorbed,
     regionAbsorptionRate:

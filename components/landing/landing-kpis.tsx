@@ -26,7 +26,7 @@ export function LandingKpis() {
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         <KpiCard
           label="Total Anggaran Terpantau"
-          value={budget.regionAllocation}
+          value={budget.available ? budget.regionAllocation : null}
           format="compactCurrency"
           icon={Landmark}
           tone="navy"
@@ -39,7 +39,7 @@ export function LandingKpis() {
         />
         <KpiCard
           label="Persentase Serapan Dana"
-          value={budget.regionAbsorptionRate}
+          value={budget.available ? budget.regionAbsorptionRate : null}
           format="percent"
           decimals={1}
           icon={TrendingUp}
@@ -53,7 +53,7 @@ export function LandingKpis() {
         />
         <KpiCard
           label="Proyek Skor Warga ≥85"
-          value={summary.verifiedProjects}
+          value={budget.available ? summary.verifiedProjects : null}
           format="number"
           icon={BadgeCheck}
           tone="emerald"
@@ -66,7 +66,7 @@ export function LandingKpis() {
         />
         <KpiCard
           label="Tingkat Akuntabilitas"
-          value={summary.accountabilityScore}
+          value={budget.available ? summary.accountabilityScore : null}
           format="score"
           decimals={1}
           suffix="/100"
@@ -81,6 +81,23 @@ export function LandingKpis() {
         />
       </div>
 
+      {!budget.available ? (
+        <DataNotice
+          tone="empty"
+          title="Belum ada data anggaran untuk wilayah ini"
+          action={
+            <p className="text-[10px] leading-relaxed">
+              APBD entitas induk dapat diperiksa di{" "}
+              <a href="/fiskal" className="underline decoration-2 underline-offset-2">
+                Monitor Fiskal
+              </a>
+              , tanpa didistribusikan ke wilayah ini.
+            </p>
+          }
+        >
+          Angka Rp0 tidak ditampilkan karena data belum tersedia.
+        </DataNotice>
+      ) : (
       <DataNotice
         tone="warning"
         title="Pagu wilayah bukan jumlah pagu proyek"
@@ -101,6 +118,7 @@ export function LandingKpis() {
         Proyek, RAB, dan laporan di beranda saat ini adalah data demonstrasi.
         Jangan membacanya sebagai temuan audit resmi.
       </DataNotice>
+      )}
     </div>
   );
 }

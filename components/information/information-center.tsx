@@ -316,11 +316,14 @@ export function InformationCenter() {
                 <Search size={19} aria-hidden="true" />
               </span>
               <h3 className="mt-4 font-pixel text-[10px] uppercase leading-[1.8] text-pixel-line">
-                Dokumen tidak ditemukan
+                {documents.length === 0 && !hasFilters
+                  ? "Belum ada dokumen untuk wilayah ini"
+                  : "Dokumen tidak ditemukan"}
               </h3>
               <p className="mx-auto mt-1.5 max-w-md text-[12px] leading-relaxed text-pixel-ink/75">
-                Coba kata kunci yang lebih umum, pilih kategori lain, atau ubah wilayah
-                pantau pada pemilih di atas.
+                {documents.length === 0 && !hasFilters
+                  ? "Dokumen dari wilayah lain tidak dipindahkan ke sini. Repositori akan terisi setelah ada sumber dokumen yang sah."
+                  : "Coba kata kunci yang lebih umum, pilih kategori lain, atau ubah wilayah pantau pada pemilih di atas."}
               </p>
               <button type="button" onClick={resetFilters} className="btn-secondary mt-5">
                 <RotateCcw size={13} aria-hidden="true" />

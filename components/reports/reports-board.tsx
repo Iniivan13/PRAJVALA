@@ -23,7 +23,7 @@ import { useMemo, useState } from "react";
 import { useRegion } from "@/components/providers/region-provider";
 import { ReportEngagement } from "@/components/reports/report-engagement";
 import { SourceBadge } from "@/components/ui/source-badge";
-import { CITIZEN_REPORTS, getProject, getRegion } from "@/lib/data";
+import { CITIZEN_REPORTS, REGIONS, getProject, getRegion } from "@/lib/data";
 import type { Project, Suitability } from "@/types";
 import {
   cn,
@@ -207,7 +207,7 @@ export function ReportsBoard() {
           </h2>
           <p className="mt-2.5 font-retro text-[17px] leading-snug text-pixel-ink/85">
             {activeRegionId === "all"
-              ? "Gabungan laporan dari tiga wilayah percontohan."
+              ? `Gabungan laporan dari ${REGIONS.length} wilayah percontohan.`
               : `Laporan warga untuk ${summary.name}.`}{" "}
             Setiap laporan adalah bukti pendukung, bukan vonis.
           </p>
@@ -392,16 +392,26 @@ export function ReportsBoard() {
             <Search size={19} aria-hidden="true" />
           </span>
           <h3 className="mt-4 font-pixel text-[10px] uppercase leading-[1.8] text-pixel-line">
-            Belum ada laporan yang cocok
+            {reports.length === 0 && !hasFilters
+              ? "Belum ada laporan untuk wilayah ini"
+              : "Belum ada laporan yang cocok"}
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-[11.5px] leading-relaxed text-pixel-ink/75">
-            Coba kata kunci lain, pilih kategori berbeda, atau ubah wilayah pantau pada
-            pemilih di atas.
+            {reports.length === 0 && !hasFilters
+              ? "Kami tidak menampilkan laporan dari wilayah lain sebagai pengganti. Anda dapat mengirim laporan pertama setelah masuk."
+              : "Coba kata kunci lain, pilih kategori berbeda, atau ubah wilayah pantau pada pemilih di atas."}
           </p>
-          <button type="button" onClick={reset} className="btn-secondary mt-4">
-            <RotateCcw size={12} aria-hidden="true" />
-            Tampilkan semua laporan
-          </button>
+          {reports.length === 0 && !hasFilters ? (
+            <Link href="/laporan#validasi" className="btn-secondary mt-4">
+              <ArrowRight size={12} aria-hidden="true" />
+              Kirim laporan
+            </Link>
+          ) : (
+            <button type="button" onClick={reset} className="btn-secondary mt-4">
+              <RotateCcw size={12} aria-hidden="true" />
+              Tampilkan semua laporan
+            </button>
+          )}
         </div>
       )}
 
