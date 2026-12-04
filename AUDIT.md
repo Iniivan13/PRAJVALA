@@ -969,3 +969,91 @@ belum ada panduan fitur untuk pengunjung baru.
   yang tidak ada di papan.
 - Tur tidak mengubah data apa pun; preferensi sembunyikan ikon hanya tersimpan
   di `localStorage` perangkat.
+
+## 22. Tur spotlight, progres tersimpan, dan checklist launcher — 4 Desember 2026
+
+### 22.1 Perubahan
+
+- Tur fitur ditulis ulang dari dialog statis menjadi spotlight coach-mark yang
+  mengukur elemen nyata di layar:
+  - `components/ui/feature-tour.tsx` — 9 langkah, empat panel dim mengelilingi
+    lubang sorotan, bingkai kuning dengan sudut pixel, kartu yang ditempatkan di
+    atas/bawah/kiri/kanan target.
+  - `app/globals.css` — `.tour-dim`, `.tour-target-frame`, `.tour-corner`,
+    animasi masuk 160 ms, dan aturan `prefers-reduced-motion` mematikan animasi.
+- Klik tidak lagi memicu ulang tur:
+  - Lapisan shield `fixed inset-0 z-[94]` memblokir klik ke halaman di bawah
+    sorotan; sorotan hanya petunjuk visual, bukan tombol.
+  - Semua langkah kini murni penjelasan; tidak ada tautan CTA yang berpindah
+    halaman. Catatan langkah pertama menjelaskan halaman dikunci selama tur.
+- Progres tersimpan di `prajvala:tour:progress:v1`:
+  - Setiap perubahan langkah disimpan, Escape/tutup tidak menghapusnya.
+  - Membuka lagi lewat launcher, menu akun, menu Lainnya, footer, atau
+    `/?tour=1` melanjutkan langkah terakhir.
+  - Tombol “Mulai ulang” (ikon RotateCcw di header dan tautan di langkah akhir)
+    menghapus progres dan kembali ke langkah 1.
+  - “Selesai” menghapus progres agar kunjungan berikutnya mulai dari awal.
+- Checklist preferensi launcher di langkah 9:
+  - Checkbox “Tampilkan ikon TUR setiap membuka situs” (default aktif).
+  - Nilai disimpan di `prajvala:tour:launcher:v1` sebagai `shown`/`hidden`.
+  - Tombol X pada launcher juga menyembunyikan ikon dengan nilai yang sama.
+- Akses tur ditambahkan ke kategori akun:
+  - Menu akun desktop: identitas + email, Akun saya, Laporan saya, Tur fitur,
+    Keluar dari akun.
+  - Kartu akun di sheet “Lainnya” mobile: identitas + email, tombol Akun saya
+    dan Laporan saya, Tur fitur, Keluar dari akun.
+  - Halaman `/akun`: tombol Tur fitur di samping tombol Keluar.
+  - Footer: “Tur fitur interaktif” memakai `TourOpenButton` sehingga membuka tur
+    lewat event `prajvala:tour:open` tanpa navigasi/reload.
+- Target spotlight ditandai di `navbar`, `mobile-bottom-nav`, `region-picker`,
+  dan `region-picker` menerima prop `tourId`.
+
+### 22.2 Matriks pengujian (lokal dan live)
+
+| Pengujian | Hasil |
+| --- | --- |
+| Typecheck | Lulus, 0 error |
+| Lint | Lulus, 0 warning/error |
+| Build | Lulus, seluruh rute |
+| 9 langkah | Step 1–9 berurutan; judul dan indikator “Langkah n / 9” sesuai |
+| Spotlight | Frame menutupi target nyata pada langkah 1–8 di 1440, 1280, 390, 320 px |
+| Klik target | Klik pada logo yang disorot tidak berpindah halaman dan tidak mengulang langkah |
+| Kartu vs target | Tidak ada tumpang tindih kartu dengan target pada semua langkah desktop |
+| Resume | Tutup di langkah 8, reload, buka lagi → kembali ke langkah 8 |
+| Mulai ulang | Kembali ke langkah 1 dan progres menjadi 0 |
+| Checklist | Default aktif; uncheck → launcher hilang dan bertahan setelah reload; check lagi → launcher kembali dan bertahan |
+| Selesai | Menutup tur dan menghapus progres |
+| Footer | “Tur fitur interaktif” membuka tur di langkah 1 tanpa navigasi |
+| Menu Lainnya | Membuka tur dari sheet, sheet tertutup, tur resume di langkah terakhir |
+| `/?tour=1` | Tur terbuka dan parameter dihapus dari URL |
+| Fokus | 14 kali Tab tetap di dalam dialog; Escape menutup dan mengembalikan fokus |
+| 320 px | Kartu 296 px, tanpa overflow horizontal, spotlight logo tetap pas |
+| 390 px | Kartu di atas bottom bar lima item; tidak menutupi target More |
+| 1024 px | Header tidak overflow; langkah wilayah tetap terbuka tanpa target header |
+| 1280 px | Region picker terlihat dan tersorot |
+| Reduced motion | `animationName: none`; tur tetap berfungsi |
+| Tanpa JavaScript | Konten 3.493 karakter tetap terbaca; launcher/overlay tur tidak dirender |
+| Console | 0 error pada semua skenario |
+
+### 22.3 Publikasi
+
+- Commit: **`16dd73f`** (`feat: spotlight tour with saved progress and launcher preference`).
+- Push: `private/fix/production-quality` dan `origin/main` pada `16dd73f`.
+- Deploy produksi Vercel: **`dpl_81btk9CcmMWDDdKKCKNQ1ifSrZc5`**, status **READY**,
+  target production.
+- URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: **73 pemeriksaan lulus, 0 gagal**, termasuk
+  spotlight, resume progres, checklist launcher, akses footer/menu Lainnya,
+  lebar 320/390/1024/1280/1440, reduced motion, dan tanpa JavaScript.
+
+### 22.4 Catatan
+
+- Band 1024–1279 px tidak menampilkan region picker di header (layout lama),
+  sehingga langkah wilayah membuka kartu di tengah tanpa sorotan. Di luar band
+  itu target selalu tersorot; pilihan wilayah tetap tersedia di halaman
+  anggaran, proyek, dan laporan.
+- Verifikasi runtime menu akun yang sudah masuk tidak dilakukan karena tidak
+  ada kredensial uji; struktur menu diverifikasi lewat tinjauan kode dan build,
+  sedangkan alur tamu (tombol Masuk, sheet Lainnya, footer) diuji di peramban.
+- Preferensi tur hanya tersimpan di `localStorage` perangkat dan tidak mengubah
+  data Firestore.
