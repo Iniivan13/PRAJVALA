@@ -891,3 +891,81 @@ meninggalkan bahasa visual pixel-art dan tanpa menyembunyikan konten.
   tampil, progres baca bergerak dari 0 ke 54–64% saat halaman digulir, dan
   bundle CSS produksi memuat `page-enter`, `scroll-progress`, serta
   `cloud-drift`.
+
+---
+
+## 21. Sinkronisasi laporan warga dan tur fitur — 4 Desember 2026
+
+Putaran ini menutup dua celah yang terlihat saat menguji laporan warga:
+laporan yang tampil di detail proyek tidak selalu muncul di `/laporan`, dan
+belum ada panduan fitur untuk pengunjung baru.
+
+### 21.1 Akar masalah
+
+- `ValidationSection` menggabungkan dokumen Firestore dengan laporan seed demo
+  di semua mode, sedangkan `ReportsBoard` memisahkan dataset per mode. Kedua
+  permukaan memakai aturan visibilitas yang berbeda, sehingga laporan warga
+  asli bisa hilang dari papan atau laporan demo bisa muncul di Mode Resmi.
+- Filter wilayah hanya diterapkan di `/laporan`. Detail proyek masih
+  menampilkan laporan dari wilayah lain, sehingga tautan “Buka proyek” tidak
+  selalu konsisten dengan papan laporan.
+- Halaman detail proyek seluruhnya dibungkus `DemoDataGate`; di Mode Resmi
+  tautan dari papan laporan berakhir pada halaman yang hanya berisi notice.
+
+### 21.2 Perubahan yang dikerjakan
+
+| Area | Perubahan |
+| --- | --- |
+| Aturan visibilitas | `isPublicReport` dan `isReportVisibleToViewer` di `lib/api.ts` menjadi satu sumber untuk papan dan detail proyek; laporan sendiri yang belum diverifikasi dan seluruh laporan untuk admin tetap terlihat |
+| Mode data | `ValidationSection` sadar mode: Mode Demo hanya memakai seed + vote seed, Mode Resmi hanya Firestore; skor dan sebaran demo tidak dicampur; ringkasan Resmi memakai tiga kartu statistik |
+| Callout demo | Detail proyek dan `/laporan` Mode Demo menghitung laporan warga asli dan menawarkan tombol “Buka Mode Resmi”; filter dan pencarian direset agar laporan yang baru muncul tidak tersembunyi |
+| Halaman proyek | `OfficialOnly` menampilkan bagian laporan warga asli di luar gate demo; profil demo tetap disembunyikan di Mode Resmi |
+| Filter wilayah | Detail proyek memakai filter wilayah yang sama dengan papan; notice menjelaskan laporan di luar filter dan menyediakan tombol pindah ke wilayah proyek |
+| Tur fitur | `FeatureTour` 8 langkah, launcher mengambang, tombol X menyembunyikan ikon, `localStorage`, tautan footer `/?tour=1`, Escape/panah, focus trap, dan pengembalian fokus ke launcher baru |
+| Aksesibilitas | Modal memakai `role="dialog"`, `aria-modal`, label langkah, `prefers-reduced-motion`, dan tidak dirender tanpa JavaScript |
+
+### 21.3 Verifikasi
+
+| Uji | Hasil |
+| --- | --- |
+| `npm run typecheck` | Lulus |
+| `npm run lint` | Lulus, 0 warning/error |
+| `npm run build` | Lulus, 22 rute |
+| Sinkronisasi Resmi | `/laporan` 1 laporan Naisya; detail proyek 1 laporan Naisya; subset kartu cocok; tidak ada console error |
+| Sinkronisasi Demo | `/laporan` 6 seed; detail proyek 2 seed; subset cocok; Naisya tidak muncul; callout “1 laporan warga asli” tampil di kedua halaman |
+| Perpindahan mode | Dari `/laporan` dan detail proyek, Mode Demo → Resmi menampilkan 1 Naisya, callout hilang, bagian “Laporan warga · Mode Resmi” muncul |
+| Filter wilayah | `kota-depok` menampilkan Naisya di kedua permukaan; `cibinong` menampilkan 0 laporan + notice; tombol pindah wilayah mengubah keduanya menjadi 1 laporan |
+| Demo di wilayah lain | `cibinong` menyembunyikan seed + callout, notice tampil; setelah pindah ke Depok, 2 seed dan callout kembali |
+| Tur 8 langkah | Semua judul berurutan, tombol Lanjut/Kembali/Selesai bekerja, Escape menutup, focus trap 10/10 di dalam dialog |
+| Pengembalian fokus | Setelah Selesai, Escape, dan tombol X, fokus kembali ke “Buka tur fitur PRAJVALA” |
+| Dismiss launcher | Tombol X menyembunyikan ikon, bertahan setelah reload, dan `/?tour=1` membuka tur lagi |
+| Responsif | 320/390/1440 px tanpa overflow; launcher tidak menabrak bottom nav; dialog 296 px di viewport 320 px |
+| Reduced motion | `animationName: none`; dialog tetap terbuka dan bisa ditutup |
+| Tanpa JavaScript | Launcher 0, h1 dan 3.493 karakter teks tetap terbaca, tanpa overflow |
+
+### 21.4 Publikasi dan deploy
+
+- Commit sinkronisasi + tur: **`737b728`**.
+- Commit scoping wilayah: **`4dc7986`**.
+- Push ke repo privat: `private/fix/production-quality`.
+- Fast-forward repo publik: `origin/main` = `4dc7986`.
+- Deploy produksi Vercel: **`dpl_EdTFEJUTYxDXij6EWDyZj76xQopW`**, status
+  **READY**, target production.
+- URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: laporan Naisya tampil di `/laporan` dan detail
+  proyek Mode Resmi; Mode Demo tetap 6 seed tanpa Naisya; callout dan tombol
+  mode bekerja; filter Cibinong menyembunyikan laporan di kedua permukaan dan
+  tombol pindah wilayah memulihkannya; launcher tur terbuka, fokus kembali ke
+  launcher, dan tombol X bertahan setelah reload; tidak ada console error atau
+  overflow.
+
+### 21.5 Catatan
+
+- Firestore saat ini hanya berisi satu laporan warga asli (Naisya), jadi uji
+  banyak laporan memakai dataset seed. Aturan visibilitas, pagination data,
+  dan pemisahan mode diuji pada kedua jenis data.
+- Filter wilayah kini konsisten antara papan dan detail proyek. Halaman detail
+  yang dibuka langsung dari wilayah lain menampilkan notice, bukan laporan
+  yang tidak ada di papan.
+- Tur tidak mengubah data apa pun; preferensi sembunyikan ikon hanya tersimpan
+  di `localStorage` perangkat.
