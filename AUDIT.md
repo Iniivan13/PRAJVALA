@@ -750,3 +750,75 @@ type PriceReviewStatus =
 Audit ini dimulai tanpa mengubah kode. Remediasi kemudian dijalankan pada branch terpisah dan hanya di-push ke repo privat. Yang sudah tervalidasi: agregasi tunggal, tiga wilayah pilot, pemisahan sumber/demo, badge provenance, pemisahan dokumen publik/privat, mode data default `Resmi`, metadata acuan demo, dan QA visual 1440/768/390/320 tanpa overflow horizontal.
 
 Yang belum boleh dianggap selesai: pengujian rules dengan emulator, verifikasi empat dimensi (lokasi/dokumen/fisik/konfirmasi resmi), halaman metodologi publik, kebijakan retensi, serta pengujian beban/penetrasi. Deployment produksi sudah dilakukan dengan catatan poin-poin itu masih terbuka.
+
+---
+
+## 19. Revisi pengguna — 4 Desember 2026
+
+Putaran ini menuntaskan sepuluh revisi yang diminta pengguna tanpa mengubah
+identitas pixel-art, tanpa mencampur data resmi/demo, dan tanpa mengorbankan
+privasi pelapor.
+
+### 19.1 Perubahan yang dikerjakan
+
+| Revisi | Implementasi | Bukti |
+| --- | --- | --- |
+| Notifikasi pengelola | `components/admin/staff-notifications.tsx`: lonceng di navbar dengan hitungan laporan `pending` + rating ≤ 2, dibatasi wilayah untuk PJ | Typecheck/build; komponen dirender hanya untuk `isModerator` |
+| Bug UI proyek | Slider before/after dirapikan untuk 320–390 px; pelat koordinat disembunyikan di layar sempit dan petunjuk geser dipindah | Screenshot 320/390 tanpa tumpang tindih |
+| Laporan masuk halaman PJ | `ReportsBoard` Mode Resmi memuat laporan Firestore `verified`; `ValidationSection` memfilter laporan live terverifikasi/milik sendiri/admin | Laporan “Naisya P.” tampil di `/laporan` live |
+| Ujang bukan PJ semua wilayah | Profil `Ps9mkeVA5MNgzOlBEMJxEmlx9Ir2` diubah ke `role: warga`, `regionId: kota-depok` | Verifikasi Firestore REST: `role=warga`, `region=kota-depok` |
+| Laporan Na'is di SD Sukamaju | Laporan `PiFTGME3t4dpx7rekucb` lolos moderasi dan muncul di papan resmi serta detail proyek | Playwright live: teks “Naisya” + “kucing hilang” ada di Mode Resmi, tidak ada di Mode Demo |
+| Warna informasi | FAQ `/informasi` memakai `bg-pixel-cream-deep` | Live computed style `rgb(244, 239, 227)` |
+| Verifikasi kata sandi | Field “Verifikasi kata sandi” + validasi cocok + indikator inline di `/daftar` | Screenshot 390 px dan HTML live |
+| Penjelasan fitur/teknologi | `docs/PRESENTASI.md` + README diperbarui | Dokumen baru, tautan di README |
+| Informasi GitHub | README menyebut wilayah aktif, monitor DJPK, seed aktual, notifikasi, password confirmation, foto lokal + kredit, dan status lint non-interaktif | Commit `a9ad868` |
+| Foto before/after nyambung | Enam WebP lokal: jembatan bambu → jembatan rangka baja; kelas rusak → kelas bersih; jalan gelap → jalan dengan PJU surya | Screenshot slider + kredit ganda tampil |
+
+### 19.2 Pemisahan sumber yang dipertahankan
+
+- **Resmi (DJPK SIKD):** `region_id` PRAJVALA terpisah dari `apbd_entity_id`.
+  Cibinong memakai APBD Kabupaten Bogor; TB Simatupang memakai APBD DKI Jakarta;
+  angka tidak diklaim sebagai anggaran tingkat kecamatan/koridor.
+- **Demonstrasi:** tiga proyek, 16 item RAB, enam laporan contoh, empat dokumen.
+  Semua berlabel `demonstration` dan hanya terbuka lewat Mode Demo.
+- **Kiriman warga:** laporan Firestore `verified` dianggap bukti pendukung, bukan
+  vonis. Mode Resmi dan Mode Demo tidak pernah digabung.
+- **Null/missing:** wilayah tanpa anggaran menampilkan “tidak tersedia”, bukan
+  nol.
+
+### 19.3 Verifikasi
+
+| Uji | Hasil |
+| --- | --- |
+| `npm run typecheck` | Lulus |
+| `npm run lint` | Lulus, 0 warning/error |
+| `npm run build` | Lulus, 22 rute |
+| Live `/laporan` Mode Resmi | Menampilkan laporan Naisya; tidak menampilkan laporan demo |
+| Live `/laporan` Mode Demo | Menampilkan laporan demo; tidak menampilkan laporan resmi |
+| Live `/proyek/rehabilitasi-sdn-sukamaju-02` | Enam foto lokal, kredit Wikimedia/Unsplash tampil, tanpa overflow 390 px |
+| Live `/daftar` | Field verifikasi kata sandi tampil |
+| Live `/informasi` | FAQ krem hangat, tanpa overflow 390 px |
+| Live `/fiskal` | Sumber DJPK tampil, tanpa overflow 390 px |
+| Error konsol | Tidak ada `pageerror` pada halaman yang diuji |
+
+### 19.4 Publikasi dan deploy
+
+- Commit revisi: **`a9ad868`**.
+- Push ke repo privat: `private/fix/production-quality`.
+- Fast-forward repo publik: `origin/main` = `a9ad868`.
+- Deploy produksi Vercel: **`dpl_3jpGUMzpYedW2f9h1UqV4DF8eTXt`**, status
+  **READY**, target production.
+- URL live: **https://prajvala.vercel.app**.
+- Pemeriksaan HTTP: `/`, `/laporan`, `/proyek/rehabilitasi-sdn-sukamaju-02`,
+  `/fiskal`, `/informasi`, `/daftar`, dan `/api/fiskal` semuanya `200`.
+
+### 19.5 Yang masih terbuka
+
+- Notifikasi pengelola belum diuji dengan sesi moderator nyata karena kredensial
+  uji tidak disimpan di repo; komponen lolos typecheck/build dan hanya dirender
+  untuk peran pengelola.
+- Data proyek/RAB masih percontohan; foto masih ilustrasi berlisensi.
+- Firestore Rules Emulator, uji beban, dan uji penetrasi belum dijalankan pada
+  putaran ini.
+- `next lint` masih memakai perintah deprecated; migrasi ke ESLint CLI menunggu
+  upgrade Next.js 16.
