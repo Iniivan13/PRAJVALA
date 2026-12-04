@@ -1160,3 +1160,22 @@ belum ada panduan fitur untuk pengunjung baru.
   setelah hidrasi seluruh label tampil sesuai bahasa.
 - Terjemahan mesin dapat kurang natural pada kalimat panjang; istilah inti
   sudah dikunci lewat override manual.
+
+### 23.6 Publikasi
+
+- Commit: **`a2cff79`**
+  (`feat: multilingual UI, session toasts, login captcha, and tour opt-out`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `a2cff79`.
+- Deploy produksi Vercel: **`dpl_6d7YE7VroCk8uaso99ciPpZhjCY9`**, status
+  **READY**, target production, durasi 57 detik.
+- URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright:
+  - Suite utama: **15 pemeriksaan lulus, 0 gagal** setelah pengujian ulang.
+  - Pemeriksaan khusus live: chunk kamus en/ko/ru **HTTP 200**, layout dan
+    navigasi benar, label opt-out tur muncul, dan toast yang sama berubah ke
+    en/ko/ru saat bahasa berganti.
+  - Console bersih pada ketiga bahasa.
+- Catatan operasional: percobaan pertama suite live sempat gagal memuat chunk
+  kamus Inggris saat propagasi deploy; chunk yang sama merespons **200** dan
+  suite lulus pada pengujian ulang. Tidak ada perubahan kode yang diperlukan.
