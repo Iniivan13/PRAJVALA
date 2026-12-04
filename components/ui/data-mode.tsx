@@ -133,6 +133,17 @@ export function DemoOnly({ children }: { children: React.ReactNode }) {
 }
 
 /**
+ * Kebalikan dari `DemoOnly`: hanya tampil di Mode Resmi setelah hidrasi.
+ * Dipakai untuk laporan warga asli pada halaman proyek yang profilnya masih
+ * berupa dataset demonstrasi.
+ */
+export function OfficialOnly({ children }: { children: React.ReactNode }) {
+  const { isDemonstration, isHydrated } = useDataMode();
+  if (!isHydrated || isDemonstration) return null;
+  return <>{children}</>;
+}
+
+/**
  * Pesan untuk permukaan yang belum memiliki data resmi sama sekali.
  */
 export function OfficialEmptyPanel({

@@ -27,7 +27,7 @@ import { useRegion } from "@/components/providers/region-provider";
 import { ReportEngagement } from "@/components/reports/report-engagement";
 import { Reveal } from "@/components/ui/reveal";
 import { SourceBadge } from "@/components/ui/source-badge";
-import { prajvalaApi } from "@/lib/api";
+import { isPublicReport, isReportVisibleToViewer, prajvalaApi } from "@/lib/api";
 import { CITIZEN_REPORTS, REGIONS, getProject, getRegion } from "@/lib/data";
 import type { CitizenReport, Project, Suitability } from "@/types";
 import {
@@ -81,8 +81,8 @@ function Stars({ rating }: { rating: number }) {
  */
 export function ReportsBoard() {
   const { activeRegionId, summary } = useRegion();
-  const { user } = useAuth();
-  const { isDemonstration, isHydrated: modeHydrated } = useDataMode();
+  const { user, isAdmin } = useAuth();
+  const { isDemonstration, isHydrated: modeHydrated, setMode } = useDataMode();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterValue>("Semua");
   const [liveReports, setLiveReports] = useState<CitizenReport[]>([]);
@@ -90,11 +90,6 @@ export function ReportsBoard() {
   const [liveError, setLiveError] = useState("");
 
   useEffect(() => {
-    if (isDemonstration) {
-      setLiveLoading(false);
-      return;
-    }
-
     let cancelled = false;
     setLiveLoading(true);
     setLiveError("");
@@ -105,10 +100,10 @@ export function ReportsBoard() {
         if (cancelled) return;
         const feed = stored
           .map((item) => prajvalaApi.toFeedItem(item, user?.id))
-          .filter(
-            (report) =>
-              report.moderationStatus === "verified" || report.verified === true,
-          );
+          .filter((report) => isReportVisibleToViewer(report, isAdmin));
+        // Laporan asli tetap dimuat di Mode Demo hanya untuk menghitung
+        // pengingat. `baseReports` memastikan dataset itu tidak pernah tampil
+        // bercampur dengan laporan percontohan.
         setLiveReports(feed);
       })
       .catch(() => {
@@ -124,7 +119,7 @@ export function ReportsBoard() {
     return () => {
       cancelled = true;
     };
-  }, [isDemonstration, user?.id]);
+  }, [isDemonstration, user?.id, isAdmin]);
 
   const baseReports = isDemonstration ? CITIZEN_REPORTS : liveReports;
 
@@ -153,6 +148,24 @@ export function ReportsBoard() {
     );
   }, [activeRegionId, baseReports]);
 
+  const officialCountInScope = useMemo(() => {
+    if (!isDemonstration) return 0;
+    const withProject = liveReports
+      .map((report) => ({ report, project: getProject(report.projectId) }))
+      .filter(
+        (entry): entry is { report: CitizenReport; project: Project } =>
+          Boolean(entry.project),
+      );
+    const scoped =
+      activeRegionId === "all"
+        ? withProject
+        : withProject.filter(
+            (entry) =>
+              (entry.report.regionId || entry.project.regionId) === activeRegionId,
+          );
+    return scoped.filter((entry) => isPublicReport(entry.report)).length;
+  }, [activeRegionId, isDemonstration, liveReports]);
+
   const counts: Record<FilterValue, number> = useMemo(
     () => ({
       Semua: reports.length,
@@ -180,12 +193,12 @@ export function ReportsBoard() {
   }, [reports, filter, query]);
 
   const totalUpvotes = reports.reduce((sum, entry) => sum + entry.report.upvotes, 0);
-  const verifiedCount = reports.filter((entry) => entry.report.verified).length;
+  const verifiedCount = reports.filter((entry) => isPublicReport(entry.report)).length;
   const sourceLabel = isDemonstration ? "dataset demo" : "Firestore";
 
   const stats = [
     {
-      label: "Laporan terpublikasi",
+      label: "Laporan tampil",
       value: modeHydrated && liveLoading && !isDemonstration ? "…" : formatNumber(reports.length),
       hint: `${formatNumber(verifiedCount)} lolos moderasi · ${sourceLabel}`,
       icon: MessageSquare,
@@ -226,8 +239,18 @@ export function ReportsBoard() {
     setQuery("");
   };
 
+  const openOfficialMode = () => {
+    reset();
+    setMode("official");
+    window.setTimeout(() => {
+      const section = document.getElementById("papan-laporan");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      section?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    }, 140);
+  };
+
   return (
-    <div className="container-page py-8 sm:py-10">
+    <div id="papan-laporan" className="container-page scroll-mt-24 py-8 sm:py-10">
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {stats.map((stat) => (
           <div key={stat.label} className="border-4 border-pixel-line bg-white p-3.5 shadow-card">
@@ -299,6 +322,32 @@ export function ReportsBoard() {
           ) : null}
         </label>
       </div>
+
+      {isDemonstration && officialCountInScope > 0 ? (
+        <div className="mt-4 flex flex-col gap-3 border-4 border-pixel-line bg-emerald-50 px-3.5 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-[10.5px] leading-relaxed text-emerald-950">
+            <BadgeCheck
+              size={14}
+              className="mt-0.5 shrink-0 text-emerald-700"
+              aria-hidden="true"
+            />
+            <span>
+              <strong className="font-bold">
+                {formatNumber(officialCountInScope)} laporan warga asli
+              </strong>{" "}
+              untuk wilayah ini tidak digabung ke Mode Demo agar dataset
+              percontohan tetap terpisah.
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={openOfficialMode}
+            className="btn-secondary shrink-0"
+          >
+            Buka Mode Resmi
+          </button>
+        </div>
+      ) : null}
 
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {FILTERS.map((option) => {
@@ -376,10 +425,15 @@ export function ReportsBoard() {
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold text-pixel-line">
                         <span className="truncate">{report.author}</span>
-                        {report.verified ? (
+                        {isPublicReport(report) ? (
                           <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold text-emerald-900">
                             <BadgeCheck size={9} aria-hidden="true" />
                             Lolos moderasi
+                          </span>
+                        ) : report.isUserSubmitted ? (
+                          <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-amber-50 px-1 py-0.5 text-[9px] font-semibold text-amber-900">
+                            <Clock3 size={9} aria-hidden="true" />
+                            Laporan Anda · menunggu tinjauan
                           </span>
                         ) : null}
                       </p>

@@ -20,10 +20,17 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useDataMode } from "@/components/providers/data-mode-provider";
 import { ReportForm } from "@/components/validation/report-form";
-import { computeValidationScore, prajvalaApi } from "@/lib/api";
+import {
+  computeValidationScore,
+  isPublicReport,
+  isReportVisibleToViewer,
+  prajvalaApi,
+} from "@/lib/api";
 import { logAdminAction } from "@/lib/admin";
 import { getReportsForProject } from "@/lib/data";
+import { SourceBadge } from "@/components/ui/source-badge";
 import type { CitizenReport, ModerationStatus, Project, Suitability } from "@/types";
 import {
   cn,
@@ -59,8 +66,10 @@ function ReportStars({ rating }: { rating: number }) {
 
 export function ValidationSection({ project }: { project: Project }) {
   const { user, isAdmin } = useAuth();
+  const { isDemonstration, setMode } = useDataMode();
   const seedReports = useMemo(() => getReportsForProject(project.id), [project.id]);
   const [userReports, setUserReports] = useState<CitizenReport[]>([]);
+  const [officialCount, setOfficialCount] = useState(0);
   const [voted, setVoted] = useState<Set<string>>(new Set());
   const [voteCounts, setVoteCounts] = useState<Record<string, number>>({});
   const [pendingUpvotes, setPendingUpvotes] = useState<Set<string>>(new Set());
@@ -82,21 +91,38 @@ export function ValidationSection({ project }: { project: Project }) {
       .getReports(project.id, user?.id)
       .then(async (stored) => {
         if (cancelled) return;
-        const mapped = stored
-          .map((item) => prajvalaApi.toFeedItem(item, user?.id))
-          .filter(
-            (report) =>
-              report.moderationStatus === "verified" ||
-              report.verified === true ||
-              report.isUserSubmitted ||
-              isAdmin,
-          );
-        setUserReports(mapped);
+        const feed = stored.map((item) =>
+          prajvalaApi.toFeedItem(item, user?.id),
+        );
 
-        const allIds = [...mapped, ...seedReports].map((report) => report.id);
+        // Jumlah laporan asli tetap dihitung di Mode Demo agar pengunjung tahu
+        // bahwa ada laporan warga yang tidak digabung ke dataset percontohan.
+        setOfficialCount(feed.filter((report) => isPublicReport(report)).length);
 
-        if (allIds.length > 0) {
-          const summary = await prajvalaApi.getVoteSummary(allIds);
+        if (isDemonstration) {
+          setUserReports([]);
+          const seedIds = seedReports.map((report) => report.id);
+          if (seedIds.length > 0) {
+            const summary = await prajvalaApi.getVoteSummary(seedIds);
+            if (cancelled) return;
+            setVoteCounts(summary.counts);
+            setVoted(new Set(summary.voted));
+          } else {
+            setVoteCounts({});
+            setVoted(new Set());
+          }
+          if (!cancelled) setLoading(false);
+          return;
+        }
+
+        const visible = feed.filter((report) =>
+          isReportVisibleToViewer(report, isAdmin),
+        );
+        setUserReports(visible);
+
+        const visibleIds = visible.map((report) => report.id);
+        if (visibleIds.length > 0) {
+          const summary = await prajvalaApi.getVoteSummary(visibleIds);
           if (cancelled) return;
           setVoteCounts(summary.counts);
           setVoted(new Set(summary.voted));
@@ -113,7 +139,7 @@ export function ValidationSection({ project }: { project: Project }) {
     return () => {
       cancelled = true;
     };
-  }, [project.id, seedReports, user?.id, isAdmin]);
+  }, [project.id, seedReports, user?.id, isAdmin, isDemonstration]);
 
   useEffect(() => {
     if (!success) return;
@@ -121,20 +147,36 @@ export function ValidationSection({ project }: { project: Project }) {
     return () => window.clearTimeout(timer);
   }, [success]);
 
-  const allReports = useMemo(
-    () =>
-      [...userReports, ...seedReports].sort(
+  const allReports = useMemo(() => {
+    const source = isDemonstration ? seedReports : userReports;
+    return source
+      .slice()
+      .sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      ),
-    [userReports, seedReports],
-  );
+      );
+  }, [isDemonstration, seedReports, userReports]);
 
   const score = computeValidationScore(project.validationScore, allReports);
   const delta = score - project.validationScore;
+  const verifiedVisible = allReports.filter((report) => isPublicReport(report)).length;
 
   const distribution = useMemo(() => {
-    const base = { ...project.distribution };
-    userReports.forEach((report) => {
+    if (isDemonstration) {
+      // Dataset demo sudah membawa sebaran pada metadata proyek; jangan
+      // menambahkan laporan asli ke baseline percontohan.
+      const base = { ...project.distribution };
+      const total = base.sesuai + base.terlambat + base.kejanggalan;
+      return {
+        ...base,
+        total,
+        sesuaiPct: total > 0 ? (base.sesuai / total) * 100 : 0,
+        terlambatPct: total > 0 ? (base.terlambat / total) * 100 : 0,
+        kejanggalanPct: total > 0 ? (base.kejanggalan / total) * 100 : 0,
+      };
+    }
+
+    const base = { sesuai: 0, terlambat: 0, kejanggalan: 0 };
+    allReports.forEach((report) => {
       if (report.suitability === "Sesuai Target") base.sesuai += 1;
       if (report.suitability === "Terlambat") base.terlambat += 1;
       if (report.suitability === "Indikasi Kejanggalan") base.kejanggalan += 1;
@@ -147,7 +189,7 @@ export function ValidationSection({ project }: { project: Project }) {
       terlambatPct: total > 0 ? (base.terlambat / total) * 100 : 0,
       kejanggalanPct: total > 0 ? (base.kejanggalan / total) * 100 : 0,
     };
-  }, [project.distribution, userReports]);
+  }, [allReports, isDemonstration, project.distribution]);
 
   const filteredReports =
     filter === "Semua"
@@ -243,10 +285,24 @@ export function ValidationSection({ project }: { project: Project }) {
   };
 
   const handleSubmitted = (report: CitizenReport) => {
-    setUserReports((previous) => [report, ...previous]);
+    // Laporan baru selalu milik penonton dan belum tentu lolos moderasi.
+    // Di Mode Demo jangan dimasukkan ke feed percontohan; di Mode Resmi feed
+    // memakai aturan visibilitas yang sama dengan papan laporan.
+    if (!isDemonstration) {
+      setUserReports((previous) => [report, ...previous]);
+    }
     setIsFormOpen(false);
     setSuccess(true);
     setFilter("Semua");
+  };
+
+  const openOfficialMode = () => {
+    setMode("official");
+    window.setTimeout(() => {
+      const section = document.getElementById("validasi");
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      section?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    }, 140);
   };
 
   const handleDelete = async (report: CitizenReport) => {
@@ -325,9 +381,15 @@ export function ValidationSection({ project }: { project: Project }) {
     <section id="validasi" className="scroll-mt-24">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <span className="inline-flex border-2 border-pixel-line bg-pixel-sun px-2 py-0.5 font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line shadow-chip">
-            Validasi partisipatif warga
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex border-2 border-pixel-line bg-pixel-sun px-2 py-0.5 font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line shadow-chip">
+              Validasi partisipatif warga
+            </span>
+            <SourceBadge
+              source={isDemonstration ? "demonstration" : "citizen_submitted"}
+              compact
+            />
+          </div>
           <h2 className="mt-2 font-pixel text-[15px] uppercase leading-[1.8] text-pixel-line sm:text-[18px]">
             Apa kata warga di lapangan?
           </h2>
@@ -345,6 +407,30 @@ export function ValidationSection({ project }: { project: Project }) {
           Kirim laporan lapangan
         </button>
       </div>
+
+      {isDemonstration && officialCount > 0 ? (
+        <div className="mt-4 flex flex-col gap-3 border-4 border-pixel-line bg-emerald-50 px-3.5 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-[10.5px] leading-relaxed text-emerald-950">
+            <BadgeCheck
+              size={14}
+              className="mt-0.5 shrink-0 text-emerald-700"
+              aria-hidden="true"
+            />
+            <span>
+              <strong className="font-bold">{officialCount} laporan warga asli</strong>{" "}
+              untuk proyek ini tidak digabung ke Mode Demo agar dataset percontohan
+              tetap terpisah.
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={openOfficialMode}
+            className="btn-secondary shrink-0"
+          >
+            Buka Mode Resmi
+          </button>
+        </div>
+      ) : null}
 
       {voteError ? (
         <div
@@ -416,6 +502,7 @@ export function ValidationSection({ project }: { project: Project }) {
         </div>
       ) : null}
 
+      {isDemonstration ? (
       <div className="mt-5 grid items-start gap-4 lg:grid-cols-[0.95fr_1.05fr]">
         {/* ---- Score board ---- */}
         <div className="border-4 border-pixel-line bg-pixel-wood-darker p-1.5 shadow-panel">
@@ -551,6 +638,64 @@ export function ValidationSection({ project }: { project: Project }) {
           </p>
         </div>
       </div>
+      ) : (
+        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          {[
+            {
+              label: "Laporan tampil",
+              value: formatNumber(allReports.length),
+              hint: "Mode Resmi · Firestore",
+              tone: "bg-pixel-sun text-pixel-line",
+              icon: MessageSquare,
+            },
+            {
+              label: "Lolos moderasi",
+              value: formatNumber(verifiedVisible),
+              hint: "sudah diverifikasi pengelola",
+              tone: "bg-emerald-100 text-emerald-900",
+              icon: BadgeCheck,
+            },
+            {
+              label: "Perlu tindak lanjut",
+              value: formatNumber(
+                allReports.filter(
+                  (report) =>
+                    report.suitability === "Terlambat" ||
+                    report.suitability === "Indikasi Kejanggalan",
+                ).length,
+              ),
+              hint: "terlambat atau kejanggalan",
+              tone: "bg-rose-100 text-rose-900",
+              icon: AlertTriangle,
+            },
+          ].map((stat) => (
+            <div
+              key={stat.label}
+              className="border-4 border-pixel-line bg-white p-3.5 shadow-card"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="font-pixel text-[6.5px] uppercase leading-[1.7] text-ink-600">
+                  {stat.label}
+                </p>
+                <span
+                  className={cn(
+                    "grid h-7 w-7 shrink-0 place-items-center border-2 border-pixel-line",
+                    stat.tone,
+                  )}
+                >
+                  <stat.icon size={12} aria-hidden="true" />
+                </span>
+              </div>
+              <p className="mt-2 font-pixel text-[12px] leading-[1.5] text-pixel-line">
+                {stat.value}
+              </p>
+              <p className="mt-1 text-[9.5px] leading-snug text-pixel-ink/70">
+                {stat.hint}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap gap-1.5">
@@ -632,7 +777,7 @@ export function ValidationSection({ project }: { project: Project }) {
                           <AlertTriangle size={9} aria-hidden="true" />
                           Ditandai
                         </span>
-                      ) : report.verified ? (
+                      ) : isPublicReport(report) ? (
                         <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold text-emerald-900">
                           <BadgeCheck size={9} aria-hidden="true" />
                           Lolos moderasi

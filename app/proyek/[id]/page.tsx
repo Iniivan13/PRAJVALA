@@ -22,7 +22,7 @@ import { ProjectTimeline } from "@/components/projects/project-timeline";
 import { ShareButton } from "@/components/projects/share-button";
 import { ValidationSection } from "@/components/validation/validation-section";
 import { CategoryBadge } from "@/components/ui/category-badge";
-import { DemoDataGate } from "@/components/ui/data-mode";
+import { DemoDataGate, OfficialOnly } from "@/components/ui/data-mode";
 import { DataNotice } from "@/components/ui/data-notice";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { SourceBadge } from "@/components/ui/source-badge";
@@ -130,10 +130,11 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
   const osmLink = `https://www.openstreetmap.org/?mlat=${project.location.coordinates.lat}&mlon=${project.location.coordinates.lng}#map=17/${project.location.coordinates.lat}/${project.location.coordinates.lng}`;
 
   return (
+    <>
     <DemoDataGate
       className="container-page py-10"
       title="Halaman proyek demo disembunyikan"
-      description="Mode Resmi tidak menampilkan proyek yang belum memiliki sumber dan dokumen resmi. Aktifkan Mode Demonstrasi untuk melihat contoh halaman proyek ini."
+      description="Mode Resmi tidak menampilkan proyek yang belum memiliki sumber dan dokumen resmi. Laporan warga asli untuk proyek ini tetap tampil di bagian bawah halaman. Aktifkan Mode Demonstrasi untuk melihat contoh halaman proyek ini."
     >
     <>
       {/* ================= Header band ================= */}
@@ -608,5 +609,50 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
       </div>
     </>
     </DemoDataGate>
+
+    {/*
+      Profil proyek ini masih dataset demonstrasi, jadi seluruh blok demo tetap
+      disembunyikan di Mode Resmi. Laporan warga asli tidak ikut disembunyikan:
+      tanpa bagian ini tautan "Buka proyek" dari papan laporan akan berujung
+      pada halaman kosong.
+    */}
+    <OfficialOnly>
+      <div className="bg-pixel-cream">
+        <div className="container-page pb-12">
+          <div className="border-4 border-pixel-line bg-white p-4 shadow-card sm:p-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex border-2 border-pixel-line bg-pixel-sun px-2 py-0.5 font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line shadow-chip">
+                Laporan warga · Mode Resmi
+              </span>
+              <SourceBadge source="citizen_submitted" compact />
+            </div>
+            <h1 className="mt-2 font-pixel text-[15px] uppercase leading-[1.8] text-pixel-line sm:text-[18px]">
+              {project.name}
+            </h1>
+            <p className="mt-2 max-w-2xl text-[11.5px] leading-relaxed text-pixel-ink/80">
+              Profil, foto, dan angka proyek ini masih berupa data demonstrasi,
+              sehingga tidak ditampilkan di Mode Resmi. Laporan warga di bawah
+              adalah laporan asli yang sudah lolos moderasi dan bisa dikelola
+              pemiliknya atau pengelola.
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <Link href="/laporan" className="btn-secondary">
+                Lihat semua laporan warga
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+              <Link href="/informasi#faq" className="btn-secondary">
+                Cara membaca laporan
+                <ArrowRight size={12} aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-8">
+            <ValidationSection project={project} />
+          </div>
+        </div>
+      </div>
+    </OfficialOnly>
+    </>
   );
 }

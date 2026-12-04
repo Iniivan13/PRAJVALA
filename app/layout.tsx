@@ -9,6 +9,7 @@ import "./globals.css";
 import { Navbar } from "@/components/layout/navbar";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { Footer } from "@/components/layout/footer";
+import { FeatureTour } from "@/components/ui/feature-tour";
 import { RegionProvider } from "@/components/providers/region-provider";
 import { DataModeProvider } from "@/components/providers/data-mode-provider";
 import { DataModeBanner } from "@/components/ui/data-mode";
@@ -194,6 +195,7 @@ export default function RootLayout({
               <Footer />
             </div>
             <MobileBottomNav />
+            <FeatureTour />
           </AuthProvider>
           </DataModeProvider>
         </RegionProvider>

@@ -18,6 +18,7 @@ const RESOURCES = [
   { href: "/informasi#dokumen", label: "Dokumen APBD/APBDes" },
   { href: "/informasi#faq", label: "Pertanyaan Umum" },
   { href: "/informasi#glosarium", label: "Istilah Anggaran" },
+  { href: "/?tour=1", label: "Tur fitur interaktif" },
 ];
 
 const ACCOUNT_LINKS = [

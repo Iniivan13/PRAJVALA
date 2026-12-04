@@ -28,6 +28,30 @@ export const SCORE_EFFECT: Record<Suitability, number> = {
   "Indikasi Kejanggalan": -9,
 };
 
+/**
+ * Satu definisi "laporan boleh tampil publik" untuk semua permukaan.
+ *
+ * Papan laporan dan detail proyek memakai fungsi yang sama supaya laporan yang
+ * terlihat di satu tempat tidak menghilang di tempat lain. Dokumen lama bisa
+ * hanya punya `verified` tanpa `moderationStatus`, jadi keduanya diperiksa.
+ */
+export function isPublicReport(
+  report: Pick<CitizenReport, "verified" | "moderationStatus">,
+): boolean {
+  return report.moderationStatus === "verified" || report.verified === true;
+}
+
+/**
+ * Laporan yang boleh dilihat penonton: laporan publik, laporan miliknya
+ * sendiri (agar bisa dihapus/ditinjau), atau seluruh laporan untuk admin.
+ */
+export function isReportVisibleToViewer(
+  report: Pick<CitizenReport, "verified" | "moderationStatus" | "isUserSubmitted">,
+  isAdmin = false,
+): boolean {
+  return isPublicReport(report) || report.isUserSubmitted === true || isAdmin;
+}
+
 export function computeValidationScore(
   baseScore: number,
   reports: {
