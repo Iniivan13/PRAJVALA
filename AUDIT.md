@@ -1167,8 +1167,13 @@ belum ada panduan fitur untuk pengunjung baru.
   (`feat: multilingual UI, session toasts, login captcha, and tour opt-out`).
 - Push: `private/fix/production-quality`, `origin/main`, dan
   `origin/fix/production-quality` pada `a2cff79`.
-- Deploy produksi Vercel: **`dpl_6d7YE7VroCk8uaso99ciPpZhjCY9`**, status
-  **READY**, target production, durasi 57 detik.
+- Deploy produksi Vercel untuk fitur:
+  **`dpl_6d7YE7VroCk8uaso99ciPpZhjCY9`**, status **READY**, target production,
+  durasi 57 detik.
+- Deploy produksi final untuk commit dokumentasi ini:
+  **`dpl_6cyyUZdWH7Z62yMrSzDVypYJFPXA`**, status **READY**, target production,
+  durasi 56 detik. Binary aplikasi identik dengan deploy fitur; hanya
+  `AUDIT.md` yang berubah.
 - URL live: **https://prajvala.vercel.app**.
 - Verifikasi live Playwright:
   - Suite utama: **15 pemeriksaan lulus, 0 gagal** setelah pengujian ulang.
