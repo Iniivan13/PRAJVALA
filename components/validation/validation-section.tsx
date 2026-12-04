@@ -21,6 +21,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useDataMode } from "@/components/providers/data-mode-provider";
+import { useRegion } from "@/components/providers/region-provider";
 import { ReportForm } from "@/components/validation/report-form";
 import {
   computeValidationScore,
@@ -29,7 +30,7 @@ import {
   prajvalaApi,
 } from "@/lib/api";
 import { logAdminAction } from "@/lib/admin";
-import { getReportsForProject } from "@/lib/data";
+import { getRegion, getReportsForProject } from "@/lib/data";
 import { SourceBadge } from "@/components/ui/source-badge";
 import type { CitizenReport, ModerationStatus, Project, Suitability } from "@/types";
 import {
@@ -67,6 +68,11 @@ function ReportStars({ rating }: { rating: number }) {
 export function ValidationSection({ project }: { project: Project }) {
   const { user, isAdmin } = useAuth();
   const { isDemonstration, setMode } = useDataMode();
+  const { activeRegionId, setActiveRegionId } = useRegion();
+  const regionInScope =
+    activeRegionId === "all" || activeRegionId === project.regionId;
+  const activeRegionLabel = getRegion(activeRegionId)?.name ?? "wilayah aktif";
+  const projectRegionLabel = getRegion(project.regionId)?.name ?? "wilayah proyek";
   const seedReports = useMemo(() => getReportsForProject(project.id), [project.id]);
   const [userReports, setUserReports] = useState<CitizenReport[]>([]);
   const [officialCount, setOfficialCount] = useState(0);
@@ -97,6 +103,8 @@ export function ValidationSection({ project }: { project: Project }) {
 
         // Jumlah laporan asli tetap dihitung di Mode Demo agar pengunjung tahu
         // bahwa ada laporan warga yang tidak digabung ke dataset percontohan.
+        // Hitungan ini tidak disaring wilayah; penyaringan dilakukan saat
+        // render agar bisa menjelaskan laporan yang berada di luar filter.
         setOfficialCount(feed.filter((report) => isPublicReport(report)).length);
 
         if (isDemonstration) {
@@ -149,12 +157,28 @@ export function ValidationSection({ project }: { project: Project }) {
 
   const allReports = useMemo(() => {
     const source = isDemonstration ? seedReports : userReports;
-    return source
+    // Detail proyek tetap mengikuti filter wilayah yang sama dengan papan
+    // laporan. Tanpa ini, laporan Depok bisa tampil di halaman proyek saat
+    // pengunjung sedang memfilter Cibinong, tetapi tidak ada di /laporan.
+    const scoped =
+      activeRegionId === "all"
+        ? source
+        : source.filter(
+            (report) =>
+              (report.regionId || project.regionId) === activeRegionId,
+          );
+    return scoped
       .slice()
       .sort(
         (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
       );
-  }, [isDemonstration, seedReports, userReports]);
+  }, [
+    activeRegionId,
+    isDemonstration,
+    project.regionId,
+    seedReports,
+    userReports,
+  ]);
 
   const score = computeValidationScore(project.validationScore, allReports);
   const delta = score - project.validationScore;
@@ -408,7 +432,35 @@ export function ValidationSection({ project }: { project: Project }) {
         </button>
       </div>
 
-      {isDemonstration && officialCount > 0 ? (
+      {!regionInScope ? (
+        <div className="mt-4 flex flex-col gap-3 border-4 border-pixel-line bg-amber-50 px-3.5 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
+          <p className="flex items-start gap-2 text-[10.5px] leading-relaxed text-amber-950">
+            <MapPin
+              size={14}
+              className="mt-0.5 shrink-0 text-amber-700"
+              aria-hidden="true"
+            />
+            <span>
+              Filter wilayah <strong className="font-bold">{activeRegionLabel}</strong>{" "}
+              sedang aktif, sedangkan proyek ini berada di{" "}
+              <strong className="font-bold">{projectRegionLabel}</strong>. Laporan
+              proyek disembunyikan agar sama dengan papan laporan.
+              {officialCount > 0
+                ? ` Ada ${officialCount} laporan warga asli di luar filter ini.`
+                : ""}
+            </span>
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveRegionId(project.regionId)}
+            className="btn-secondary shrink-0"
+          >
+            Pindah ke {projectRegionLabel}
+          </button>
+        </div>
+      ) : null}
+
+      {regionInScope && isDemonstration && officialCount > 0 ? (
         <div className="mt-4 flex flex-col gap-3 border-4 border-pixel-line bg-emerald-50 px-3.5 py-3 shadow-card sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-start gap-2 text-[10.5px] leading-relaxed text-emerald-950">
             <BadgeCheck
@@ -973,15 +1025,19 @@ export function ValidationSection({ project }: { project: Project }) {
         {filteredReports.length === 0 ? (
           <div className="border-4 border-dashed border-pixel-line/50 bg-white px-5 py-10 text-center">
             <p className="text-[12px] font-semibold text-pixel-line">
-              Belum ada laporan dengan kategori ini
+              {regionInScope
+                ? "Belum ada laporan dengan kategori ini"
+                : "Laporan proyek ini berada di luar filter wilayah"}
             </p>
-            <button
-              type="button"
-              onClick={() => setFilter("Semua")}
-              className="mt-2 border-2 border-pixel-line bg-pixel-sun px-2.5 py-1 font-pixel text-[7px] uppercase text-pixel-line shadow-chip"
-            >
-              Tampilkan semua laporan
-            </button>
+            {regionInScope && filter !== "Semua" ? (
+              <button
+                type="button"
+                onClick={() => setFilter("Semua")}
+                className="mt-2 border-2 border-pixel-line bg-pixel-sun px-2.5 py-1 font-pixel text-[7px] uppercase text-pixel-line shadow-chip"
+              >
+                Tampilkan semua laporan
+              </button>
+            ) : null}
           </div>
         ) : null}
       </div>
