@@ -151,12 +151,26 @@ const config: Config = {
           "0%": { transform: "scale(0.96)", opacity: "0" },
           "100%": { transform: "scale(1)", opacity: "1" },
         },
+        /* Ambient loops return to their start value so that reduced-motion
+           (which collapses the animation to one frame) never leaves an
+           element permanently offset. */
+        "cloud-drift": {
+          "0%, 100%": { transform: "translateX(0)" },
+          "50%": { transform: "translateX(14px)" },
+        },
+        "blink-soft": {
+          "0%, 100%": { opacity: "1" },
+          "50%": { opacity: "0.25" },
+        },
       },
       animation: {
         "fade-in": "fade-in 0.2s steps(3, end) both",
         "step-up": "stepUp 0.24s steps(4, end) both",
         "sheet-up": "sheet-up 0.26s cubic-bezier(0.22, 1, 0.36, 1) both",
         "pop-in": "pop-in 0.16s steps(3, end) both",
+        "cloud-drift": "cloud-drift 14s ease-in-out infinite",
+        "cloud-drift-slow": "cloud-drift 22s ease-in-out infinite",
+        "blink-soft": "blink-soft 2.4s steps(2, end) infinite",
       },
       backgroundImage: {
         "pixel-tiles":

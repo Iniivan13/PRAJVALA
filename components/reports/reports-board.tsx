@@ -25,6 +25,7 @@ import { useAuth } from "@/components/providers/auth-provider";
 import { useDataMode } from "@/components/providers/data-mode-provider";
 import { useRegion } from "@/components/providers/region-provider";
 import { ReportEngagement } from "@/components/reports/report-engagement";
+import { Reveal } from "@/components/ui/reveal";
 import { SourceBadge } from "@/components/ui/source-badge";
 import { prajvalaApi } from "@/lib/api";
 import { CITIZEN_REPORTS, REGIONS, getProject, getRegion } from "@/lib/data";
@@ -360,12 +361,12 @@ export function ReportsBoard() {
         </div>
       ) : filtered.length > 0 ? (
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
-          {filtered.map(({ report, project }) => {
+          {filtered.map(({ report, project }, index) => {
             const region = getRegion(project.regionId);
             return (
+              <Reveal key={report.id} className="h-full" delay={Math.min(index, 5) * 70}>
               <article
-                key={report.id}
-                className="flex h-full flex-col border-4 border-pixel-line bg-white shadow-card"
+                className="flex h-full flex-col border-4 border-pixel-line bg-white shadow-card transition-transform duration-150 hover:-translate-y-0.5"
               >
                 <div className="flex items-start justify-between gap-3 border-b-[3px] border-pixel-line/20 px-3.5 py-3">
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -455,6 +456,7 @@ export function ReportsBoard() {
                   />
                 </div>
               </article>
+              </Reveal>
             );
           })}
         </div>

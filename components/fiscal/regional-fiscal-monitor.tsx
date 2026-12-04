@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { FiscalTrendChart } from "@/components/charts/fiscal-trend-chart";
 import { PageHero } from "@/components/layout/page-hero";
+import { Reveal } from "@/components/ui/reveal";
 import { SourceBadge } from "@/components/ui/source-badge";
 import {
   DJPK_ATTRIBUTION,
@@ -172,7 +173,7 @@ function KpiSlot({
   }[tone];
 
   return (
-    <div className="border-4 border-pixel-line bg-white p-3.5 shadow-card sm:p-4">
+    <div className="h-full border-4 border-pixel-line bg-white p-3.5 shadow-card sm:p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="font-pixel text-[7.5px] uppercase leading-[1.7] tracking-[0.04em] text-pixel-line">
           {label}
@@ -591,15 +592,16 @@ export function RegionalFiscalMonitor({
 
           {/* ---- KPI slots ---- */}
           <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-3">
-            {kpis.map((kpi) => (
-              <KpiSlot
-                key={kpi.key}
-                label={kpi.label}
-                total={kpi.total}
-                icon={kpi.icon}
-                tone={kpi.tone}
-                note={kpi.note}
-              />
+            {kpis.map((kpi, index) => (
+              <Reveal key={kpi.key} className="h-full" delay={Math.min(index, 5) * 60}>
+                <KpiSlot
+                  label={kpi.label}
+                  total={kpi.total}
+                  icon={kpi.icon}
+                  tone={kpi.tone}
+                  note={kpi.note}
+                />
+              </Reveal>
             ))}
           </div>
 

@@ -58,7 +58,7 @@ export function HeroPreview() {
             <span className="inline-flex items-center gap-1.5 border-2 border-pixel-line bg-emerald-100 px-2 py-0.5 font-pixel text-[7px] uppercase text-emerald-900">
               <span
                 aria-hidden="true"
-                className="h-2 w-2 border border-pixel-line bg-emerald-600"
+                className="h-2 w-2 animate-blink-soft border border-pixel-line bg-emerald-600 motion-reduce:animate-none"
               />
               Aktif
             </span>

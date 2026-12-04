@@ -16,8 +16,9 @@ export function PixelClouds({ className }: { className?: string }) {
       className={cn("pointer-events-none absolute inset-0 overflow-hidden", className)}
     >
       {/* Clouds are pinned to the top edge of the sky band so they never sit
-          behind body copy — they frame the world, they don't cross it. */}
-      <div className="absolute left-[4%] top-2 opacity-90">
+          behind body copy — they frame the world, they don't cross it. Each
+          drift is a short back-and-forth loop; reduced motion collapses it. */}
+      <div className="absolute left-[4%] top-2 animate-cloud-drift opacity-90 motion-reduce:animate-none">
         <div className="flex items-end">
           <span className="h-2.5 w-7 bg-white" />
           <span className="-ml-2 h-5 w-12 bg-white" />
@@ -26,7 +27,7 @@ export function PixelClouds({ className }: { className?: string }) {
         <div className="h-2.5 w-[5.5rem] bg-white/80" />
       </div>
 
-      <div className="absolute right-[8%] top-1 hidden opacity-80 sm:block">
+      <div className="absolute right-[8%] top-1 hidden animate-cloud-drift-slow opacity-80 motion-reduce:animate-none sm:block">
         <div className="flex items-end">
           <span className="h-2 w-6 bg-white" />
           <span className="-ml-1.5 h-4 w-10 bg-white" />
@@ -35,7 +36,7 @@ export function PixelClouds({ className }: { className?: string }) {
         <div className="h-2 w-20 bg-white/80" />
       </div>
 
-      <div className="absolute left-[52%] top-0 hidden opacity-70 lg:block">
+      <div className="absolute left-[52%] top-0 hidden animate-cloud-drift-slow opacity-70 motion-reduce:animate-none lg:block">
         <div className="flex items-end">
           <span className="h-2 w-5 bg-white" />
           <span className="-ml-1 h-3.5 w-9 bg-white" />

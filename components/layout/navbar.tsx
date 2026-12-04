@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { StaffNotifications } from "@/components/admin/staff-notifications";
 import { useAuth } from "@/components/providers/auth-provider";
+import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { DataModeToggle } from "@/components/ui/data-mode";
 import { SpriteArrowRight, SpriteChevronDown, SpriteClose } from "@/components/ui/pixel-sprites";
@@ -65,6 +66,7 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b-4 border-pixel-line bg-pixel-panel">
       {/* Thin pixel accent rail replaces the old SaaS utility bar. */}
       <div className="h-2 border-b-[3px] border-pixel-line bg-pixel-sun" aria-hidden="true" />
+      <ScrollProgress />
 
       <div className="container-page flex h-[68px] items-center justify-between gap-4">
         <Link

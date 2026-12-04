@@ -18,6 +18,7 @@ import { useRegion } from "@/components/providers/region-provider";
 import { DemoDataGate } from "@/components/ui/data-mode";
 import { ProjectMap } from "@/components/maps/project-map";
 import { ProjectCard } from "@/components/projects/project-card";
+import { Reveal } from "@/components/ui/reveal";
 import { SourceBadge } from "@/components/ui/source-badge";
 import { STATUS_STYLES } from "@/components/ui/status-badge";
 import { REGIONS, getProjectsForRegion } from "@/lib/data";
@@ -374,8 +375,14 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
 
       {filtered.length > 0 ? (
         <div className="mt-4 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {filtered.map((project, index) => (
+            <Reveal
+              key={project.id}
+              className="h-full"
+              delay={Math.min(index, 5) * 70}
+            >
+              <ProjectCard project={project} className="h-full" />
+            </Reveal>
           ))}
         </div>
       ) : (

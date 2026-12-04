@@ -822,3 +822,58 @@ privasi pelapor.
   putaran ini.
 - `next lint` masih memakai perintah deprecated; migrasi ke ESLint CLI menunggu
   upgrade Next.js 16.
+
+---
+
+## 20. Animasi ringan — 4 Desember 2026
+
+Putaran ini menambahkan gerak yang membuat halaman terasa hidup tanpa
+meninggalkan bahasa visual pixel-art dan tanpa menyembunyikan konten.
+
+### 20.1 Perubahan yang dikerjakan
+
+| Animasi | Implementasi | Catatan |
+| --- | --- | --- |
+| Progress baca | `components/ui/scroll-progress.tsx` + `.scroll-progress` di navbar sticky | Bar blok kuning 4 px di tepi bawah header; lebar diperbarui via `requestAnimationFrame`, bukan transisi terus-menerus |
+| Transisi halaman | `app/template.tsx` + `@keyframes page-enter` | Remount per rute membuat fade 0,38 dtk berulang; 5 langkah (`steps`) agar terasa pixel, bukan blur |
+| Awan bergerak | `animate-cloud-drift` / `animate-cloud-drift-slow` di `PixelClouds` | Loop 14/22 dtk bolak-balik, kembali ke posisi awal |
+| Indikator aktif | `animate-blink-soft` pada titik “Aktif” di `HeroPreview` | 2,4 dtk, dua langkah; tidak dipakai di teks penting |
+| Reveal kartu | `Reveal` ditambahkan ke grid `/proyek`, `/laporan`, KPI `/anggaran`, KPI `/fiskal` | Konten tetap dirender terlihat di server; hanya elemen yang mulai di bawah viewport yang dianimasikan |
+| Hover kartu | `hover:-translate-y-*` pada kartu laporan dan proyek | 1–2 px, tanpa bayangan blur |
+
+### 20.2 Batasan yang dipertahankan
+
+- **`prefers-reduced-motion`:** media query global mematikan animasi dan
+  transisi; `Reveal`, progres bar, awan, dan blink juga memeriksa preferensi
+  atau memakai `motion-reduce:animate-none`.
+- **Tanpa JavaScript:** `Reveal` merender konten terlihat, `page-enter` hanya
+  CSS, dan tidak ada konten yang bergantung pada state klien. Diuji dengan
+  Firefox `javaScriptEnabled: false`: h1 dan 3.472 karakter teks tetap ada.
+- **Tanpa nol palsu:** animasi hanya menyentuh opasitas/transform; tidak ada
+  angka finansial yang dianimasikan dari 0.
+- **Identitas pixel:** semua gerak memakai blok, `steps()`, dan jarak kecil;
+  tidak ada gradient blur, parallax berat, atau animasi 3D.
+- **Aksesibilitas:** progres bar `aria-hidden`, tidak ada flash > 3 Hz,
+  `scroll-behavior` dimatikan saat reduced motion.
+
+### 20.3 Verifikasi
+
+| Uji | Hasil |
+| --- | --- |
+| `npm run typecheck` | Lulus |
+| `npm run lint` | Lulus, 0 warning/error |
+| `npm run build` | Lulus, 22 rute |
+| Playwright 320/390/1440, tujuh rute | `scrollWidth == clientWidth` di semua halaman |
+| Reveal setelah scroll penuh | Tidak ada `Reveal` tersisa tersembunyi (hanya 3 ikon hover `opacity-0` bawaan) |
+| Progress bar | 0% dan tak terlihat di puncak; 100% di dasar dokumen; tepat di bawah header sticky |
+| Reduced motion | `page-enter` dan awan tidak beranimasi; konten langsung tampil |
+| Navigasi klien | Fade berjalan 0 → 0,2 → 0,4 → 0,6 → 1; halaman baru tampil tanpa kilatan tersembunyi |
+| Sticky sidebar detail proyek | Tetap `sticky` dan menempel di 96 px setelah wrapper transisi |
+| Proyek sorotan beranda | Tiga kartu aktif tampil (jembatan, SD Sukamaju 02, PJU surya); ID lama tidak lagi dipakai |
+
+### 20.4 Yang masih terbuka
+
+- Animasi ambient tambahan (mis. sprite berjalan di terrain) sengaja tidak
+  ditambahkan agar tidak mengganggu keterbacaan data.
+- Uji performa animasi pada perangkat low-end belum dijalankan terpisah;
+  animasi hanya transform/opacity sehingga tidak memicu layout.

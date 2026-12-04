@@ -18,6 +18,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { DataNotice } from "@/components/ui/data-notice";
 import { OfficialEmptyPanel } from "@/components/ui/data-mode";
 import { KpiCard } from "@/components/ui/kpi-card";
+import { Reveal } from "@/components/ui/reveal";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { SourceBadge } from "@/components/ui/source-badge";
 import { SpriteArrowRight, SpriteBudget, SpriteDocument, SpriteSun } from "@/components/ui/pixel-sprites";
@@ -189,62 +190,74 @@ export function BudgetDashboard() {
 
           {/* Inventory slots: 1 column on tiny phones, 2 up from 380px. */}
           <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
-            <KpiCard
-              label="Pagu Wilayah"
-              value={budget.regionAllocation}
-              format="compactCurrency"
-              icon={Landmark}
-              tone="navy"
-              delta={`${budget.projects} proyek`}
-              deltaDirection="neutral"
-              hint="amplop alokasi, bukan total RAB"
-              source="demonstration"
-              scope="Alokasi wilayah"
-              asOf="Nov 2026"
-            />
-            <KpiCard
-              label="Pagu Proyek / RAB"
-              value={budget.projectPortfolio}
-              format="compactCurrency"
-              icon={PiggyBank}
-              tone="amber"
-              delta={`${budget.budgetItems} item RAB`}
-              deltaDirection="neutral"
-              hint="yang sudah dipetakan ke proyek"
-              source="demonstration"
-              scope="Portofolio proyek"
-              asOf="Nov 2026"
-            />
-            <KpiCard
-              label="Realisasi Proyek"
-              value={budget.projectRealized}
-              format="compactCurrency"
-              icon={TrendingUp}
-              tone="emerald"
-              delta={
-                budget.projectAbsorptionRate === null
-                  ? "belum tersedia"
-                  : formatPercent(budget.projectAbsorptionRate)
-              }
-              deltaDirection="neutral"
-              hint="dari pagu proyek/RAB"
-              source="demonstration"
-              scope="Realisasi proyek"
-              asOf="Nov 2026"
-            />
-            <KpiCard
-              label="Item Perlu Tinjauan"
-              value={budget.reviewItems}
-              format="number"
-              icon={AlertTriangle}
-              tone="rose"
-              delta={`dari ${budget.budgetItems} item`}
-              deltaDirection={budget.reviewItems > 0 ? "down" : "neutral"}
-              hint="indikasi, bukan tuduhan"
-              source="demonstration"
-              scope="Harga acuan demo"
-              asOf="Nov 2026"
-            />
+            <Reveal className="h-full">
+              <KpiCard
+                label="Pagu Wilayah"
+                value={budget.regionAllocation}
+                format="compactCurrency"
+                icon={Landmark}
+                tone="navy"
+                delta={`${budget.projects} proyek`}
+                deltaDirection="neutral"
+                hint="amplop alokasi, bukan total RAB"
+                source="demonstration"
+                scope="Alokasi wilayah"
+                asOf="Nov 2026"
+                className="h-full"
+              />
+            </Reveal>
+            <Reveal className="h-full" delay={60}>
+              <KpiCard
+                label="Pagu Proyek / RAB"
+                value={budget.projectPortfolio}
+                format="compactCurrency"
+                icon={PiggyBank}
+                tone="amber"
+                delta={`${budget.budgetItems} item RAB`}
+                deltaDirection="neutral"
+                hint="yang sudah dipetakan ke proyek"
+                source="demonstration"
+                scope="Portofolio proyek"
+                asOf="Nov 2026"
+                className="h-full"
+              />
+            </Reveal>
+            <Reveal className="h-full" delay={120}>
+              <KpiCard
+                label="Realisasi Proyek"
+                value={budget.projectRealized}
+                format="compactCurrency"
+                icon={TrendingUp}
+                tone="emerald"
+                delta={
+                  budget.projectAbsorptionRate === null
+                    ? "belum tersedia"
+                    : formatPercent(budget.projectAbsorptionRate)
+                }
+                deltaDirection="neutral"
+                hint="dari pagu proyek/RAB"
+                source="demonstration"
+                scope="Realisasi proyek"
+                asOf="Nov 2026"
+                className="h-full"
+              />
+            </Reveal>
+            <Reveal className="h-full" delay={180}>
+              <KpiCard
+                label="Item Perlu Tinjauan"
+                value={budget.reviewItems}
+                format="number"
+                icon={AlertTriangle}
+                tone="rose"
+                delta={`dari ${budget.budgetItems} item`}
+                deltaDirection={budget.reviewItems > 0 ? "down" : "neutral"}
+                hint="indikasi, bukan tuduhan"
+                source="demonstration"
+                scope="Harga acuan demo"
+                asOf="Nov 2026"
+                className="h-full"
+              />
+            </Reveal>
           </div>
 
           <DataNotice

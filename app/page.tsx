@@ -29,9 +29,9 @@ import { formatDateShort, formatIDR, formatNumber } from "@/lib/utils";
 const PLATFORM = getPlatformMetrics();
 
 const FEATURED_IDS = [
-  "revitalisasi-jalan-h-saidi",
   "jembatan-dusun-krajan",
-  "jalan-tembalang-rowosari",
+  "rehabilitasi-sdn-sukamaju-02",
+  "pju-surya-sukamaju",
 ];
 
 const STEP_ITEMS = [
