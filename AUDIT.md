@@ -877,3 +877,17 @@ meninggalkan bahasa visual pixel-art dan tanpa menyembunyikan konten.
   ditambahkan agar tidak mengganggu keterbacaan data.
 - Uji performa animasi pada perangkat low-end belum dijalankan terpisah;
   animasi hanya transform/opacity sehingga tidak memicu layout.
+
+### 20.5 Publikasi dan deploy
+
+- Commit animasi: **`e0efe6b`**.
+- Push ke repo privat: `private/fix/production-quality`.
+- Fast-forward repo publik: `origin/main` = `e0efe6b`.
+- Deploy produksi Vercel: **`dpl_Cb7p5fT6mSX5ZpBxwwCEUtMT11o4`**, status
+  **READY**, target production, 53 detik.
+- URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: tidak ada overflow di `/`, `/proyek`,
+  `/laporan`, `/anggaran`, `/fiskal` (390/1440 px), tiga kartu proyek sorotan
+  tampil, progres baca bergerak dari 0 ke 54–64% saat halaman digulir, dan
+  bundle CSS produksi memuat `page-enter`, `scroll-progress`, serta
+  `cloud-drift`.
