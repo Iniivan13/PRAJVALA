@@ -82,7 +82,15 @@ export function ValidationSection({ project }: { project: Project }) {
       .getReports(project.id, user?.id)
       .then(async (stored) => {
         if (cancelled) return;
-        const mapped = stored.map((item) => prajvalaApi.toFeedItem(item, user?.id));
+        const mapped = stored
+          .map((item) => prajvalaApi.toFeedItem(item, user?.id))
+          .filter(
+            (report) =>
+              report.moderationStatus === "verified" ||
+              report.verified === true ||
+              report.isUserSubmitted ||
+              isAdmin,
+          );
         setUserReports(mapped);
 
         const allIds = [...mapped, ...seedReports].map((report) => report.id);
@@ -105,7 +113,7 @@ export function ValidationSection({ project }: { project: Project }) {
     return () => {
       cancelled = true;
     };
-  }, [project.id, seedReports, user?.id]);
+  }, [project.id, seedReports, user?.id, isAdmin]);
 
   useEffect(() => {
     if (!success) return;

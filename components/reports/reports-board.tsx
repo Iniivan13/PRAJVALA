@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   Clock3,
   ImageIcon,
+  Loader2,
   MapPin,
   MessageSquare,
   RotateCcw,
@@ -19,13 +20,15 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/components/providers/auth-provider";
+import { useDataMode } from "@/components/providers/data-mode-provider";
 import { useRegion } from "@/components/providers/region-provider";
 import { ReportEngagement } from "@/components/reports/report-engagement";
-import { DemoDataGate } from "@/components/ui/data-mode";
 import { SourceBadge } from "@/components/ui/source-badge";
+import { prajvalaApi } from "@/lib/api";
 import { CITIZEN_REPORTS, REGIONS, getProject, getRegion } from "@/lib/data";
-import type { Project, Suitability } from "@/types";
+import type { CitizenReport, Project, Suitability } from "@/types";
 import {
   cn,
   formatDateLong,
@@ -68,34 +71,86 @@ function Stars({ rating }: { rating: number }) {
 /**
  * Citizen report board.
  *
- * Built entirely from `CITIZEN_REPORTS`; every card links back to the project it
- * belongs to. No aggregation is invented — all counters are computed from the
- * seed list at render time.
+ * Two data sets are kept separate on purpose:
+ * - Mode Resmi  → only live reports from Firestore that already passed moderation.
+ * - Mode Demo   → only the seeded demonstration reports.
+ *
+ * They are never merged, so a demo card can never be mistaken for a citizen
+ * report. Counters are computed at render time from the active set.
  */
 export function ReportsBoard() {
   const { activeRegionId, summary } = useRegion();
+  const { user } = useAuth();
+  const { isDemonstration, isHydrated: modeHydrated } = useDataMode();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterValue>("Semua");
+  const [liveReports, setLiveReports] = useState<CitizenReport[]>([]);
+  const [liveLoading, setLiveLoading] = useState(true);
+  const [liveError, setLiveError] = useState("");
+
+  useEffect(() => {
+    if (isDemonstration) {
+      setLiveLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setLiveLoading(true);
+    setLiveError("");
+
+    prajvalaApi
+      .getAllReports(user?.id)
+      .then((stored) => {
+        if (cancelled) return;
+        const feed = stored
+          .map((item) => prajvalaApi.toFeedItem(item, user?.id))
+          .filter(
+            (report) =>
+              report.moderationStatus === "verified" || report.verified === true,
+          );
+        setLiveReports(feed);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setLiveError(
+          "Laporan warga belum dapat dimuat. Periksa koneksi lalu muat ulang halaman.",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setLiveLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isDemonstration, user?.id]);
+
+  const baseReports = isDemonstration ? CITIZEN_REPORTS : liveReports;
 
   const reports = useMemo(() => {
-    const withProject = CITIZEN_REPORTS.map((report) => ({
-      report,
-      project: getProject(report.projectId),
-    })).filter(
-      (entry): entry is { report: (typeof CITIZEN_REPORTS)[number]; project: Project } =>
-        Boolean(entry.project),
-    );
+    const withProject = baseReports
+      .map((report) => ({
+        report,
+        project: getProject(report.projectId),
+      }))
+      .filter(
+        (entry): entry is { report: CitizenReport; project: Project } =>
+          Boolean(entry.project),
+      );
 
     const scoped =
       activeRegionId === "all"
         ? withProject
-        : withProject.filter((entry) => entry.project.regionId === activeRegionId);
+        : withProject.filter(
+            (entry) =>
+              (entry.report.regionId || entry.project.regionId) === activeRegionId,
+          );
 
     return scoped.sort(
       (a, b) =>
         new Date(b.report.createdAt).getTime() - new Date(a.report.createdAt).getTime(),
     );
-  }, [activeRegionId]);
+  }, [activeRegionId, baseReports]);
 
   const counts: Record<FilterValue, number> = useMemo(
     () => ({
@@ -125,12 +180,13 @@ export function ReportsBoard() {
 
   const totalUpvotes = reports.reduce((sum, entry) => sum + entry.report.upvotes, 0);
   const verifiedCount = reports.filter((entry) => entry.report.verified).length;
+  const sourceLabel = isDemonstration ? "dataset demo" : "Firestore";
 
   const stats = [
     {
       label: "Laporan terpublikasi",
-      value: formatNumber(reports.length),
-      hint: `${formatNumber(verifiedCount)} lolos moderasi · dataset demo`,
+      value: modeHydrated && liveLoading && !isDemonstration ? "…" : formatNumber(reports.length),
+      hint: `${formatNumber(verifiedCount)} lolos moderasi · ${sourceLabel}`,
       icon: MessageSquare,
       tone: "bg-pixel-sun text-pixel-line",
     },
@@ -170,11 +226,6 @@ export function ReportsBoard() {
   };
 
   return (
-    <DemoDataGate
-      className="container-page py-8 sm:py-10"
-      title="Papan laporan demo disembunyikan"
-      description="Laporan pada papan ini adalah data demonstrasi. Dalam Mode Resmi, laporan warga yang benar-benar dikirim akan tampil di halaman proyek masing-masing setelah lolos moderasi."
-    >
     <div className="container-page py-8 sm:py-10">
       <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
         {stats.map((stat) => (
@@ -206,7 +257,9 @@ export function ReportsBoard() {
             <span className="inline-flex border-2 border-pixel-line bg-pixel-sun px-2 py-0.5 font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line shadow-chip">
               Papan laporan warga
             </span>
-            <SourceBadge source="demonstration" />
+            <SourceBadge
+              source={isDemonstration ? "demonstration" : "citizen_submitted"}
+            />
           </div>
           <h2 className="mt-2 font-pixel text-[16px] uppercase leading-[1.8] text-pixel-line sm:text-[19px]">
             Catatan lapangan dari warga.
@@ -292,7 +345,20 @@ export function ReportsBoard() {
         </span>
       </div>
 
-      {filtered.length > 0 ? (
+      {!isDemonstration && modeHydrated && liveLoading ? (
+        <div className="mt-5 grid gap-4 lg:grid-cols-2" aria-live="polite">
+          <div className="h-52 animate-pulse border-4 border-pixel-line bg-white" />
+          <div className="h-52 animate-pulse border-4 border-pixel-line bg-white" />
+          <p className="sr-only">Memuat laporan warga dari Firestore…</p>
+        </div>
+      ) : !isDemonstration && liveError ? (
+        <div className="mt-5 border-4 border-pixel-line bg-rose-50 px-4 py-3">
+          <p className="flex items-start gap-2 text-[11px] leading-relaxed text-rose-900">
+            <AlertTriangle size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+            {liveError}
+          </p>
+        </div>
+      ) : filtered.length > 0 ? (
         <div className="mt-5 grid gap-4 lg:grid-cols-2">
           {filtered.map(({ report, project }) => {
             const region = getRegion(project.regionId);
@@ -395,22 +461,30 @@ export function ReportsBoard() {
       ) : (
         <div className="mt-6 border-4 border-dashed border-pixel-line/50 bg-white px-6 py-14 text-center">
           <span className="mx-auto grid h-12 w-12 place-items-center border-[3px] border-pixel-line bg-pixel-panel text-pixel-line">
-            <Search size={19} aria-hidden="true" />
+            {liveLoading && !isDemonstration ? (
+              <Loader2 size={19} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <Search size={19} aria-hidden="true" />
+            )}
           </span>
           <h3 className="mt-4 font-pixel text-[10px] uppercase leading-[1.8] text-pixel-line">
             {reports.length === 0 && !hasFilters
-              ? "Belum ada laporan untuk wilayah ini"
+              ? isDemonstration
+                ? "Belum ada laporan demo untuk wilayah ini"
+                : "Belum ada laporan warga yang lolos moderasi"
               : "Belum ada laporan yang cocok"}
           </h3>
           <p className="mx-auto mt-1.5 max-w-md text-[11.5px] leading-relaxed text-pixel-ink/75">
             {reports.length === 0 && !hasFilters
-              ? "Kami tidak menampilkan laporan dari wilayah lain sebagai pengganti. Anda dapat mengirim laporan pertama setelah masuk."
+              ? isDemonstration
+                ? "Aktifkan Mode Demonstrasi lain atau ubah wilayah pantau. Kami tidak menampilkan laporan dari wilayah lain sebagai pengganti."
+                : "Laporan yang Anda kirim akan tampil di sini setelah ditinjau pengelola. Kami tidak menampilkan laporan demo sebagai pengganti."
               : "Coba kata kunci lain, pilih kategori berbeda, atau ubah wilayah pantau pada pemilih di atas."}
           </p>
           {reports.length === 0 && !hasFilters ? (
-            <Link href="/laporan#validasi" className="btn-secondary mt-4">
+            <Link href="/proyek" className="btn-secondary mt-4">
               <ArrowRight size={12} aria-hidden="true" />
-              Kirim laporan
+              Buka halaman proyek
             </Link>
           ) : (
             <button type="button" onClick={reset} className="btn-secondary mt-4">
@@ -453,6 +527,5 @@ export function ReportsBoard() {
         ))}
       </div>
     </div>
-    </DemoDataGate>
   );
 }

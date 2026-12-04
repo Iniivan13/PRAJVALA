@@ -19,6 +19,7 @@ import {
   RefreshCw,
   ShieldCheck,
   ShieldX,
+  Star,
   UserRound,
   Users,
 } from "lucide-react";
@@ -248,11 +249,13 @@ export function AdminDashboard() {
       flagged: 0,
       official: 0,
       photos: 0,
+      lowRating: 0,
     };
     visibleReports.forEach((report) => {
       base[statusOf(report)] += 1;
       if (report.official) base.official += 1;
       if (report.photoUrl) base.photos += 1;
+      if (report.rating <= 2) base.lowRating += 1;
     });
     return base;
   }, [visibleReports]);
@@ -523,7 +526,7 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-2.5 lg:grid-cols-5">
             {[
               {
                 label: "Menunggu tinjauan",
@@ -544,6 +547,13 @@ export function AdminDashboard() {
                 value: stats.flagged,
                 hint: "Perlu tindak lanjut",
                 icon: AlertTriangle,
+                plate: "bg-rose-100 text-rose-900",
+              },
+              {
+                label: "Bintang ≤ 2",
+                value: stats.lowRating,
+                hint: "Rating RAB rendah",
+                icon: Star,
                 plate: "bg-rose-100 text-rose-900",
               },
               {

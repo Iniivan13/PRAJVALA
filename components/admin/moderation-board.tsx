@@ -25,11 +25,12 @@ import { getProject } from "@/lib/data";
 import type { CitizenReport, ModerationStatus } from "@/types";
 import { cn, formatDateLong, formatNumber } from "@/lib/utils";
 
-type FilterValue = "all" | ModerationStatus | "photo";
+type FilterValue = "all" | ModerationStatus | "photo" | "low";
 
 const FILTERS: { value: FilterValue; label: string }[] = [
   { value: "all", label: "Semua" },
   { value: "pending", label: "Menunggu" },
+  { value: "low", label: "Bintang ≤ 2" },
   { value: "verified", label: "Terverifikasi" },
   { value: "flagged", label: "Ditandai" },
   { value: "photo", label: "Berfoto" },
@@ -86,10 +87,12 @@ export function ModerationBoard({
       verified: 0,
       flagged: 0,
       photo: 0,
+      low: 0,
     };
     reports.forEach((report) => {
       base[statusOf(report)] += 1;
       if (report.photoUrl) base.photo += 1;
+      if (report.rating <= 2) base.low += 1;
     });
     return base;
   }, [reports]);
@@ -99,6 +102,8 @@ export function ModerationBoard({
     return reports.filter((report) => {
       if (filter === "photo") {
         if (!report.photoUrl) return false;
+      } else if (filter === "low") {
+        if (report.rating > 2) return false;
       } else if (filter !== "all" && statusOf(report) !== filter) {
         return false;
       }

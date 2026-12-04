@@ -32,7 +32,7 @@ export function FaqSection() {
   const baseId = useId();
 
   return (
-    <section id="faq" className="scroll-mt-24 border-y-4 border-pixel-line bg-pixel-panel">
+    <section id="faq" className="scroll-mt-24 border-y-4 border-pixel-line bg-pixel-cream-deep">
       <div className="container-page py-10 sm:py-14">
         <div className="grid gap-7 lg:grid-cols-12 lg:gap-10">
           <div className="lg:col-span-7">

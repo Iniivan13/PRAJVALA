@@ -95,6 +95,8 @@ export interface ProjectImage {
   alt: string;
   takenAt: string;
   coordinates: Coordinates;
+  /** Kredit/atribusi foto ilustrasi. Wajib untuk foto berlisensi CC. */
+  credit?: string;
 }
 
 export interface Milestone {

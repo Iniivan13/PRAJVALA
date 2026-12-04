@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
+import { StaffNotifications } from "@/components/admin/staff-notifications";
 import { useAuth } from "@/components/providers/auth-provider";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { DataModeToggle } from "@/components/ui/data-mode";
@@ -101,6 +102,7 @@ export function Navbar() {
         <div className="flex items-center gap-2">
           <RegionPicker className="hidden w-[196px] xl:block" label="Wilayah" />
           <DataModeToggle />
+          {isHydrated && isModerator ? <StaffNotifications /> : null}
 
           {!isHydrated ? (
             <span

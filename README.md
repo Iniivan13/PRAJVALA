@@ -26,6 +26,7 @@ memverifikasi kondisi lapangan bersama warga.
 - [Desain, navigasi, dan aksesibilitas](#desain-navigasi-dan-aksesibilitas)
 - [Privasi dan keamanan](#privasi-dan-keamanan)
 - [Deploy](#deploy)
+- [Panduan presentasi](#panduan-presentasi)
 - [Troubleshooting](#troubleshooting)
 - [Batasan purwarupa](#batasan-purwarupa)
 - [Lisensi dan atribusi](#lisensi-dan-atribusi)
@@ -42,6 +43,8 @@ Indonesia dengan angka rupiah yang realistis.
 Repositori ini berisi satu aplikasi Next.js (App Router) yang mencakup:
 
 - presentasi anggaran dan proyek publik dalam tampilan pixel-art;
+- **monitor fiskal** yang membaca APBD langsung dari Portal Data SIKD DJPK
+  Kementerian Keuangan RI, dengan snapshot tersimpan dan label `live` yang jujur;
 - peta geospasial proyek dengan Leaflet + OpenStreetMap;
 - autentikasi warga dan riwayat kontribusi berbasis Firebase;
 - alur pelaporan lapangan dengan foto terkompres dan metadata yang dibersihkan;
@@ -63,6 +66,11 @@ Repositori ini berisi satu aplikasi Next.js (App Router) yang mencakup:
 - **Dashboard anggaran (`/anggaran`)** — KPI pagu/realisasi/sisa, arus kas
   bulanan (Recharts), donut komposisi sektor, catatan indikator kewajaran harga,
   serta tabel RAB–LPJ yang dapat dicari, difilter, diurutkan, dan diekspor CSV.
+- **Monitor fiskal (`/fiskal`)** — pagu dan realisasi APBD Kota Depok,
+  Kabupaten Bogor (cakupan Cibinong), dan DKI Jakarta (koridor TB Simatupang)
+  dari Portal Data SIKD DJPK. Setiap wilayah menampilkan periode, sumber,
+  `apbdEntity`, catatan cakupan, dan status `live`/snapshot. Data resmi ini
+  terpisah dari RAB/proyek demo.
 - **Peta dan proyek (`/proyek`)** — peta Leaflet dengan marker sesuai status,
   popup ringkasan, filter wilayah/kategori/status, dan kartu proyek.
 - **Detail proyek (`/proyek/[id]`)** — slider foto sebelum–sesudah, jejak
@@ -70,18 +78,24 @@ Repositori ini berisi satu aplikasi Next.js (App Router) yang mencakup:
   berbagi.
 - **Papan laporan (`/laporan`)** — feed laporan warga dengan pencarian, filter
   status kesesuaian, cakupan wilayah, dukungan (upvote), dan tautan ke proyek.
+  **Mode Resmi** hanya memuat laporan Firestore yang sudah lolos moderasi;
+  **Mode Demo** hanya memuat laporan percontohan. Keduanya tidak pernah
+  digabung dalam satu daftar.
 - **Pusat informasi (`/informasi`)** — arsip dokumen APBD/APBDes, RAB, tender,
   LPJ, dan laporan akhir dengan ringkasan bahasa manusia, pencarian, unduhan
   `.txt`, pustaka sumber publik, FAQ, dan glosarium.
 - **Write Up (`/write-up`)** — halaman jurnal yang disusun dari FAQ (bab) dan
   glosarium (apendiks) dengan daftar isi lengket.
 - **Pemilih wilayah** — data seluruh halaman mengikuti wilayah yang dipilih
-  (`Semua wilayah`, `Tanjung Barat`, `Sukamaju`, `Tembalang`) dan pilihannya
-  tersimpan di perangkat.
+  (`Semua wilayah`, `Kota Depok`, `Cibinong`, `TB Simatupang`) dan pilihannya
+  tersimpan di perangkat. Wilayah lama (Tanjung Barat, Sukamaju, Tembalang)
+  hanya tersisa sebagai arsip dan tidak muncul di pemilih.
 
 ### Akun warga
 
 - Daftar dan masuk dengan **Firebase Authentication** (email/kata sandi).
+- Formulir daftar meminta **kata sandi diketik dua kali** dengan indikator
+  kecocokan langsung sebelum akun dibuat.
 - Profil tersimpan di koleksi `profiles`; laporan dan dukungan tersimpan di
   Firestore.
 - Formulir laporan otomatis mengisi nama pengguna yang sudah masuk; tamu tetap
@@ -93,12 +107,14 @@ Repositori ini berisi satu aplikasi Next.js (App Router) yang mencakup:
 
 ### Panel pengelola
 
-Panel `/admin` hanya terbuka untuk akun dengan peran pengelola. Enam tab yang
-tersedia:
+Panel `/admin` hanya terbuka untuk akun dengan peran pengelola. Lonceng
+**Notifikasi pengelola** di navbar menampilkan jumlah laporan yang menunggu
+tinjauan dan laporan berbintang ≤ 2, sehingga pengelola bisa melihat antrean
+tanpa membuka panel. Enam tab yang tersedia:
 
 | Tab | Isi | Admin | PJ daerah |
 | --- | --- | --- | --- |
-| **Moderasi** | Antrean laporan: verifikasi, tandai, kembalikan ke pending, hapus | Ya | Hanya wilayah tugasnya |
+| **Moderasi** | Antrean laporan: verifikasi, tandai, kembalikan ke pending, hapus; filter **Bintang ≤ 2** | Ya | Hanya wilayah tugasnya |
 | **Pengguna** | Direktori akun, pencarian, penetapan peran dan wilayah | Ya | Tidak |
 | **Sumber publik** | Templat pencarian aman + pustaka tautan terkurasi | Ya | Tidak |
 | **Bukti resmi** | Penerbitan bukti berfoto dengan status terverifikasi | Ya | Tidak |
@@ -132,11 +148,14 @@ klien dan di Firestore Rules.
 | Font | Press Start 2P & VT323 (pixel), Plus Jakarta Sans, Inter, JetBrains Mono |
 | Auth & data | Firebase **13.4** (Authentication + Firestore) |
 | Data proyek | Seed TypeScript di `lib/data.ts` (percontohan) |
+| Data fiskal resmi | Portal Data SIKD DJPK Kemenkeu, parser HTML/XML, snapshot JSON di `data/djpk/` |
 | Deploy | Vercel (produksi: `prajvala.vercel.app`) |
 
-Tidak ada backend kustom, API route, atau server database terpisah. Semua data
-dinamis warga ditangani langsung oleh Firebase SDK di sisi klien dengan
-Firestore Security Rules sebagai penegak utama.
+Seluruh data dinamis warga ditangani Firebase SDK di sisi klien dengan Firestore
+Security Rules sebagai penegak utama. Satu-satunya backend kustom adalah route
+server `GET /api/fiskal` yang mengambil ulang APBD dari portal DJPK dan
+mengembalikan snapshot tersimpan bila portal tidak terjangkau. Route itu tidak
+menulis ke database dan tidak menerima data dari pengguna.
 
 ## Menjalankan proyek
 
@@ -144,7 +163,9 @@ Firestore Security Rules sebagai penegak utama.
 
 - Node.js **20+** dan npm.
 - Proyek Firebase dengan Authentication (Email/Password) dan Firestore aktif.
-- Koneksi internet untuk tile peta OpenStreetMap dan foto proyek Unsplash.
+- Koneksi internet untuk tile peta OpenStreetMap. Foto proyek sudah disajikan
+  lokal dari `public/projects/` sehingga tidak bergantung pada layanan foto
+  eksternal saat runtime.
 
 ### Instalasi
 
@@ -160,7 +181,7 @@ Perintah lain:
 npm run typecheck   # tsc --noEmit
 npm run build       # build produksi
 npm run start       # menjalankan hasil build
-npm run lint        # ESLint interaktif (lihat Batasan)
+npm run lint        # ESLint (non-interaktif; `next lint` deprecated)
 ```
 
 ### 1. Variabel lingkungan
@@ -238,6 +259,8 @@ autentikasi.
 | --- | --- | --- |
 | `/` | Publik | Beranda, hero, KPI, proyek sorotan, kutipan laporan |
 | `/anggaran` | Publik | Dashboard pagu, realisasi, arus kas, sektor, tabel RAB–LPJ |
+| `/fiskal` | Publik | Monitor APBD resmi DJPK SIKD + status live/snapshot |
+| `/api/fiskal` | Publik (GET) | Data fiskal terbaru; `?fresh=1` memaksa ambil ulang |
 | `/proyek` | Publik | Peta + filter + kartu proyek |
 | `/proyek/[id]` | Publik | Detail proyek, bukti foto, milestone, RAB, validasi |
 | `/laporan` | Publik (baca), akun (kirim/dukung) | Papan laporan warga |
@@ -264,6 +287,8 @@ app/                        Rute App Router
 ├── page.tsx                Beranda
 ├── globals.css             Token desain, utilitas pixel, kelas komponen
 ├── anggaran/page.tsx       Dashboard anggaran
+├── fiskal/page.tsx         Monitor fiskal DJPK SIKD
+├── api/fiskal/route.ts     Endpoint data fiskal (GET, cache/snapshot)
 ├── proyek/page.tsx         Peta + daftar proyek
 ├── proyek/[id]/page.tsx    Detail proyek + generateMetadata
 ├── laporan/page.tsx        Papan laporan warga
@@ -298,6 +323,8 @@ components/
 
 lib/
 ├── data.ts                 Seed percontohan + agregasi wilayah
+├── aggregation.ts          Satu sumber agregasi lintas wilayah/proyek
+├── djpk/                   Fetch, parse, konfigurasi, dan layanan DJPK SIKD
 ├── api.ts                  Laporan, moderasi, upvote, aktivitas akun
 ├── admin.ts                Log audit (append-only)
 ├── users.ts                Direktori pengguna + perubahan peran
@@ -315,11 +342,15 @@ firestore.rules             Aturan keamanan Firestore
 firebase.json               Konfigurasi deploy rules
 .env.example                Contoh variabel lingkungan
 DESIGN.md                   Sumber kebenaran desain
+docs/PRESENTASI.md          Panduan presentasi fitur & teknologi
+data/djpk/                  Snapshot, riwayat, dan HTML/XML mentah DJPK
 public/brand/               Aset merek teroptimasi + kartu OG
+public/projects/            Foto proyek WebP sebelum–sesudah (lokal)
 ```
 
-Tidak ada folder `pages/`, API route, atau server terpisah. Seluruh halaman
-memakai App Router dengan komponen klien untuk interaksi.
+Seluruh halaman memakai App Router. Interaksi warga berjalan di komponen klien;
+`/fiskal` merender data di server lalu menghidrasi komponen monitor, dan
+`/api/fiskal` menyediakan pembaruan data dengan penanda sumber.
 
 ## Model data dan koleksi Firestore
 
@@ -329,11 +360,13 @@ memakai App Router dengan komponen klien untuk interaksi.
 | --- | --- |
 | `Region` | Wilayah (kelurahan/desa/kecamatan), anggaran, serapan, skor, sektor, arus kas |
 | `Project` | Proyek: kategori, status, anggaran, vendor, kontrak, progres, foto, milestone |
-| `ProjectImage` | Foto + alt + waktu + koordinat |
+| `ProjectImage` | Foto + alt + waktu + koordinat + kredit/atribusi opsional |
 | `Milestone` | Tahap proyek dengan status `selesai`/`aktif`/`menunggu` |
 | `BudgetItem` | Item RAB: volume, satuan, harga satuan, total, harga acuan, kewajaran |
 | `CitizenReport` | Laporan warga: status kesesuaian, rating, komentar, foto, moderasi |
 | `PublicDocument` | Dokumen publik: kategori, tahun, ringkasan poin, highlight |
+| `RegionalBudgetSnapshot` | APBD resmi satu entitas: pagu, realisasi, periode, sumber, `live` |
+| `RegionalFiscalData` | Gabungan tiga cakupan DJPK + atribusi dan waktu ambil |
 | `PublicSourceLink` | Tautan sumber publik tervalidasi |
 | `UserProfile` | Profil: nama, email, wilayah, peran |
 | `UserRole` | `warga` \| `pj_daerah` \| `admin` |
@@ -350,10 +383,20 @@ memakai App Router dengan komponen klien untuk interaksi.
 | `config/{docId}` | Publik | Tidak ada (hanya untuk cek koneksi) |
 | `profiles/{uid}` | Pemilik dan admin | Pemilik: `fullName`/`regionId` saja; admin: `role`/`regionId`/`updatedAt`/`promotedBy`; hapus oleh pemilik |
 | `reports/{reportId}` | Publik | Warga: laporan `pending` miliknya; admin: bukti resmi berfoto; update moderasi oleh admin/PJ sesuai wilayah; hapus oleh penulis atau moderator |
-| `reports/{id}/votes/{uid}` | Publik | Pemilik dokumen suara (create/delete) |
+| `reports/{id}/votes/{uid}` | Pemilik saja | Pemilik (create/delete) |
+| `reports/{id}/reactions/{uid}` | Pemilik saja | Pemilik (like/dislike) |
+| `reports/{id}/reactionStats/summary` | Publik | Warga (create/update dengan delta ±1); tanpa delete |
+| `reports/{id}/comments/{commentId}` | Publik | Penulis (create, tanpa update; hapus oleh penulis/admin) |
+| `reports/{id}/comments/{commentId}/reactions/{uid}` | Pemilik saja | Pemilik |
+| `reportPrivate/{reportId}` | Pemilik dan admin | Pemilik saat create; tanpa update; hapus pemilik/admin |
+| `commentPrivate/{commentId}` | Pemilik dan admin | Pemilik saat create; tanpa update; hapus pemilik/admin |
+| `reportStats/{reportId}` | Publik | Tidak ada (seed/admin) |
 | `userVotes/{uid}/reports/{reportId}` | Pemilik | Pemilik (create/delete) |
 | `adminLogs/{logId}` | Admin | Admin dan PJ daerah (create); tanpa update/delete |
 | `publicSources/{sourceId}` | Publik | Admin (create/delete); tanpa update |
+| `regional_budget_snapshots/{docId}` | Publik | Tidak ada (proses sinkronisasi server) |
+| `regional_budget_raw/{docId}` | Admin | Tidak ada |
+| `regional_budget_sync_runs/{docId}` | Admin | Tidak ada |
 
 Detail penting pada `reports`:
 
@@ -371,6 +414,29 @@ pola `^https://(drive|docs)\.google\.com/.+`, kategori yang diizinkan, tahun
 2000–2100, `addedBy` sama dengan UID penulis, dan catatan ≤280 karakter.
 
 ## Alur data utama
+
+### Data resmi DJPK dan data percontohan
+
+- **Data fiskal resmi** berasal dari Portal Data SIKD DJPK. Setiap entri membawa
+  `apbdEntity` (mis. `Pemerintah Kabupaten Bogor`), `region_id` PRAJVALA
+  (mis. `cibinong`), periode, URL sumber, dan `live`. `region_id` tidak pernah
+  disamakan dengan `apbd_entity_id`.
+- Bila portal gagal dijangkau, layanan memakai snapshot JSON yang pernah diambil
+  dan menandainya `live: false`. UI tidak boleh menyebut snapshot sebagai
+  realtime.
+- **RAB, proyek, dan laporan percontohan** tetap berlabel `demonstration` dan
+  tidak pernah digabung dengan angka DJPK. Keduanya hidup di jalur terpisah.
+
+### Mode Resmi dan Mode Demo
+
+- **Mode Resmi** adalah default. Halaman hanya menampilkan data resmi dan
+  laporan warga yang sudah lolos moderasi. Wilayah dengan `budgetAvailable:
+  false` menampilkan "tidak tersedia", bukan angka nol.
+- **Mode Demo** harus diaktifkan eksplisit lewat toggle. Dataset percontohan
+  (`PROJECTS`, `CITIZEN_REPORTS`, dokumen, RAB) baru terbuka setelah gerbang
+  demo disetujui, lengkap dengan banner dan badge sumber.
+- Kedua mode tidak pernah mencampur satu sama lain dalam satu daftar atau satu
+  agregat. `lib/aggregation.ts` menjadi satu-satunya sumber agregasi.
 
 ### Mengirim laporan
 
@@ -421,44 +487,46 @@ sewenang-wenang.
 ## Data percontohan
 
 Seluruh angka berasal dari seed TypeScript di `lib/data.ts`. Tidak ada
-permintaan jaringan untuk data proyek/anggaran.
+permintaan jaringan untuk data proyek/anggaran. Setiap wilayah membawa
+`budgetAvailable` dan `budgetScope`; wilayah tanpa anggaran tidak pernah
+ditampilkan sebagai nol, melainkan sebagai "tidak tersedia".
 
 ### Wilayah
 
-| Wilayah | Tingkat | Kota/Provinsi | Penduduk | Pagu | Serapan | Skor akuntabilitas |
+| Wilayah | Tingkat | Kota/Provinsi | Pagu | Serapan | Skor | Cakupan anggaran |
 | --- | --- | --- | --- | --- | --- | --- |
-| Tanjung Barat | Kelurahan | Jakarta Selatan, DKI Jakarta | 38.420 | Rp4.850.000.000 | Rp3.802.400.000 | 92 |
-| Sukamaju | Desa | Kota Depok, Jawa Barat | 14.280 | Rp1.950.000.000 | Rp1.257.750.000 | 81 |
-| Tembalang | Kecamatan | Semarang, Jawa Tengah | 189.650 | Rp12.600.000.000 | Rp9.059.400.000 | 88 |
+| Kota Depok | Kota | Depok, Jawa Barat | Rp1.950.000.000 | Rp1.257.750.000 | 81 | Langsung (`direct`) |
+| Cibinong | Kecamatan | Kabupaten Bogor, Jawa Barat | — | — | — | Induk saja (`parent_only`) |
+| TB Simatupang | Koridor | Jakarta Selatan, DKI Jakarta | — | — | — | Induk saja (`parent_only`) |
 
-Agregat tiga wilayah: **pagu Rp19.400.000.000**, **serapan
-Rp14.119.550.000** (**±72,8%**). Tahun anggaran percontohan: **2026**.
+Tahun anggaran percontohan: **2026**. Tiga wilayah lama (Tanjung Barat,
+Sukamaju, Tembalang) tetap ada di `ALL_REGIONS` sebagai arsip agar tautan lama
+tidak rusak, tetapi tidak muncul di pemilih dan tidak dihitung dalam agregat.
 
 ### Proyek
 
-| Proyek | Wilayah | Kategori | Status |
-| --- | --- | --- | --- |
-| Revitalisasi Jalan Lingkungan H. Saidi | Tanjung Barat | Infrastruktur Jalan | Terverifikasi |
-| Pembangunan Posyandu Melati Terpadu | Tanjung Barat | Kesehatan | Terverifikasi |
-| Normalisasi Saluran Drainase Jalan Merpati | Tanjung Barat | Infrastruktur Umum | Perlu Audit |
-| Pembangunan Jembatan Penghubung Dusun Krajan | Sukamaju | Infrastruktur Jalan | Dalam Pengerjaan |
-| Rehabilitasi 3 Ruang Kelas SDN Sukamaju 02 | Sukamaju | Pendidikan | Terverifikasi |
-| Pengadaan Penerangan Jalan Umum Tenaga Surya | Sukamaju | Infrastruktur Umum | Perlu Audit |
-| Peningkatan Jalan Tembalang–Rowosari | Tembalang | Infrastruktur Jalan | Dalam Pengerjaan |
-| Revitalisasi Pasar Rakyat Bulusan | Tembalang | Pemberdayaan UMKM | Dalam Pengerjaan |
-| Renovasi Puskesmas Tembalang | Tembalang | Kesehatan | Terverifikasi |
+| Proyek | Wilayah | Kategori | Status | Pagu | Realisasi | Progres |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pembangunan Jembatan Penghubung Dusun Krajan | Kota Depok | Infrastruktur Jalan | Dalam Pengerjaan | Rp950.000.000 | Rp646.000.000 | 68% |
+| Rehabilitasi 3 Ruang Kelas SDN Sukamaju 02 | Kota Depok | Pendidikan | Terverifikasi | Rp610.000.000 | Rp610.000.000 | 100% |
+| Pengadaan Penerangan Jalan Umum Tenaga Surya | Kota Depok | Infrastruktur Umum | Perlu Audit | Rp380.000.000 | Rp186.000.000 | 40% |
 
 Jumlah data seed:
 
-- **9 proyek**, **47 item RAB**, **20 laporan contoh** di papan laporan,
-  **11 dokumen publik**, **6 FAQ**, **12 istilah glosarium**, **9 templat
+- **3 proyek**, **16 item RAB**, **6 laporan contoh** di papan laporan,
+  **4 dokumen publik**, **6 FAQ**, **12 istilah glosarium**, **9 templat
   pencarian**.
+- Total pagu tiga proyek sama dengan total item RAB: **Rp1.940.000.000**.
 - Kartu proyek membawa penghitung laporan agregat; total penghitung seluruh
-  proyek adalah **782 laporan** (angka agregat percontohan, bukan jumlah baris
+  proyek adalah **183 laporan** (angka agregat percontohan, bukan jumlah baris
   feed contoh).
+- Seluruh proyek berlabel `dataSource: demonstration`; halaman proyek tetap
+  dibungkus gerbang Mode Demo agar data percontohan tidak tampil seolah resmi.
 
-Foto proyek memakai URL Unsplash dan tile peta memakai OpenStreetMap; keduanya
-memerlukan koneksi internet saat runtime.
+Foto proyek disimpan lokal sebagai WebP di `public/projects/` (enam berkas:
+tiga pasang sebelum–sesudah). Foto memakai lisensi Wikimedia Commons/Unsplash
+dan kreditnya ditampilkan di bawah slider. Tile peta tetap memerlukan koneksi
+internet ke OpenStreetMap.
 
 ## Merek, aset, dan SEO
 
@@ -496,7 +564,7 @@ pembangun metadata per halaman di `lib/seo.ts`.
   gambar bagikan.
 - Structured data `Organization` dan `WebSite` (JSON-LD) di root layout.
 - `robots.txt` memblokir `/admin`, `/akun`, `/masuk`, dan `/daftar`.
-- `sitemap.xml` memuat enam rute publik dan seluruh detail proyek.
+- `sitemap.xml` memuat tujuh rute publik dan seluruh detail proyek.
 - `manifest.webmanifest` menyediakan nama, warna tema, dan tiga ikon PWA.
 
 URL absolut metadata memakai `NEXT_PUBLIC_SITE_URL`, dengan bawaan
@@ -532,6 +600,8 @@ sosial mengambil ulang (re-scrape) URL; platform umumnya menyimpan cache.
 
 - **Nama pelapor disamarkan** sebelum dikirim; nama lengkap tidak disimpan di
   laporan.
+- **UID dipisahkan** ke `reportPrivate`/`commentPrivate`, sehingga feed publik
+  tidak pernah memuat identitas akun.
 - **Metadata foto dibuang** dengan menggambar ulang gambar ke canvas sebelum
   dikirim; tidak ada EXIF/GPS asli yang tersimpan.
 - **Foto sebagai data URL** di dokumen laporan karena Cloud Storage belum
@@ -572,6 +642,13 @@ Produksi berjalan di Vercel: **https://prajvala.vercel.app**
    firebase deploy --only firestore:rules --project prajvala
    ```
 
+## Panduan presentasi
+
+Materi presentasi lengkap — narasi fitur, alur data, tumpukan teknologi,
+argumen keamanan/privasi, dan skrip demo 8 menit — ada di
+[`docs/PRESENTASI.md`](docs/PRESENTASI.md). README ini tetap menjadi rujukan
+teknis; dokumen presentasi merangkumnya untuk audiens juri dan penguji.
+
 ## Troubleshooting
 
 | Gejala | Penyebab umum | Solusi |
@@ -585,9 +662,9 @@ Produksi berjalan di Vercel: **https://prajvala.vercel.app**
 | `permission-denied` | Aturan Firestore menolak | Masuk ulang, pastikan peran admin/PJ sesuai, dan rules sudah dideploy |
 | Firestore `unavailable` | Koneksi buruk atau backend tidak terjangkau | Klien masuk mode offline; periksa jaringan lalu muat ulang |
 | Peringatan "Failed to fetch RSC payload" | Navigasi cepat berulang saat pengujian | Navigasi klik tunggal normal; muat ulang bila perlu |
-| Peta atau foto proyek kosong | Tidak ada koneksi internet | Tile OpenStreetMap dan foto Unsplash memerlukan jaringan |
+| Peta kosong atau tile abu-abu | Tidak ada koneksi internet | Tile OpenStreetMap memerlukan jaringan; foto proyek sudah lokal |
 | Pratinjau tautan lama | Cache platform sosial | Deploy lalu re-scrape URL di platform terkait |
-| `next lint` berhenti menunggu input | ESLint interaktif | Gunakan `npm run typecheck`/`npm run build`; build memang mengabaikan ESLint |
+| `npm run lint` memperingatkan `next lint` deprecated | Next.js 16 akan menghapus `next lint` | Tetap jalan non-interaktif; migrasi ke ESLint CLI saat upgrade |
 
 ## Batasan purwarupa
 
@@ -598,9 +675,8 @@ Produksi berjalan di Vercel: **https://prajvala.vercel.app**
 - **Tidak ada admin SDK di runtime.** Bootstrap administrator pertama dilakukan
   lewat Firebase Console, REST, atau custom claim; setelah itu pengelolaan peran
   dilakukan dari panel.
-- **Peta dan foto eksternal** memerlukan internet; tidak ada fallback tile lokal.
-- **`npm run lint`** memakai ESLint interaktif dan tidak cocok untuk pipeline
-  non-interaktif saat ini; `next build` mengabaikan ESLint.
+- **Peta eksternal** memerlukan internet; tidak ada fallback tile lokal. Foto
+  proyek sudah lokal sehingga tidak bergantung jaringan.
 - **Kartu bagikan** tidak dapat diverifikasi penuh secara lokal; platform sosial
   memerlukan URL produksi dan re-scrape.
 - Ini purwarupa kompetisi: jangan gunakan kata sandi akun penting.

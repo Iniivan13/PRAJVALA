@@ -108,6 +108,8 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   const [regionId, setRegionId] = useState("all");
   const [consent, setConsent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
@@ -151,6 +153,10 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
       setError("Centang persetujuan agar kami dapat menyimpan akun Anda.");
       return;
     }
+    if (password !== confirmPassword) {
+      setError("Kata sandi dan verifikasi kata sandi belum sama.");
+      return;
+    }
     setPending(true);
     const result = await register({ name, email, password, regionId });
     setPending(false);
@@ -161,6 +167,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
     if (result.needsConfirmation) {
       setConfirmationEmail(email.trim().toLowerCase());
       setPassword("");
+      setConfirmPassword("");
       return;
     }
     setActiveRegionId(regionId);
@@ -413,6 +420,56 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                               ))}
                             </div>
                           </div>
+                        ) : null}
+
+                        <AuthField
+                          id="auth-password-confirm"
+                          label="Verifikasi kata sandi"
+                          icon={LockKeyhole}
+                          hint={
+                            confirmPassword.length > 0 && confirmPassword !== password
+                              ? undefined
+                              : "Ketik ulang kata sandi yang sama untuk mencegah salah ketik."
+                          }
+                        >
+                          <input
+                            id="auth-password-confirm"
+                            type={showConfirmPassword ? "text" : "password"}
+                            value={confirmPassword}
+                            onChange={(event) => setConfirmPassword(event.target.value)}
+                            placeholder="Ulangi kata sandi"
+                            autoComplete="new-password"
+                            required
+                            minLength={8}
+                            aria-invalid={confirmPassword.length > 0 && confirmPassword !== password}
+                            className="input-base h-11 py-0 pl-10 pr-11 text-[12.5px]"
+                          />
+                          <PasswordToggle
+                            visible={showConfirmPassword}
+                            onToggle={() => setShowConfirmPassword((value) => !value)}
+                          />
+                        </AuthField>
+                        {confirmPassword.length > 0 ? (
+                          <p
+                            className={cn(
+                              "-mt-1 flex items-center gap-1 text-[9.5px]",
+                              confirmPassword === password
+                                ? "text-emerald-700"
+                                : "text-rose-700",
+                            )}
+                          >
+                            {confirmPassword === password ? (
+                              <>
+                                <CheckCircle2 size={10} aria-hidden="true" />
+                                Kata sandi sudah cocok.
+                              </>
+                            ) : (
+                              <>
+                                <AlertTriangle size={10} aria-hidden="true" />
+                                Kata sandi belum sama.
+                              </>
+                            )}
+                          </p>
                         ) : null}
 
                         <div>
