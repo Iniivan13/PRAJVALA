@@ -20,6 +20,8 @@ import {
   SpriteSignpost,
 } from "@/components/ui/pixel-sprites";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useLanguage } from "@/components/providers/language-context";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { requestTourOpen } from "@/lib/tour";
 import { cn, initialsFor } from "@/lib/utils";
 
@@ -49,6 +51,7 @@ const MORE_LINKS = [
 export function MobileBottomNav() {
   const pathname = usePathname();
   const { user, isHydrated, isAdmin, isModerator, logout } = useAuth();
+  const { t } = useLanguage();
   const [moreOpen, setMoreOpen] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
@@ -57,8 +60,8 @@ export function MobileBottomNav() {
     ? [
         {
           href: "/admin",
-          label: isAdmin ? "Panel admin" : "Panel daerah",
-          note: isAdmin ? "Moderasi, pengguna & bukti" : "Moderasi wilayah tugas",
+          label: isAdmin ? t("Panel admin") : t("Panel daerah"),
+          note: isAdmin ? t("Moderasi, pengguna & bukti") : t("Moderasi wilayah tugas"),
           Sprite: SpriteCrest,
         },
         ...MORE_LINKS,
@@ -126,7 +129,7 @@ export function MobileBottomNav() {
     <>
       {/* ---------- Bottom bar: mobile and tablet only ---------- */}
       <nav
-        aria-label="Navigasi bawah"
+        aria-label={t("Navigasi bawah")}
         data-tour="nav"
         className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-pixel-line bg-pixel-panel safe-bottom lg:hidden"
       >
@@ -149,7 +152,7 @@ export function MobileBottomNav() {
                 >
                   <Sprite size={20} className="shrink-0" />
                   <span className="w-full truncate text-center font-pixel text-[7px] uppercase leading-none tracking-[0.02em]">
-                    {item.label}
+                    {t(item.label)}
                   </span>
                   <span
                     aria-hidden="true"
@@ -177,7 +180,7 @@ export function MobileBottomNav() {
             >
               <SpriteMore size={20} className="shrink-0" />
               <span className="w-full truncate text-center font-pixel text-[7px] uppercase leading-none tracking-[0.02em]">
-                Lainnya
+                {t("Lainnya")}
               </span>
               <span
                 aria-hidden="true"
@@ -193,7 +196,7 @@ export function MobileBottomNav() {
         <div className="fixed inset-0 z-[60] lg:hidden">
           <button
             type="button"
-            aria-label="Tutup menu lainnya"
+            aria-label={t("Tutup menu lainnya")}
             onClick={() => setMoreOpen(false)}
             className="absolute inset-0 h-full w-full bg-pixel-line/60"
           />
@@ -208,19 +211,19 @@ export function MobileBottomNav() {
             <div className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b-4 border-pixel-line bg-pixel-panel px-4 py-3">
               <div className="min-w-0">
                 <p className="font-pixel text-[8px] uppercase tracking-[0.08em] text-ink-600">
-                  Menu lainnya
+                  {t("Menu lainnya")}
                 </p>
                 <h2
                   id={`${panelId}-title`}
                   className="mt-1 font-pixel text-[11px] uppercase text-pixel-line"
                 >
-                  Jelajahi PRAJVALA
+                  {t("Jelajahi PRAJVALA")}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setMoreOpen(false)}
-                aria-label="Tutup menu"
+                aria-label={t("Tutup menu")}
                 className="grid h-10 w-10 shrink-0 place-items-center border-[3px] border-pixel-line bg-white text-pixel-line shadow-chip active:translate-x-[2px] active:translate-y-[2px] active:shadow-none"
               >
                 <SpriteClose size={16} />
@@ -228,7 +231,14 @@ export function MobileBottomNav() {
             </div>
 
             <div className="space-y-4 p-4">
-              <RegionPicker label="Wilayah pantau" align="left" className="w-full" />
+              <div className="border-[3px] border-pixel-line bg-white p-3 shadow-chip">
+                <p className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line">
+                  {t("Bahasa")}
+                </p>
+                <LanguageSwitcher variant="inline" className="mt-2" />
+              </div>
+
+              <RegionPicker label={t("Wilayah pantau")} align="left" className="w-full" />
 
               {isHydrated ? (
                 user ? (
@@ -249,13 +259,13 @@ export function MobileBottomNav() {
                         href="/akun"
                         className="flex min-h-10 items-center justify-center border-2 border-pixel-line bg-white px-2 font-pixel text-[7px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun"
                       >
-                        Akun saya
+                        {t("Akun saya")}
                       </Link>
                       <Link
                         href="/laporan"
                         className="flex min-h-10 items-center justify-center border-2 border-pixel-line bg-white px-2 font-pixel text-[7px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun"
                       >
-                        Laporan saya
+                        {t("Laporan saya")}
                       </Link>
                     </div>
                     <button
@@ -267,7 +277,7 @@ export function MobileBottomNav() {
                       className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 border-2 border-pixel-line bg-pixel-sun px-3 font-pixel text-[8px] uppercase text-pixel-line shadow-chip"
                     >
                       <Compass size={12} aria-hidden="true" />
-                      Tur fitur
+                      {t("Tur fitur")}
                     </button>
                     <button
                       type="button"
@@ -277,7 +287,7 @@ export function MobileBottomNav() {
                       }}
                       className="mt-2 flex min-h-10 w-full items-center justify-center border-[3px] border-pixel-line bg-rose-50 px-3 font-pixel text-[8px] uppercase text-rose-700 shadow-chip"
                     >
-                      Keluar dari akun
+                      {t("Keluar dari akun")}
                     </button>
                   </div>
                 ) : (
@@ -286,13 +296,13 @@ export function MobileBottomNav() {
                       href="/masuk"
                       className="flex min-h-11 items-center justify-center border-[3px] border-pixel-line bg-white px-3 font-pixel text-[8px] uppercase text-pixel-line shadow-chip"
                     >
-                      Masuk
+                      {t("Masuk")}
                     </Link>
                     <Link
                       href="/daftar"
                       className="flex min-h-11 items-center justify-center border-[3px] border-pixel-line bg-pixel-sun px-3 font-pixel text-[8px] uppercase text-pixel-line shadow-chip"
                     >
-                      Daftar
+                      {t("Daftar")}
                     </Link>
                     <button
                       type="button"
@@ -303,7 +313,7 @@ export function MobileBottomNav() {
                       className="col-span-2 flex min-h-11 items-center justify-center gap-1.5 border-[3px] border-pixel-line bg-white px-3 font-pixel text-[8px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun"
                     >
                       <Compass size={13} aria-hidden="true" />
-                      Tur fitur
+                      {t("Tur fitur")}
                     </button>
                   </div>
                 )
@@ -323,10 +333,10 @@ export function MobileBottomNav() {
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-[13px] font-bold text-pixel-line">
-                            {link.label}
+                            {t(link.label)}
                           </span>
                           <span className="block truncate text-[11px] text-ink-600">
-                            {link.note}
+                            {t(link.note)}
                           </span>
                         </span>
                         <span aria-hidden="true" className="font-pixel text-[9px] text-pixel-line">

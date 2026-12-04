@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck, Quote } from "lucide-react";
 import { HeroSearch } from "@/components/landing/hero-search";
+import { HeroTitle } from "@/components/landing/hero-title";
 import { HeroPreview } from "@/components/landing/hero-preview";
 import { LandingKpis } from "@/components/landing/landing-kpis";
 import { LandingSnapshot } from "@/components/landing/landing-snapshot";
@@ -139,15 +140,7 @@ export default function HomePage() {
             </div>
 
             <h1 className="mt-5 max-w-[640px] font-pixel text-[23px] uppercase leading-[1.75] text-pixel-line text-shadow-pixel-light sm:text-[30px] lg:text-[33px]">
-              Menyinari Setiap{" "}
-              <span className="relative inline-block whitespace-nowrap">
-                <span className="relative z-10">Rupiah</span>
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 bottom-[0.06em] h-[0.34em] bg-pixel-sun"
-                />
-              </span>{" "}
-              Anggaran Publik.
+              <HeroTitle />
             </h1>
 
             <p className="mt-5 max-w-[540px] font-retro text-[19px] leading-snug text-pixel-ink sm:text-[20px]">

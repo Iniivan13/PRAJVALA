@@ -5,6 +5,7 @@ import { REGIONS } from "@/lib/data";
 import { DataModeToggle } from "@/components/ui/data-mode";
 import { SpriteArrowRight } from "@/components/ui/pixel-sprites";
 import { TourOpenButton } from "@/components/ui/tour-open-button";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 
 const NAVIGATION = [
   { href: "/anggaran", label: "Dashboard Anggaran" },
@@ -147,6 +148,12 @@ export function Footer() {
         <div className="mt-10 flex flex-col gap-3 border-t-[3px] border-pixel-cream/25 pt-5 text-[11px] text-pixel-cream/80 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <DataModeToggle />
+            <div className="flex items-center gap-2">
+              <span className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-cream/70">
+                Bahasa
+              </span>
+              <LanguageSwitcher variant="inline" />
+            </div>
             <p>© 2026 PRAJVALA. Ruang publik untuk transparansi anggaran.</p>
           </div>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1">

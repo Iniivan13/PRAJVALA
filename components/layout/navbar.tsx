@@ -7,9 +7,11 @@ import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { StaffNotifications } from "@/components/admin/staff-notifications";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useLanguage } from "@/components/providers/language-context";
 import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { DataModeToggle } from "@/components/ui/data-mode";
+import { LanguageSwitcher } from "@/components/ui/language-switcher";
 import { SpriteArrowRight, SpriteChevronDown, SpriteClose } from "@/components/ui/pixel-sprites";
 import { requestTourOpen } from "@/lib/tour";
 import { cn, initialsFor } from "@/lib/utils";
@@ -31,6 +33,7 @@ export const PRIMARY_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const { user, isHydrated, isAdmin, isModerator, logout } = useAuth();
+  const { t } = useLanguage();
   const [accountOpen, setAccountOpen] = useState(false);
   const accountRef = useRef<HTMLDivElement>(null);
   const accountButtonRef = useRef<HTMLButtonElement>(null);
@@ -74,12 +77,12 @@ export function Navbar() {
           href="/"
           data-tour="logo"
           className="shrink-0 p-1 focus-visible:outline-offset-4"
-          aria-label="PRAJVALA — kembali ke beranda"
+          aria-label={t("PRAJVALA — kembali ke beranda")}
         >
           <Logo wordmarkClassName="hidden min-[430px]:flex" />
         </Link>
 
-        <nav aria-label="Navigasi utama" data-tour="nav" className="hidden lg:block">
+        <nav aria-label={t("Navigasi utama")} data-tour="nav" className="hidden lg:block">
           <ul className="flex items-center gap-2">
             {PRIMARY_LINKS.map((link) => {
               const active = isActive(link.href);
@@ -90,13 +93,13 @@ export function Navbar() {
                     data-tour={`nav-${link.href === "/" ? "beranda" : link.href.slice(1)}`}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-9 items-center border-[3px] border-pixel-line px-2.5 py-1.5 font-pixel text-[9px] uppercase leading-none transition-transform duration-100",
+                      "inline-flex min-h-9 items-center whitespace-nowrap border-[3px] border-pixel-line px-2.5 py-1.5 font-pixel text-[9px] uppercase leading-none transition-transform duration-100",
                       active
                         ? "bg-pixel-sun text-pixel-line shadow-chip"
                         : "bg-white text-pixel-line hover:-translate-y-0.5 hover:bg-pixel-sun/60",
                     )}
                   >
-                    {link.label}
+                    {t(link.label)}
                   </Link>
                 </li>
               );
@@ -105,6 +108,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <LanguageSwitcher className="hidden min-[1360px]:block" />
           <RegionPicker
             className="hidden w-[196px] xl:block"
             label="Wilayah"
@@ -128,7 +132,7 @@ export function Navbar() {
                 onClick={() => setAccountOpen((previous) => !previous)}
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
-                aria-label={`Menu akun ${user.name}`}
+                aria-label={`${t("Menu akun")} ${user.name}`}
                 data-tour="account-button"
                 className="flex min-h-10 items-center gap-2 border-[3px] border-pixel-line bg-white pl-1 pr-2 font-pixel text-[9px] uppercase text-pixel-line shadow-chip transition-transform duration-100 hover:-translate-y-0.5"
               >
@@ -150,7 +154,7 @@ export function Navbar() {
               {accountOpen ? (
                 <div
                   role="menu"
-                  aria-label="Menu akun warga"
+                  aria-label={t("Menu akun warga")}
                   data-tour="account-menu"
                   className="absolute right-0 top-full z-50 mt-2 w-[248px] border-4 border-pixel-line bg-white shadow-card"
                 >
@@ -173,7 +177,7 @@ export function Navbar() {
                         className="mb-1 flex min-h-9 items-center gap-2 border-2 border-pixel-line bg-pixel-sun px-2 py-1.5 text-[12px] font-bold text-pixel-line hover:bg-pixel-sun/80"
                       >
                         <ShieldCheck size={13} aria-hidden="true" />
-                        {isAdmin ? "Panel admin" : "Panel daerah"}
+                        {isAdmin ? t("Panel admin") : t("Panel daerah")}
                       </Link>
                     ) : null}
                     <Link
@@ -181,14 +185,14 @@ export function Navbar() {
                       role="menuitem"
                       className="flex min-h-9 items-center gap-2 px-2 py-1.5 text-[12px] font-semibold text-pixel-line hover:bg-pixel-sun"
                     >
-                      Akun saya
+                      {t("Akun saya")}
                     </Link>
                     <Link
                       href="/laporan"
                       role="menuitem"
                       className="flex min-h-9 items-center gap-2 px-2 py-1.5 text-[12px] font-semibold text-pixel-line hover:bg-pixel-sun"
                     >
-                      Laporan saya
+                      {t("Laporan saya")}
                     </Link>
                     <button
                       type="button"
@@ -200,8 +204,14 @@ export function Navbar() {
                       className="flex min-h-9 w-full items-center gap-2 px-2 py-1.5 text-left text-[12px] font-semibold text-pixel-line hover:bg-pixel-sun"
                     >
                       <Compass size={13} aria-hidden="true" />
-                      Tur fitur
+                      {t("Tur fitur")}
                     </button>
+                    <div className="mt-1 border-t-2 border-pixel-line/15 px-2 pb-1 pt-2">
+                      <p className="font-pixel text-[6.5px] uppercase leading-[1.7] text-ink-600">
+                        {t("Bahasa")}
+                      </p>
+                      <LanguageSwitcher variant="inline" menuItems className="mt-1.5" />
+                    </div>
                     <button
                       type="button"
                       role="menuitem"
@@ -211,7 +221,7 @@ export function Navbar() {
                       }}
                       className="flex min-h-9 w-full items-center gap-2 px-2 py-1.5 text-left text-[12px] font-semibold text-rose-700 hover:bg-rose-50"
                     >
-                      Keluar dari akun
+                      {t("Keluar dari akun")}
                     </button>
                   </div>
                 </div>
@@ -221,9 +231,9 @@ export function Navbar() {
             <Link
               href="/masuk"
               data-tour="signin"
-              className="inline-flex min-h-10 items-center gap-1.5 border-[3px] border-pixel-line bg-white px-3 font-pixel text-[9px] uppercase text-pixel-line shadow-chip transition-transform duration-100 hover:-translate-y-0.5 hover:bg-pixel-sun"
+              className="inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap border-[3px] border-pixel-line bg-white px-3 font-pixel text-[9px] uppercase text-pixel-line shadow-chip transition-transform duration-100 hover:-translate-y-0.5 hover:bg-pixel-sun"
             >
-              Masuk
+              {t("Masuk")}
               <SpriteArrowRight size={11} className="text-pixel-line" />
             </Link>
           )}

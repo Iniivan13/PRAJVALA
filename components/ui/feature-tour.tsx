@@ -27,6 +27,7 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useLanguage } from "@/components/providers/language-context";
 import { trapFocus } from "@/lib/focus-trap";
 import { TOUR_OPEN_EVENT, type TourOpenDetail } from "@/lib/tour";
 import { cn } from "@/lib/utils";
@@ -259,9 +260,9 @@ function clamp(value: number, min: number, max: number): number {
 export function FeatureTour() {
   const pathname = usePathname();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const [showOnVisit, setShowOnVisit] = useState(true);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
@@ -284,7 +285,6 @@ export function FeatureTour() {
 
     const launcherHidden = readLauncherHidden();
     setHidden(launcherHidden);
-    setShowOnVisit(!launcherHidden);
     setIndex(readProgress());
 
     const params = new URLSearchParams(window.location.search);
@@ -340,7 +340,6 @@ export function FeatureTour() {
   }, []);
 
   const setLauncherPreference = useCallback((next: boolean) => {
-    setShowOnVisit(next);
     setHidden(!next);
     try {
       window.localStorage.setItem(
@@ -567,20 +566,20 @@ export function FeatureTour() {
               ref={launcherRef}
               type="button"
               onClick={openTour}
-              aria-label="Buka tur fitur PRAJVALA"
+              aria-label={t("Buka tur fitur PRAJVALA")}
               aria-haspopup="dialog"
               className="group flex h-14 w-14 flex-col items-center justify-center gap-0.5 border-4 border-pixel-line bg-pixel-sun text-pixel-line shadow-panel transition-transform duration-150 hover:-translate-y-1 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-pixel-line"
             >
               <Compass size={18} strokeWidth={2.4} aria-hidden="true" />
               <span className="font-pixel text-[6.5px] uppercase leading-none">
-                Tur
+                {t("Tur")}
               </span>
             </button>
             <button
               type="button"
               onClick={hideLauncher}
-              aria-label="Sembunyikan ikon tur fitur"
-              title="Sembunyikan ikon tur"
+              aria-label={t("Sembunyikan ikon tur fitur")}
+              title={t("Sembunyikan ikon tur")}
               className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center border-2 border-pixel-line bg-white text-pixel-line shadow-chip transition-colors hover:bg-rose-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-pixel-line"
             >
               <X size={11} strokeWidth={3} aria-hidden="true" />
@@ -674,10 +673,10 @@ export function FeatureTour() {
                 </span>
                 <div className="min-w-0">
                   <p className="font-pixel text-[7px] uppercase leading-[1.7] tracking-[0.06em] text-ink-600">
-                    Tur fitur
+                    {t("Tur fitur")}
                   </p>
                   <p className="mt-0.5 font-pixel text-[8px] uppercase leading-[1.6] text-pixel-line">
-                    Langkah {index + 1} / {STEPS.length}
+                    {t("Langkah")} {index + 1} / {STEPS.length}
                   </p>
                 </div>
               </div>
@@ -685,8 +684,8 @@ export function FeatureTour() {
                 <button
                   type="button"
                   onClick={restart}
-                  aria-label="Mulai tur dari awal"
-                  title="Mulai dari awal"
+                  aria-label={t("Mulai tur dari awal")}
+                  title={t("Mulai dari awal")}
                   className="grid h-9 w-9 place-items-center border-2 border-pixel-line bg-white text-pixel-line shadow-chip transition-colors hover:bg-pixel-sun focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-pixel-line"
                 >
                   <RotateCcw size={13} strokeWidth={2.4} aria-hidden="true" />
@@ -695,7 +694,7 @@ export function FeatureTour() {
                   ref={closeRef}
                   type="button"
                   onClick={close}
-                  aria-label="Tutup tur fitur"
+                  aria-label={t("Tutup tur fitur")}
                   className="grid h-9 w-9 place-items-center border-2 border-pixel-line bg-white text-pixel-line shadow-chip transition-colors hover:bg-rose-100 focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-pixel-line"
                 >
                   <X size={15} strokeWidth={2.6} aria-hidden="true" />
@@ -712,27 +711,27 @@ export function FeatureTour() {
                     </span>
                     <div className="min-w-0">
                       <span className="inline-flex border-2 border-pixel-line bg-white px-1.5 py-0.5 font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-line">
-                        {step.tag}
+                        {t(step.tag)}
                       </span>
                       <h2
                         id="tour-title"
                         className="mt-1.5 font-pixel text-[13px] uppercase leading-[1.8] text-pixel-line sm:text-[15px]"
                       >
-                        {step.title}
+                        {t(step.title)}
                       </h2>
                     </div>
                   </div>
 
                   <p id="tour-body" className="mt-3 text-[12px] leading-relaxed text-pixel-ink/85">
-                    {body}
+                    {t(body)}
                   </p>
 
                   <label className="mt-3 flex cursor-pointer items-start gap-2.5 border-[3px] border-pixel-line bg-white p-3 shadow-chip">
                     <input
                       type="checkbox"
-                      checked={showOnVisit}
+                      checked={hidden}
                       onChange={(event) =>
-                        setLauncherPreference(event.target.checked)
+                        setLauncherPreference(!event.target.checked)
                       }
                       className="peer sr-only"
                     />
@@ -743,17 +742,17 @@ export function FeatureTour() {
                       <Check
                         size={12}
                         strokeWidth={3}
-                        className={showOnVisit ? "opacity-100" : "opacity-0"}
+                        className={hidden ? "opacity-100" : "opacity-0"}
                       />
                     </span>
                     <span className="min-w-0">
                       <span className="block font-pixel text-[7.5px] uppercase leading-[1.8] text-pixel-line">
-                        Tampilkan ikon TUR setiap membuka situs
+                        {t("Jangan tampilkan ikon TUR setiap membuka situs")}
                       </span>
                       <span className="mt-1 block text-[10.5px] leading-relaxed text-pixel-ink/70">
-                        Matikan jika tidak ingin ikon mengambang terus muncul.
-                        Tur tetap bisa dibuka dari menu akun, menu Lainnya,
-                        atau tautan footer.
+                        {t(
+                          "Centang jika tidak ingin ikon mengambang muncul. Tur tetap bisa dibuka dari menu akun, menu Lainnya, atau tautan footer.",
+                        )}
                       </span>
                     </span>
                   </label>
@@ -765,11 +764,11 @@ export function FeatureTour() {
                       className="inline-flex min-h-10 items-center gap-1.5 border-2 border-pixel-line bg-white px-2.5 py-1 font-pixel text-[7px] uppercase leading-[1.6] text-pixel-line shadow-chip hover:bg-pixel-sun"
                     >
                       <RotateCcw size={11} aria-hidden="true" />
-                      Mulai ulang tur
+                      {t("Mulai ulang tur")}
                     </button>
                     <span className="inline-flex items-center gap-1.5 text-[9.5px] text-pixel-ink/60">
                       <BookOpen size={11} aria-hidden="true" />
-                      Panduan bisa dibuka lagi kapan saja
+                      {t("Panduan bisa dibuka lagi kapan saja")}
                     </span>
                   </div>
 
@@ -780,7 +779,7 @@ export function FeatureTour() {
                         className="mt-0.5 shrink-0 text-pixel-line"
                         aria-hidden="true"
                       />
-                      {step.note}
+                      {t(step.note)}
                     </p>
                   ) : null}
                 </div>
@@ -792,19 +791,19 @@ export function FeatureTour() {
                     </span>
                     <div className="min-w-0">
                       <span className="inline-flex border-2 border-pixel-line bg-white px-1.5 py-0.5 font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-line">
-                        {step.tag}
+                        {t(step.tag)}
                       </span>
                       <h2
                         id="tour-title"
                         className="mt-1.5 font-pixel text-[13px] uppercase leading-[1.8] text-pixel-line sm:text-[15px]"
                       >
-                        {step.title}
+                        {t(step.title)}
                       </h2>
                     </div>
                   </div>
 
                   <p id="tour-body" className="mt-3 text-[12px] leading-relaxed text-pixel-ink/85">
-                    {body}
+                    {t(body)}
                   </p>
 
                   {step.note ? (
@@ -814,7 +813,7 @@ export function FeatureTour() {
                         className="mt-0.5 shrink-0 text-pixel-line"
                         aria-hidden="true"
                       />
-                      {step.note}
+                      {t(step.note)}
                     </p>
                   ) : null}
                 </div>
@@ -846,11 +845,11 @@ export function FeatureTour() {
                     type="button"
                     onClick={previous}
                     disabled={index === 0}
-                    aria-label="Langkah sebelumnya"
+                    aria-label={t("Langkah sebelumnya")}
                     className="inline-flex min-h-9 items-center gap-1 border-2 border-pixel-line bg-white px-2 py-1 font-pixel text-[7px] uppercase leading-[1.6] text-pixel-line shadow-chip transition-colors hover:bg-pixel-sun disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
                   >
                     <ArrowLeft size={11} aria-hidden="true" />
-                    <span className="hidden min-[380px]:inline">Kembali</span>
+                    <span className="hidden min-[380px]:inline">{t("Kembali")}</span>
                   </button>
                   <button
                     type="button"
@@ -860,11 +859,11 @@ export function FeatureTour() {
                     {isLast ? (
                       <>
                         <Check size={11} aria-hidden="true" />
-                        Selesai
+                        {t("Selesai")}
                       </>
                     ) : (
                       <>
-                        Lanjut
+                        {t("Lanjut")}
                         <ArrowRight size={11} aria-hidden="true" />
                       </>
                     )}

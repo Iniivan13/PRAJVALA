@@ -24,6 +24,7 @@ import {
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { useAuth } from "@/components/providers/auth-provider";
+import { useLanguage } from "@/components/providers/language-context";
 import { useRegion } from "@/components/providers/region-provider";
 import { getPlatformMetrics } from "@/lib/aggregation";
 import { REGIONS } from "@/lib/data";
@@ -42,6 +43,27 @@ function safeRedirect(value?: string): string {
   if (!value) return "/akun";
   if (!value.startsWith("/") || value.startsWith("//")) return "/akun";
   return value;
+}
+
+type MathChallenge = {
+  a: number;
+  b: number;
+  op: "+" | "−";
+  result: number;
+};
+
+const INITIAL_CHALLENGE: MathChallenge = { a: 5, b: 3, op: "+", result: 8 };
+
+/** Hanya penjumlahan dan pengurangan, hasil selalu bilangan bulat >= 0. */
+function createChallenge(): MathChallenge {
+  if (Math.random() < 0.5) {
+    const a = 2 + Math.floor(Math.random() * 8);
+    const b = 2 + Math.floor(Math.random() * 8);
+    return { a, b, op: "+", result: a + b };
+  }
+  const a = 4 + Math.floor(Math.random() * 6);
+  const b = 1 + Math.floor(Math.random() * (a - 1));
+  return { a, b, op: "−", result: a - b };
 }
 
 const COPY = {
@@ -101,6 +123,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   const router = useRouter();
   const { user, login, register, logout, isFirebaseMode } = useAuth();
   const { setActiveRegionId } = useRegion();
+  const { t } = useLanguage();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -114,6 +137,13 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   const [pending, setPending] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
   const [schemaStatus, setSchemaStatus] = useState<FirebaseReadyStatus>("disabled");
+  const [challenge, setChallenge] = useState<MathChallenge>(INITIAL_CHALLENGE);
+  const [captchaAnswer, setCaptchaAnswer] = useState("");
+
+  useEffect(() => {
+    // Soal dibuat setelah hidrasi agar teks server dan klien tidak berbeda.
+    setChallenge(createChallenge());
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -136,6 +166,19 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+
+    const answer = captchaAnswer.trim();
+    if (!answer) {
+      setError(t("Isi jawaban matematika dulu, ya."));
+      return;
+    }
+    if (!Number.isFinite(Number(answer)) || Number(answer) !== challenge.result) {
+      setError(t("Jawaban belum tepat. Soal baru sudah disiapkan."));
+      setChallenge(createChallenge());
+      setCaptchaAnswer("");
+      return;
+    }
+
     setPending(true);
     const result = await login(email, password);
     setPending(false);
@@ -562,6 +605,44 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                           />
                         </AuthField>
 
+                        <div className="border-[3px] border-pixel-line bg-pixel-panel/45 p-3 shadow-chip">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <label
+                              htmlFor="login-captcha"
+                              className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line"
+                            >
+                              {t("Verifikasi matematika")}
+                            </label>
+                            <span
+                              aria-live="polite"
+                              className="inline-flex min-h-7 items-center border-2 border-pixel-line bg-white px-2 font-pixel text-[9px] leading-none text-pixel-line"
+                            >
+                              {challenge.op === "+"
+                                ? t("Berapa {a} + {b}?", {
+                                    a: challenge.a,
+                                    b: challenge.b,
+                                  })
+                                : t("Berapa {a} − {b}?", {
+                                    a: challenge.a,
+                                    b: challenge.b,
+                                  })}
+                            </span>
+                          </div>
+                          <input
+                            id="login-captcha"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            value={captchaAnswer}
+                            onChange={(event) =>
+                              setCaptchaAnswer(event.target.value.replace(/[^0-9]/g, ""))
+                            }
+                            placeholder={t("Tulis hasilnya di sini")}
+                            autoComplete="off"
+                            className="input-base mt-2 h-10 w-full py-0 text-[12.5px]"
+                          />
+                        </div>
+
                         <button
                           type="submit"
                           disabled={pending}
@@ -572,7 +653,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                           ) : (
                             <KeyRound size={15} aria-hidden="true" />
                           )}
-                          {pending ? "Memeriksa akun…" : "Masuk ke akun"}
+                          {pending ? t("Memeriksa akun…") : t("Masuk ke akun")}
                         </button>
                       </form>
                     )}

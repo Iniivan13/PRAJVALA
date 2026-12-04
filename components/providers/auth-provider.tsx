@@ -29,6 +29,7 @@ import {
   useState,
 } from "react";
 import { REGIONS } from "@/lib/data";
+import { NOTIFICATIONS } from "@/lib/notify";
 import type { AuthResult, RegisterInput, UserProfile } from "@/types";
 import { createFirebaseClient, isFirebaseConfigured } from "@/utils/firebase/client";
 
@@ -248,6 +249,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         );
         const profile = await profileFromFirebase(credential.user);
         setUser(profile);
+        NOTIFICATIONS.login();
         return { ok: true, message: "Berhasil masuk." };
       } catch (error) {
         return { ok: false, error: mapAuthError(error as { code?: string }) };
@@ -304,6 +306,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       setUser(profile);
+      NOTIFICATIONS.registered();
       return { ok: true, message: "Akun berhasil dibuat dan Anda sudah masuk." };
     } catch (error) {
       return { ok: false, error: mapAuthError(error as { code?: string }) };
@@ -320,6 +323,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     }
     setUser(null);
+    NOTIFICATIONS.logout();
   }, []);
 
   const deleteAccount = useCallback(async (): Promise<AuthResult> => {

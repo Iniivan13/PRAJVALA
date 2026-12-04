@@ -2,6 +2,7 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import { useDataMode } from "@/components/providers/data-mode-provider";
+import { useLanguage } from "@/components/providers/language-context";
 import { DataNotice } from "@/components/ui/data-notice";
 import { cn } from "@/lib/utils";
 
@@ -11,12 +12,13 @@ import { cn } from "@/lib/utils";
  */
 export function DataModeToggle({ className }: { className?: string }) {
   const { mode, setMode } = useDataMode();
+  const { t } = useLanguage();
   const isDemo = mode === "demonstration";
 
   return (
     <div
       role="group"
-      aria-label="Mode tampilan data"
+      aria-label={t("Mode tampilan data")}
       className={cn(
         "inline-flex shrink-0 border-[3px] border-pixel-line bg-white shadow-chip",
         className,
@@ -25,6 +27,7 @@ export function DataModeToggle({ className }: { className?: string }) {
       <button
         type="button"
         onClick={() => setMode("official")}
+        aria-label={t("Resmi")}
         aria-pressed={!isDemo}
         className={cn(
           "inline-flex min-h-8 items-center gap-1 px-1.5 py-1 font-pixel text-[6.5px] uppercase leading-[1.6] transition-colors sm:px-2",
@@ -34,11 +37,12 @@ export function DataModeToggle({ className }: { className?: string }) {
         )}
       >
         <Eye size={9} aria-hidden="true" />
-        Resmi
+        <span className="hidden min-[380px]:inline">{t("Resmi")}</span>
       </button>
       <button
         type="button"
         onClick={() => setMode("demonstration")}
+        aria-label={t("Demo")}
         aria-pressed={isDemo}
         className={cn(
           "inline-flex min-h-8 items-center gap-1 border-l-[3px] border-pixel-line px-1.5 py-1 font-pixel text-[6.5px] uppercase leading-[1.6] transition-colors sm:px-2",
@@ -48,7 +52,7 @@ export function DataModeToggle({ className }: { className?: string }) {
         )}
       >
         <EyeOff size={9} aria-hidden="true" />
-        Demo
+        <span className="hidden min-[380px]:inline">{t("Demo")}</span>
       </button>
     </div>
   );
@@ -60,21 +64,23 @@ export function DataModeToggle({ className }: { className?: string }) {
  */
 export function DataModeBanner() {
   const { isDemonstration, setMode } = useDataMode();
+  const { t } = useLanguage();
   if (!isDemonstration) return null;
 
   return (
     <div className="border-b-4 border-pixel-line bg-amber-100">
       <div className="container-page flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
         <p className="text-[10.5px] font-semibold leading-snug text-amber-950">
-          Mode Demonstrasi aktif — proyek, RAB, dan dokumen di halaman ini adalah
-          contoh, bukan temuan resmi.
+          {t(
+            "Mode Demonstrasi aktif — proyek, RAB, dan dokumen di halaman ini adalah contoh, bukan temuan resmi.",
+          )}
         </p>
         <button
           type="button"
           onClick={() => setMode("official")}
           className="inline-flex min-h-7 items-center border-2 border-amber-900 bg-white px-2 py-0.5 font-pixel text-[6.5px] uppercase text-amber-950 hover:bg-amber-50"
         >
-          Kembali ke Mode Resmi
+          {t("Kembali ke Mode Resmi")}
         </button>
       </div>
     </div>
@@ -97,6 +103,7 @@ export function DemoDataGate({
   className?: string;
 }) {
   const { isDemonstration, setMode } = useDataMode();
+  const { t } = useLanguage();
 
   if (isDemonstration) return <>{children}</>;
 
@@ -104,7 +111,7 @@ export function DemoDataGate({
     <div className={className}>
       <DataNotice
         tone="empty"
-        title={title}
+        title={t(title)}
         action={
           <button
             type="button"
@@ -112,11 +119,11 @@ export function DemoDataGate({
             className="btn-secondary"
           >
             <EyeOff size={11} aria-hidden="true" />
-            Lihat Mode Demonstrasi
+            {t("Lihat Mode Demonstrasi")}
           </button>
         }
       >
-        <p>{description}</p>
+        <p>{t(description)}</p>
       </DataNotice>
     </div>
   );
@@ -156,12 +163,13 @@ export function OfficialEmptyPanel({
   className?: string;
 }) {
   const { setMode } = useDataMode();
+  const { t } = useLanguage();
 
   return (
     <div className={className}>
       <DataNotice
         tone="empty"
-        title={title}
+        title={t(title)}
         action={
           <button
             type="button"
@@ -169,11 +177,11 @@ export function OfficialEmptyPanel({
             className="btn-secondary"
           >
             <EyeOff size={11} aria-hidden="true" />
-            Lihat Mode Demonstrasi
+            {t("Lihat Mode Demonstrasi")}
           </button>
         }
       >
-        <p>{description}</p>
+        <p>{t(description)}</p>
       </DataNotice>
     </div>
   );

@@ -1057,3 +1057,106 @@ belum ada panduan fitur untuk pengunjung baru.
   sedangkan alur tamu (tombol Masuk, sheet Lainnya, footer) diuji di peramban.
 - Preferensi tur hanya tersimpan di `localStorage` perangkat dan tidak mengubah
   data Firestore.
+
+## 23. Tur opt-out, pop-up sesi, captcha, dan antarmuka empat bahasa — 4 Desember 2026
+
+### 23.1 Perubahan
+
+- Checklist akhir tur menjadi opt-out:
+  - Label berbunyi **“Jangan tampilkan ikon TUR setiap membuka situs”**.
+  - Ikon tur mengambang tetap tampil secara default; mencentang checklist
+    menyimpannya sebagai `hidden` di `prajvala:tour:launcher:v1`.
+  - Tombol X pada launcher memakai preferensi yang sama, dan pilihan bertahan
+    setelah reload.
+- Pop-up sesi:
+  - `lib/notify.ts` mengirim `CustomEvent("prajvala:notify")`; teks sumber
+    berbahasa Indonesia + `vars` sehingga diterjemahkan ulang saat bahasa aktif
+    berganti.
+  - `components/ui/toast-host.tsx` merender pop-up animasi masuk, ikon, progress
+    bar durasi, tombol tutup, dan `aria-live="polite"`.
+  - `auth-provider.tsx` memicu “Anda berhasil login”, “Akun berhasil dibuat”,
+    dan “Anda telah logout” hanya setelah operasi Firebase berhasil.
+  - `prefers-reduced-motion` mematikan animasi masuk dan progress bar.
+- Captcha matematika pada form login:
+  - Hanya operasi tambah dan kurang, dengan hasil tidak negatif.
+  - Soal deterministik saat SSR lalu diacak di `useEffect` agar hidrasi aman.
+  - Jawaban salah menampilkan pesan, mengosongkan input, dan meregenerasi soal.
+  - Input captcha tidak memakai atribut `required` supaya validasi React yang
+    tampil, bukan validasi bawaan peramban.
+- Antarmuka empat bahasa (`id`, `en`, `ko`, `ru`):
+  - `LanguageProvider` menyimpan locale di `prajvala:locale:v1`, memperbarui
+    `document.documentElement.lang` dan `data-locale`, serta memuat kamus mesin
+    per bahasa secara dinamis.
+  - Sebelum bahasa diterapkan, dialog konfirmasi
+    **“Apakah kamu yakin untuk merubah bahasa?”** tampil. Batal mempertahankan
+    bahasa aktif dan tidak menulis storage; konfirmasi menerapkan dan menyimpan.
+  - Jalur ganti bahasa: header (≥1360 px), menu akun, sheet “Lainnya” di mobile,
+    dan footer.
+  - `DomTranslator` menerjemahkan halaman lama yang belum memakai `t()`, lalu
+    menerapkan ulang setelah chunk kamus selesai dimuat.
+  - Nama bahasa asli (Bahasa Indonesia, English, 한국어, Русский) dilindungi
+    `data-no-translate`.
+- Tipografi per aksara:
+  - Latin: Press Start 2P.
+  - Hangul: Galmuri11 self-host di `public/fonts/` beserta lisensi.
+  - Cyrillic: Handjet dari `@fontsource/handjet`.
+  - `html[lang="ko"]` dan `html[lang="ru"]` mengganti `font-pixel`/`font-retro`
+    agar label tidak jatuh ke sans-serif.
+
+### 23.2 Cakupan terjemahan
+
+- Pengumpulan ulang teks publik menghasilkan **1.301 string** dari 14 rute,
+  mode resmi + demonstrasi, desktop 1440 px dan mobile 390 px, termasuk seluruh
+  langkah tur dan sheet “Lainnya”.
+- Setelah penyaringan angka, tanggal, URL, koordinat, dan kode dokumen,
+  **553 string** baru diterjemahkan ke en/ko/ru.
+- Kamus akhir: **en 1.054**, **ko 1.095**, **ru 1.101** entri mesin, ditambah
+  **126 override manual** untuk istilah inti (navigasi, mode data, autentikasi,
+  toast, dialog bahasa, hero, dan tur). Override manual selalu menang.
+- Audit visual pasca-hidrasi pada en/ko/ru untuk seluruh rute resmi dan
+  demonstrasi: **0 sisa teks Indonesia**; satu-satunya kemunculan kata “data”
+  adalah URL portal DJPK.
+- Tanggal dan istilah teknis diterjemahkan per konteks, mis. “1 Agustus 2026” →
+  “2026년 8월 1일”, “APBD resmi dari DJPK” → “Официальный APBD от DJPK”.
+
+### 23.3 Matriks pengujian
+
+| Pengujian | Hasil |
+| --- | --- |
+| Typecheck | Lulus, 0 error |
+| Lint | Lulus, 0 warning/error |
+| Build | Lulus, seluruh rute |
+| Layout 4 bahasa × 320/390/1024/1280/1440 | Tidak ada overflow horizontal; `scrollWidth == clientWidth` |
+| Header 1360 px | Language switcher header muncul; di bawahnya tersedia lewat menu akun/sheet/footer |
+| Label mode data <380 px | Menjadi ikon dengan `aria-label`, mencegah overflow 320 px |
+| Halaman `/masuk` dan `/daftar` | Label, placeholder, dan captcha diterjemahkan di en/ko/ru |
+| Captcha kosong | Pesan “Isi jawaban matematika” tampil, tidak submit |
+| Captcha salah | Pesan “Jawaban belum tepat”, input dikosongkan, soal baru muncul |
+| Captcha benar | Lolos gate; permintaan diteruskan ke Firebase |
+| Pop-up login/logout | Muncul, dapat ditutup, progress bar sesuai durasi, `aria-live` aktif |
+| Retranslate pop-up | Toast yang sama berubah ke en/ko/ru saat bahasa berganti |
+| Dialog bahasa — batal | Bahasa tetap, storage tidak berubah |
+| Dialog bahasa — konfirmasi | Bahasa diterapkan, bertahan setelah reload |
+| Sheet “Lainnya” mobile | Empat tombol bahasa, judul diterjemahkan, Escape menutup |
+| Reduced motion | Animasi toast dan dialog `none`; fitur tetap berfungsi |
+| Tanpa JavaScript | Hero, navigasi, dan konten utama tetap terbaca |
+| Console | 0 error pada semua skenario (prefetch RSC yang dibatalkan disaring) |
+
+### 23.4 Kinerja
+
+- First Load JS shared tetap **103 kB**.
+- Kamus mesin tidak masuk bundle awal; dimuat sebagai chunk terpisah:
+  **en 85 KB**, **ko 92 KB**, **ru 126 KB**.
+- `getDictionary` menyimpan hasil gabungan per locale dan menghapus cache saat
+  chunk baru selesai dimuat, sehingga tidak ada alokasi objek per simpul teks.
+
+### 23.5 Batasan
+
+- Pop-up login/logout asli belum diuji end-to-end karena tidak ada kredensial
+  Firebase yang valid; pop-up sintetis dan pemanggilan dari `auth-provider`
+  sudah diverifikasi.
+- Halaman autentikasi sempat menampilkan teks Indonesia sebelum hidrasi dan
+  chunk kamus selesai dimuat. Ini flash transien, bukan teks yang tertinggal;
+  setelah hidrasi seluruh label tampil sesuai bahasa.
+- Terjemahan mesin dapat kurang natural pada kalimat panjang; istilah inti
+  sudah dikunci lewat override manual.

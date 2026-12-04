@@ -480,3 +480,96 @@ body {
   opacity: 0.22;
   transform: scale(1.7);
 }
+
+/* ---------------------------------------------------------------------
+   Bahasa & aksara
+   Press Start 2P tidak memuat Hangul maupun Cyrillic. Untuk dua aksara itu
+   font pixel diganti agar label tetap tajam dan tidak jatuh ke sans-serif.
+   --------------------------------------------------------------------- */
+@font-face {
+  font-family: "Galmuri11";
+  src: url("/fonts/Galmuri11.woff2") format("woff2");
+  font-display: swap;
+  font-style: normal;
+  font-weight: 400;
+}
+
+html[lang="ko"] .font-pixel,
+html[data-locale="ko"] .font-pixel {
+  font-family: "Galmuri11", "Press Start 2P", ui-monospace, monospace;
+}
+
+html[lang="ru"] .font-pixel,
+html[data-locale="ru"] .font-pixel {
+  font-family: "Handjet", "Press Start 2P", ui-monospace, monospace;
+}
+
+html[lang="ko"] .font-retro,
+html[data-locale="ko"] .font-retro {
+  font-family: "Galmuri11", "VT323", ui-monospace, monospace;
+}
+
+html[lang="ru"] .font-retro,
+html[data-locale="ru"] .font-retro {
+  font-family: "Handjet", "VT323", ui-monospace, monospace;
+}
+
+/* ---------------------------------------------------------------------
+   Pop-up notifikasi login/logout
+   --------------------------------------------------------------------- */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.toast-enter {
+  animation: toast-in 240ms steps(4, end);
+}
+
+.toast-progress {
+  transform-origin: left center;
+  animation-name: toast-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* ---------------------------------------------------------------------
+   Dialog konfirmasi bahasa
+   --------------------------------------------------------------------- */
+@keyframes language-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.language-dialog {
+  animation: language-dialog-in 200ms steps(3, end);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast-enter,
+  .toast-progress,
+  .language-dialog {
+    animation: none;
+  }
+}
