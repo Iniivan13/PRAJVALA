@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Compass } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { RegionPicker } from "@/components/ui/region-picker";
 import {
@@ -19,6 +20,7 @@ import {
   SpriteSignpost,
 } from "@/components/ui/pixel-sprites";
 import { useAuth } from "@/components/providers/auth-provider";
+import { requestTourOpen } from "@/lib/tour";
 import { cn, initialsFor } from "@/lib/utils";
 
 /**
@@ -125,6 +127,7 @@ export function MobileBottomNav() {
       {/* ---------- Bottom bar: mobile and tablet only ---------- */}
       <nav
         aria-label="Navigasi bawah"
+        data-tour="nav"
         className="fixed inset-x-0 bottom-0 z-40 border-t-4 border-pixel-line bg-pixel-panel safe-bottom lg:hidden"
       >
         <ul className="flex items-stretch">
@@ -135,6 +138,7 @@ export function MobileBottomNav() {
               <li key={item.href} className="min-w-0 flex-1">
                 <Link
                   href={item.href}
+                  data-tour={`nav-${item.href === "/" ? "beranda" : item.href.slice(1)}`}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex h-16 min-h-11 flex-col items-center justify-center gap-1 px-0.5 transition-colors",
@@ -165,6 +169,7 @@ export function MobileBottomNav() {
               aria-haspopup="dialog"
               aria-expanded={moreOpen}
               aria-controls={panelId}
+              data-tour="more-button"
               className={cn(
                 "flex h-16 w-full min-h-11 flex-col items-center justify-center gap-1 px-0.5 transition-colors",
                 moreOpen ? "bg-pixel-sun text-pixel-line" : "text-pixel-line hover:bg-white",
@@ -227,7 +232,7 @@ export function MobileBottomNav() {
 
               {isHydrated ? (
                 user ? (
-                  <div className="border-[3px] border-pixel-line bg-white p-3 shadow-chip">
+                  <div className="border-[3px] border-pixel-line bg-white p-3 shadow-chip" data-tour="mobile-account-card">
                     <div className="flex items-center gap-2.5">
                       <span className="grid h-9 w-9 shrink-0 place-items-center border-2 border-pixel-line bg-pixel-line font-pixel text-[9px] text-pixel-sun">
                         {initialsFor(user.name)}
@@ -239,13 +244,38 @@ export function MobileBottomNav() {
                         <p className="truncate text-[11px] text-ink-600">{user.email}</p>
                       </div>
                     </div>
+                    <div className="mt-2.5 grid grid-cols-2 gap-2">
+                      <Link
+                        href="/akun"
+                        className="flex min-h-10 items-center justify-center border-2 border-pixel-line bg-white px-2 font-pixel text-[7px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun"
+                      >
+                        Akun saya
+                      </Link>
+                      <Link
+                        href="/laporan"
+                        className="flex min-h-10 items-center justify-center border-2 border-pixel-line bg-white px-2 font-pixel text-[7px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun"
+                      >
+                        Laporan saya
+                      </Link>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        requestTourOpen();
+                      }}
+                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 border-2 border-pixel-line bg-pixel-sun px-3 font-pixel text-[8px] uppercase text-pixel-line shadow-chip"
+                    >
+                      <Compass size={12} aria-hidden="true" />
+                      Tur fitur
+                    </button>
                     <button
                       type="button"
                       onClick={() => {
                         logout();
                         setMoreOpen(false);
                       }}
-                      className="mt-2.5 flex min-h-10 w-full items-center justify-center border-[3px] border-pixel-line bg-rose-50 px-3 font-pixel text-[8px] uppercase text-rose-700 shadow-chip"
+                      className="mt-2 flex min-h-10 w-full items-center justify-center border-[3px] border-pixel-line bg-rose-50 px-3 font-pixel text-[8px] uppercase text-rose-700 shadow-chip"
                     >
                       Keluar dari akun
                     </button>
@@ -264,6 +294,17 @@ export function MobileBottomNav() {
                     >
                       Daftar
                     </Link>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMoreOpen(false);
+                        requestTourOpen();
+                      }}
+                      className="col-span-2 flex min-h-11 items-center justify-center gap-1.5 border-[3px] border-pixel-line bg-white px-3 font-pixel text-[8px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun"
+                    >
+                      <Compass size={13} aria-hidden="true" />
+                      Tur fitur
+                    </button>
                   </div>
                 )
               ) : null}

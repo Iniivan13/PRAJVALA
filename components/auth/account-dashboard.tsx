@@ -10,6 +10,7 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
+  Compass,
   FolderSearch,
   KeyRound,
   LayoutDashboard,
@@ -29,6 +30,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useAuth } from "@/components/providers/auth-provider";
 import { useRegion } from "@/components/providers/region-provider";
 import { RegionPicker } from "@/components/ui/region-picker";
+import { requestTourOpen } from "@/lib/tour";
 import { getAccountData, type DeviceActivity } from "@/lib/api";
 import { REGIONS, getProject, getRegion } from "@/lib/data";
 import type { CitizenReport, Suitability } from "@/types";
@@ -330,14 +332,24 @@ export function AccountDashboard() {
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="inline-flex min-h-9 items-center justify-center gap-1.5 border-2 border-pixel-line bg-white px-2.5 text-[10.5px] font-semibold text-pixel-line shadow-chip transition-colors hover:bg-rose-50 hover:text-rose-800"
-                >
-                  <LogOut size={12} aria-hidden="true" />
-                  Keluar
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => requestTourOpen()}
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 border-2 border-pixel-line bg-pixel-sun px-2.5 text-[10.5px] font-semibold text-pixel-line shadow-chip transition-colors hover:bg-pixel-sun/80"
+                  >
+                    <Compass size={12} aria-hidden="true" />
+                    Tur fitur
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 border-2 border-pixel-line bg-white px-2.5 text-[10.5px] font-semibold text-pixel-line shadow-chip transition-colors hover:bg-rose-50 hover:text-rose-800"
+                  >
+                    <LogOut size={12} aria-hidden="true" />
+                    Keluar
+                  </button>
+                </div>
               </div>
 
               <div className="mt-4 grid gap-2.5 border-t-[3px] border-pixel-line/20 pt-3.5 sm:grid-cols-2">

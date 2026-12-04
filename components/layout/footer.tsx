@@ -4,6 +4,7 @@ import { Logo } from "@/components/brand/logo";
 import { REGIONS } from "@/lib/data";
 import { DataModeToggle } from "@/components/ui/data-mode";
 import { SpriteArrowRight } from "@/components/ui/pixel-sprites";
+import { TourOpenButton } from "@/components/ui/tour-open-button";
 
 const NAVIGATION = [
   { href: "/anggaran", label: "Dashboard Anggaran" },
@@ -18,7 +19,6 @@ const RESOURCES = [
   { href: "/informasi#dokumen", label: "Dokumen APBD/APBDes" },
   { href: "/informasi#faq", label: "Pertanyaan Umum" },
   { href: "/informasi#glosarium", label: "Istilah Anggaran" },
-  { href: "/?tour=1", label: "Tur fitur interaktif" },
 ];
 
 const ACCOUNT_LINKS = [
@@ -88,6 +88,11 @@ export function Footer() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <TourOpenButton className={LINK_CLASS}>
+                  Tur fitur interaktif
+                </TourOpenButton>
+              </li>
             </ul>
 
             <h2 className="mt-6 font-pixel text-[9px] uppercase tracking-[0.06em] text-pixel-sun">

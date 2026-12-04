@@ -20,6 +20,8 @@ interface RegionPickerProps {
   className?: string;
   align?: "left" | "right";
   label?: string;
+  /** Penanda untuk spotlight tur fitur. */
+  tourId?: string;
 }
 
 interface DropdownPosition {
@@ -48,6 +50,7 @@ export function RegionPicker({
   className,
   align = "right",
   label = "Wilayah pantau",
+  tourId,
 }: RegionPickerProps) {
   const { activeRegionId, setActiveRegionId, summary } = useRegion();
   const [open, setOpen] = useState(false);
@@ -184,7 +187,11 @@ export function RegionPicker({
   const activeLabel = activeRegionId === "all" ? "Semua Wilayah" : summary.name;
 
   return (
-    <div ref={wrapperRef} className={cn("relative", className)}>
+    <div
+      ref={wrapperRef}
+      data-tour={tourId}
+      className={cn("relative", className)}
+    >
       <button
         ref={buttonRef}
         type="button"

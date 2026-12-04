@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ShieldCheck } from "lucide-react";
+import { Compass, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Logo } from "@/components/brand/logo";
 import { StaffNotifications } from "@/components/admin/staff-notifications";
@@ -11,6 +11,7 @@ import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { RegionPicker } from "@/components/ui/region-picker";
 import { DataModeToggle } from "@/components/ui/data-mode";
 import { SpriteArrowRight, SpriteChevronDown, SpriteClose } from "@/components/ui/pixel-sprites";
+import { requestTourOpen } from "@/lib/tour";
 import { cn, initialsFor } from "@/lib/utils";
 
 /**
@@ -71,13 +72,14 @@ export function Navbar() {
       <div className="container-page flex h-[68px] items-center justify-between gap-4">
         <Link
           href="/"
+          data-tour="logo"
           className="shrink-0 p-1 focus-visible:outline-offset-4"
           aria-label="PRAJVALA — kembali ke beranda"
         >
           <Logo wordmarkClassName="hidden min-[430px]:flex" />
         </Link>
 
-        <nav aria-label="Navigasi utama" className="hidden lg:block">
+        <nav aria-label="Navigasi utama" data-tour="nav" className="hidden lg:block">
           <ul className="flex items-center gap-2">
             {PRIMARY_LINKS.map((link) => {
               const active = isActive(link.href);
@@ -85,6 +87,7 @@ export function Navbar() {
                 <li key={link.href}>
                   <Link
                     href={link.href}
+                    data-tour={`nav-${link.href === "/" ? "beranda" : link.href.slice(1)}`}
                     aria-current={active ? "page" : undefined}
                     className={cn(
                       "inline-flex min-h-9 items-center border-[3px] border-pixel-line px-2.5 py-1.5 font-pixel text-[9px] uppercase leading-none transition-transform duration-100",
@@ -102,8 +105,14 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <RegionPicker className="hidden w-[196px] xl:block" label="Wilayah" />
-          <DataModeToggle />
+          <RegionPicker
+            className="hidden w-[196px] xl:block"
+            label="Wilayah"
+            tourId="region-picker"
+          />
+          <span data-tour="data-mode" className="inline-flex">
+            <DataModeToggle />
+          </span>
           {isHydrated && isModerator ? <StaffNotifications /> : null}
 
           {!isHydrated ? (
@@ -120,6 +129,7 @@ export function Navbar() {
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
                 aria-label={`Menu akun ${user.name}`}
+                data-tour="account-button"
                 className="flex min-h-10 items-center gap-2 border-[3px] border-pixel-line bg-white pl-1 pr-2 font-pixel text-[9px] uppercase text-pixel-line shadow-chip transition-transform duration-100 hover:-translate-y-0.5"
               >
                 <span className="grid h-7 w-7 place-items-center bg-pixel-line text-[9px] text-pixel-sun">
@@ -141,6 +151,7 @@ export function Navbar() {
                 <div
                   role="menu"
                   aria-label="Menu akun warga"
+                  data-tour="account-menu"
                   className="absolute right-0 top-full z-50 mt-2 w-[248px] border-4 border-pixel-line bg-white shadow-card"
                 >
                   <div className="flex items-center gap-2.5 border-b-4 border-pixel-line bg-pixel-panel px-3 py-2.5">
@@ -183,6 +194,18 @@ export function Navbar() {
                       type="button"
                       role="menuitem"
                       onClick={() => {
+                        setAccountOpen(false);
+                        requestTourOpen();
+                      }}
+                      className="flex min-h-9 w-full items-center gap-2 px-2 py-1.5 text-left text-[12px] font-semibold text-pixel-line hover:bg-pixel-sun"
+                    >
+                      <Compass size={13} aria-hidden="true" />
+                      Tur fitur
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
                         logout();
                         setAccountOpen(false);
                       }}
@@ -197,6 +220,7 @@ export function Navbar() {
           ) : (
             <Link
               href="/masuk"
+              data-tour="signin"
               className="inline-flex min-h-10 items-center gap-1.5 border-[3px] border-pixel-line bg-white px-3 font-pixel text-[9px] uppercase text-pixel-line shadow-chip transition-transform duration-100 hover:-translate-y-0.5 hover:bg-pixel-sun"
             >
               Masuk

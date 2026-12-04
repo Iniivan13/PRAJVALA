@@ -390,12 +390,50 @@ body {
   }
 }
 
+/* Spotlight tur fitur.
+   Empat panel gelap mengelilingi lubang sorotan (bukan box-shadow raksasa),
+   sehingga tepi lubang tetap tajam dan tidak menutupi target. Bingkai kuning
+   dan sudut pixel menandai elemen yang sedang dijelaskan. Semua bagian ini
+   murni visual: lapisan shield terpisah yang memblokir klik ke halaman. */
+.tour-dim {
+  background-color: rgb(15 23 42 / 0.68);
+}
+
+.tour-target-frame {
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.65),
+    4px 4px 0 rgb(15 23 42 / 0.55);
+  animation: tour-frame-in 160ms steps(3, end);
+}
+
+.tour-corner {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--pixel-sun);
+  border: 2px solid var(--pixel-line);
+}
+
+@keyframes tour-frame-in {
+  from {
+    opacity: 0;
+    transform: scale(1.02);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter {
     animation: none;
   }
   .scroll-progress-fill {
     transition: none;
+  }
+  .tour-target-frame {
+    animation: none;
   }
 }
 
