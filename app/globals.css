@@ -537,6 +537,33 @@ html[data-locale="ru"] .font-retro {
   }
 }
 
+/* Panel notifikasi pengelola. Di mobile menempel ke lebar viewport agar tidak
+   keluar layar ketika tombol lonceng bukan elemen paling kanan di header. */
+.staff-notifications-panel {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  top: calc(6rem + env(safe-area-inset-top, 0px));
+  max-height: calc(100vh - 7rem - env(safe-area-inset-top, 0px));
+  max-height: calc(100dvh - 7rem - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 640px) {
+  .staff-notifications-panel {
+    position: absolute;
+    left: auto;
+    right: 0;
+    top: 100%;
+    width: 300px;
+    max-height: none;
+    margin-top: 0.5rem;
+    overflow-y: visible;
+  }
+}
+
 /* Host notifikasi. Di mobile diberi jarak dari header sticky dan safe-area
    perangkat berponi; tumpukan yang terlalu tinggi digulir, bukan terpotong. */
 .site-header {

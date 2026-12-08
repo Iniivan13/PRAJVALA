@@ -1241,3 +1241,41 @@ belum ada panduan fitur untuk pengunjung baru.
 - Verifikasi live Playwright: toast mobile di 320×667 dan 390×844 berjarak
   16 px dari header, desktop 1440×900 tetap 8 px, landscape 844×390 tidak
   terpotong, tidak ada overflow horizontal, dan console bersih.
+
+## 25. Panel notifikasi pengelola di mobile — 8 Desember 2026
+
+### 25.1 Masalah dan perbaikan
+
+- Panel notifikasi pengelola (`StaffNotifications`) memakai `absolute right-0`
+  terhadap tombol lonceng. Di header mobile, tombol akun berada di kanan
+  lonceng, sehingga panel 300 px bergeser keluar layar: pada 320 px, panel
+  mulai di `x = 66` dan `right = 366`, terpotong 46 px.
+- Perbaikan:
+  - `app/globals.css` — kelas `.staff-notifications-panel` memakai `position:
+    fixed`, `left`/`right` 12 px, `top: calc(6rem + safe-area)` (16 px di bawah
+    header), dan `max-height: calc(100dvh - 7rem - safe-area)` dengan
+    `overflow-y: auto` serta `overscroll-behavior: contain`.
+  - Mulai lebar 640 px, kelas kembali menjadi `position: absolute`, `right: 0`,
+    `top: 100%`, lebar 300 px, dan tanpa batas tinggi, sehingga desktop sama
+    seperti sebelumnya.
+  - `components/admin/staff-notifications.tsx` — kelas panjang diganti
+    `staff-notifications-panel`; struktur, data, dan aksesibilitas tidak
+    berubah.
+- Panel hanya dirender untuk `admin`/`pj_daerah`; pengujian visual memakai
+  penyuntikan sementara lalu dikembalikan, dan build final memakai prasyarat
+  peran yang sebenarnya.
+- Alur panel didokumentasikan di
+  [`docs/FLOWCHART-NOTIFIKASI.md`](docs/FLOWCHART-NOTIFIKASI.md) bagian 6.
+
+### 25.2 Matriks pengujian
+
+| Pengujian | Hasil |
+| --- | --- |
+| Typecheck / Lint / Build | Lulus, 0 error |
+| 320×667 | Panel `left 12`, `right 308`, lebar 296 px, top 96 px; tidak terpotong |
+| 390×844 | Panel `left 12`, `right 378`, lebar 366 px, top 96 px; tidak terpotong |
+| 1440×900 | Panel lebar 300 px menempel kanan, di bawah lonceng; desktop tidak berubah |
+| Layar pendek | `max-height` + `overflow-y: auto`; panel dan daftar laporan dapat digulir |
+| Regresi toast | Lulus (320/390/1440/844×390) |
+| Tur, dialog bahasa, captcha, no-JS | Tetap berfungsi |
+| Console | 0 error |

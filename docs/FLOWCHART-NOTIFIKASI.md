@@ -1,7 +1,8 @@
 # Kerangka Flowchart Notifikasi PRAJVALA
 
-Dokumen ini memetakan alur pop-up notifikasi (toast) setelah perbaikan tampilan
-mobile. Diagram ditulis dengan Mermaid sehingga langsung tampil di GitHub.
+Dokumen ini memetakan alur pop-up notifikasi (toast) dan panel notifikasi
+pengelola setelah perbaikan tampilan mobile. Diagram ditulis dengan Mermaid
+sehingga langsung tampil di GitHub.
 
 ## 1. Alur dari aksi pengguna sampai toast tampil
 
@@ -95,3 +96,40 @@ flowchart LR
 - [x] Desktop tetap di kanan atas dengan lebar 366 px.
 - [x] Dialog bahasa, captcha, tur, reduced motion, dan no-JS tidak berubah.
 - [x] `typecheck`, `lint`, dan `build` lulus.
+
+## 6. Alur panel notifikasi pengelola
+
+Panel ini hanya dirender untuk pengguna dengan peran `admin` atau `pj_daerah`.
+
+```mermaid
+flowchart TD
+    A[Pengguna dengan peran pengelola] --> B{isModerator?}
+    B -- tidak --> Z[Panel tidak dirender]
+    B -- ya --> C[Tombol lonceng di header]
+    C --> D{Panel terbuka?}
+    D -- belum --> E[Muat laporan via prajvalaApi.getAllReports]
+    E --> F[Filter wilayah untuk pj_daerah]
+    F --> G[Hitung pending dan rating <= 2]
+    G --> H[Gabung, hilangkan duplikat, urutkan terbaru]
+    H --> I[Tampilkan maksimal 5 laporan]
+    D -- ya --> J[Render panel]
+    I --> J
+    J --> K{Lebar viewport}
+    K -->|Mobile < 640 px| L[Fixed, inset 12 px<br/>top 6rem + safe-area<br/>max-height + scroll]
+    K -->|Desktop >= 640 px| M[Absolute di bawah lonceng<br/>right 0, lebar 300 px]
+    L --> N[Klik laporan atau Buka panel moderasi]
+    M --> N
+    N --> O[Navigasi ke /admin, panel ditutup]
+    J --> P[Escape atau klik di luar]
+    P --> Q[Panel ditutup, fokus kembali ke lonceng]
+```
+
+Aturan tambahan:
+
+- `right-0` pada panel desktop aman karena viewport lebar; di mobile panel
+  tidak boleh berpatokan pada posisi lonceng karena tombol akun berada di
+  kanannya.
+- Panel mobile memakai lebar `100vw - 24px` dan tidak pernah memiliki `left`
+  negatif.
+- Daftar laporan di dalam panel tetap dapat digulir; panel luar juga dapat
+  digulir pada layar pendek.

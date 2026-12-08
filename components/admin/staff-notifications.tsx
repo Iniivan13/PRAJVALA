@@ -141,7 +141,7 @@ export function StaffNotifications() {
         <div
           role="menu"
           aria-label="Notifikasi pengelola"
-          className="absolute right-0 top-full z-50 mt-2 w-[300px] max-w-[calc(100vw-2rem)] border-4 border-pixel-line bg-white shadow-card"
+          className="staff-notifications-panel z-50 border-4 border-pixel-line bg-white shadow-card"
         >
           <div className="flex items-center justify-between gap-2 border-b-4 border-pixel-line bg-pixel-panel px-3 py-2">
             <p className="font-pixel text-[8px] uppercase leading-[1.7] text-pixel-line">
