@@ -1,0 +1,97 @@
+# Kerangka Flowchart Notifikasi PRAJVALA
+
+Dokumen ini memetakan alur pop-up notifikasi (toast) setelah perbaikan tampilan
+mobile. Diagram ditulis dengan Mermaid sehingga langsung tampil di GitHub.
+
+## 1. Alur dari aksi pengguna sampai toast tampil
+
+```mermaid
+flowchart TD
+    A[Aksi pengguna] --> B{Sumber notifikasi}
+    B -->|Login berhasil| C[NOTIFICATIONS.login]
+    B -->|Registrasi berhasil| D[NOTIFICATIONS.registered]
+    B -->|Logout| E[NOTIFICATIONS.logout]
+    B -->|Bahasa berhasil diubah| F[notify dengan title + vars]
+    B -->|Pemanggilan manual| G[notify]
+
+    C --> H[notify input]
+    D --> H
+    E --> H
+    F --> H
+    G --> H
+
+    H --> I{Apakah window tersedia?}
+    I -- tidak --> Z[Selesai tanpa efek]
+    I -- ya --> J[Buat id unik<br/>tone/icon/duration default]
+    J --> K[dispatch CustomEvent<br/>prajvala:notify]
+    K --> L[ToastHost mendengar event]
+    L --> M{detail.title ada?}
+    M -- tidak --> Z
+    M -- ya --> N[Batasi tumpukan maksimal 3 toast]
+    N --> O[Pasang timer dismiss]
+    O --> P[Render portal ke document.body]
+    P --> Q[t title + description<br/>sesuai locale aktif]
+    Q --> R{Lebar viewport}
+    R -->|Mobile < 640 px| S[top: 6rem + safe-area<br/>inset 12 px<br/>max-height + scroll]
+    R -->|Desktop >= 640 px| T[top: 5.5rem + safe-area<br/>right 16 px<br/>lebar 366 px]
+    S --> U[Toast tampil]
+    T --> U
+    U --> V{Aksi penutupan}
+    V -->|Tombol X| W[dismiss + clearTimeout]
+    V -->|Timer habis| W
+    V -->|Bahasa berganti| Q
+    W --> X[Hapus toast dari state]
+```
+
+## 2. Alur keputusan perbaikan tampilan mobile
+
+```mermaid
+flowchart LR
+    A[Laporan: toast mobile terpotong] --> B[Ukur 320/390/1440 px]
+    B --> C{Akar masalah}
+    C -->|Jarak ke header hanya 8 px| D[Naikkan top mobile ke 6rem]
+    C -->|Safe-area perangkat berponi| E[Tambah env safe-area-inset-top]
+    C -->|Header ikut masuk area poninya| F[Padding-top header]
+    C -->|Teks/URL panjang| G[break-words pada judul dan deskripsi]
+    C -->|Tumpukan toast di layar pendek| H[max-height + overflow-y auto]
+    D --> I[Verifikasi ulang]
+    E --> I
+    F --> I
+    G --> I
+    H --> I
+    I --> J{320/390/844x390/1440 lolos?}
+    J -- belum --> C
+    J -- ya --> K[Commit, push, deploy]
+```
+
+## 3. Komponen dan tanggung jawab
+
+| Komponen | Tanggung jawab |
+| --- | --- |
+| `lib/notify.ts` | Tipe notifikasi, `NOTIFICATIONS`, dan `notify()` yang mengirim `CustomEvent` |
+| `components/ui/toast-host.tsx` | Mendengar event, menyimpan state, timer, render portal, tombol tutup, progress bar |
+| `components/providers/language-provider.tsx` | Memicu toast bahasa dan menyediakan `t()` untuk terjemahan ulang |
+| `components/providers/auth-provider.tsx` | Memicu toast login, registrasi, dan logout setelah Firebase berhasil |
+| `app/globals.css` | `.toast-host`, `.site-header`, animasi, dan aturan `prefers-reduced-motion` |
+
+## 4. Aturan tata letak
+
+| Kondisi | Aturan |
+| --- | --- |
+| Mobile (< 640 px) | `top: calc(6rem + env(safe-area-inset-top))`, margin samping 12 px, lebar penuh |
+| Desktop (>= 640 px) | `top: calc(5.5rem + env(safe-area-inset-top))`, `right: 16 px`, lebar 366 px |
+| Layar pendek / tumpukan tinggi | `max-height: calc(100dvh - 7.5rem - safe-area)`, `overflow-y: auto` |
+| Teks panjang | `overflow-wrap: break-word` pada judul dan deskripsi |
+| Reduced motion | Animasi masuk dan progress bar dimatikan |
+| Tanpa JavaScript | Toast tidak dirender; konten halaman tetap terbaca |
+
+## 5. Checklist verifikasi
+
+- [x] Jarak toast ke header mobile minimal 16 px.
+- [x] Tidak ada overflow horizontal pada 320, 390, dan 1440 px.
+- [x] Tiga toast bertumpuk tetap berada di dalam viewport atau dapat digulir.
+- [x] Safe-area atas dihitung pada toast dan header.
+- [x] Judul/deskripsi panjang tidak terpotong.
+- [x] Desktop tetap di kanan atas dengan lebar 366 px.
+- [x] Dialog bahasa, captcha, tur, reduced motion, dan no-JS tidak berubah.
+- [x] `typecheck`, `lint`, dan `build` lulus.

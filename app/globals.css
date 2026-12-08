@@ -537,6 +537,27 @@ html[data-locale="ru"] .font-retro {
   }
 }
 
+/* Host notifikasi. Di mobile diberi jarak dari header sticky dan safe-area
+   perangkat berponi; tumpukan yang terlalu tinggi digulir, bukan terpotong. */
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.toast-host {
+  top: calc(6rem + env(safe-area-inset-top, 0px));
+  max-height: calc(100vh - 7.5rem - env(safe-area-inset-top, 0px));
+  max-height: calc(100dvh - 7.5rem - env(safe-area-inset-top, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+@media (min-width: 640px) {
+  .toast-host {
+    top: calc(5.5rem + env(safe-area-inset-top, 0px));
+  }
+}
+
 .toast-enter {
   animation: toast-in 240ms steps(4, end);
 }

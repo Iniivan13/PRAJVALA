@@ -70,7 +70,7 @@ export function ToastHost() {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed inset-x-3 top-[5.5rem] z-[85] flex flex-col items-stretch gap-2 sm:inset-x-auto sm:right-4 sm:w-[366px]"
+      className="toast-host pointer-events-auto fixed inset-x-3 z-[85] flex flex-col items-stretch gap-2 sm:inset-x-auto sm:right-4 sm:w-[366px]"
     >
       {toasts.map((toast) => {
         const Icon = ICONS[toast.icon ?? "account"];

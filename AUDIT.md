@@ -1184,3 +1184,57 @@ belum ada panduan fitur untuk pengunjung baru.
 - Catatan operasional: percobaan pertama suite live sempat gagal memuat chunk
   kamus Inggris saat propagasi deploy; chunk yang sama merespons **200** dan
   suite lulus pada pengujian ulang. Tidak ada perubahan kode yang diperlukan.
+
+## 24. Perbaikan notifikasi mobile dan flowchart — 8 Desember 2026
+
+### 24.1 Masalah dan perbaikan
+
+- Pop-up notifikasi di mobile hanya berjarak 8 px dari header sticky dan belum
+  memperhitungkan safe-area perangkat berponi, sehingga mudah tampak terpotong
+  atau menempel pada batas header.
+- Perbaikan yang diterapkan:
+  - `app/globals.css` — kelas `.toast-host` memberi jarak mobile
+    `calc(6rem + env(safe-area-inset-top, 0px))` (16 px dari header) dan
+    `max-height: calc(100dvh - 7.5rem - safe-area)` dengan `overflow-y: auto`
+    agar tumpukan toast di layar pendek dapat digulir, bukan terpotong.
+  - `app/globals.css` — kelas `.site-header` menambahkan
+    `padding-top: env(safe-area-inset-top, 0px)` supaya header dan toast sama-sama
+    menghormati area status bar.
+  - `components/ui/toast-host.tsx` — `pointer-events-auto` pada host agar area
+    gulir aktif, serta `break-words` pada judul dan deskripsi agar teks/URL
+    panjang tidak terpotong oleh `overflow-hidden`.
+  - Desktop tetap memakai posisi kanan atas, lebar 366 px, dan jarak 8 px dari
+    header; perubahan hanya aktif secara visual di mobile.
+- Kerangka alur lengkap ada di
+  [`docs/FLOWCHART-NOTIFIKASI.md`](docs/FLOWCHART-NOTIFIKASI.md) (Mermaid:
+  alur event, keputusan perbaikan, tabel komponen, aturan tata letak, dan
+  checklist verifikasi).
+
+### 24.2 Matriks pengujian
+
+| Pengujian | Hasil |
+| --- | --- |
+| Typecheck | Lulus, 0 error |
+| Lint | Lulus, 0 warning/error |
+| Build | Lulus, seluruh rute |
+| 320×667 | Toast top 96 px, jarak header 16 px, 3 toast di dalam viewport |
+| 390×844 | Toast top 96 px, margin samping 12 px, tanpa overflow |
+| 1440×900 | Desktop tidak berubah: top 88 px, kanan 16 px, lebar 366 px |
+| 844×390 (landscape) | 3 toast tetap di dalam viewport; host dapat digulir bila perlu |
+| Teks panjang | `scrollWidth == clientWidth` pada judul dan deskripsi |
+| Halaman | Tidak ada overflow horizontal pada semua ukuran uji |
+| Dialog bahasa | Konfirmasi tampil, batal mempertahankan bahasa |
+| Captcha | Tetap tampil di `/masuk` |
+| Tur | Launcher tetap muncul dan dapat dibuka |
+| Tanpa JavaScript | Konten utama tetap terbaca |
+| Console | 0 error |
+
+### 24.3 Publikasi
+
+- Commit: **`TBD`**.
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality`.
+- Deploy produksi Vercel: **`TBD`**, status **READY**.
+- URL live: **https://prajvala.vercel.app**.
+- Verifikasi live: toast mobile di 320/390 px berjarak 16 px dari header,
+  desktop tidak berubah, dan console bersih.

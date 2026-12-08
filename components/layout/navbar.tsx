@@ -67,7 +67,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b-4 border-pixel-line bg-pixel-panel">
+    <header className="site-header sticky top-0 z-40 border-b-4 border-pixel-line bg-pixel-panel">
       {/* Thin pixel accent rail replaces the old SaaS utility bar. */}
       <div className="h-2 border-b-[3px] border-pixel-line bg-pixel-sun" aria-hidden="true" />
       <ScrollProgress />
