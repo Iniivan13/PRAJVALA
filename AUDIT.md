@@ -1279,3 +1279,17 @@ belum ada panduan fitur untuk pengunjung baru.
 | Regresi toast | Lulus (320/390/1440/844×390) |
 | Tur, dialog bahasa, captcha, no-JS | Tetap berfungsi |
 | Console | 0 error |
+
+### 25.3 Publikasi
+
+- Commit: **`a1453d2`**
+  (`fix: keep staff notification panel inside mobile viewport`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `a1453d2`.
+- Deploy produksi Vercel: **`dpl_AScuKRiJmizVTqsbTb1yr79pH9dP`**, status
+  **READY**, target production.
+- URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright (CSS terdeploy): panel 320×667 selebar 296 px di
+  `x = 12..308`, 390×844 selebar 366 px di `x = 12..378`, jarak header 16 px,
+  tidak ada potongan horizontal; desktop 1440×900 tetap 300 px di kanan.
+  Regresi toast tetap **PASS**.
