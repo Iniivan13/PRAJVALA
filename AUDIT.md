@@ -1231,10 +1231,13 @@ belum ada panduan fitur untuk pengunjung baru.
 
 ### 24.3 Publikasi
 
-- Commit: **`TBD`**.
+- Commit fitur: **`ecf7ad2`**
+  (`fix: keep mobile notifications clear of header and safe areas`).
 - Push: `private/fix/production-quality`, `origin/main`, dan
-  `origin/fix/production-quality`.
-- Deploy produksi Vercel: **`TBD`**, status **READY**.
+  `origin/fix/production-quality` pada `ecf7ad2`.
+- Deploy produksi Vercel: **`dpl_6euV6GS5GpobyD3Kftd6vBsWt82x`**, status
+  **READY**, target production.
 - URL live: **https://prajvala.vercel.app**.
-- Verifikasi live: toast mobile di 320/390 px berjarak 16 px dari header,
-  desktop tidak berubah, dan console bersih.
+- Verifikasi live Playwright: toast mobile di 320×667 dan 390×844 berjarak
+  16 px dari header, desktop 1440×900 tetap 8 px, landscape 844×390 tidak
+  terpotong, tidak ada overflow horizontal, dan console bersih.
