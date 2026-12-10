@@ -121,7 +121,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   const platform = getPlatformMetrics();
   const target = safeRedirect(redirectTo);
   const router = useRouter();
-  const { user, login, register, logout, isFirebaseMode } = useAuth();
+  const { user, login, register, resetPassword, logout, isFirebaseMode } = useAuth();
   const { setActiveRegionId } = useRegion();
   const { t } = useLanguage();
 
@@ -136,6 +136,9 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
+  const [resetMode, setResetMode] = useState(false);
+  const [resetNotice, setResetNotice] = useState("");
+  const [resetPending, setResetPending] = useState(false);
   const [schemaStatus, setSchemaStatus] = useState<FirebaseReadyStatus>("disabled");
   const [challenge, setChallenge] = useState<MathChallenge>(INITIAL_CHALLENGE);
   const [captchaAnswer, setCaptchaAnswer] = useState("");
@@ -162,6 +165,25 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
   ];
   const strength = passwordChecks.filter(Boolean).length;
   const strengthLabel = strength >= 3 ? "Kuat" : strength === 2 ? "Cukup" : "Lemah";
+
+  async function handleReset(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setResetNotice("");
+    setResetPending(true);
+    try {
+      const result = await resetPassword(email);
+      if (!result.ok) {
+        setError(result.error ?? t("Tautan atur ulang belum dapat dikirim."));
+        return;
+      }
+      setResetNotice(
+        result.message ?? t("Tautan atur ulang sudah dikirim. Periksa email Anda."),
+      );
+    } finally {
+      setResetPending(false);
+    }
+  }
 
   async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -573,6 +595,79 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                           {pending ? "Membuat akun…" : "Buat akun warga"}
                         </button>
                       </form>
+                    ) : resetMode ? (
+                      <form onSubmit={handleReset} className="mt-4 space-y-3.5">
+                        <div className="border-2 border-pixel-line bg-pixel-sun/30 px-3 py-2.5">
+                          <p className="font-pixel text-[8px] uppercase leading-[1.7] text-pixel-line">
+                            {t("Atur ulang kata sandi")}
+                          </p>
+                          <p className="mt-1 text-[10.5px] leading-relaxed text-pixel-ink/80">
+                            {t(
+                              "Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.",
+                            )}
+                          </p>
+                        </div>
+
+                        <AuthField id="reset-email" label={t("Alamat email")} icon={Mail}>
+                          <input
+                            id="reset-email"
+                            type="email"
+                            value={email}
+                            onChange={(event) => setEmail(event.target.value)}
+                            placeholder="nama@email.com"
+                            autoComplete="email"
+                            required
+                            className="input-base h-11 py-0 pl-10 text-[12.5px]"
+                          />
+                        </AuthField>
+
+                        {error ? (
+                          <div
+                            role="alert"
+                            className="border-2 border-rose-700 bg-rose-50 px-3 py-2.5 text-[11px] leading-relaxed text-rose-900"
+                          >
+                            {error}
+                          </div>
+                        ) : null}
+
+                        {resetNotice ? (
+                          <div
+                            role="status"
+                            className="flex items-start gap-2 border-2 border-emerald-800 bg-emerald-50 px-3 py-2.5 text-[10.5px] leading-relaxed text-emerald-950"
+                          >
+                            <CheckCircle2 size={13} className="mt-0.5 shrink-0" aria-hidden="true" />
+                            <span>{resetNotice}</span>
+                          </div>
+                        ) : null}
+
+                        <button
+                          type="submit"
+                          disabled={resetPending}
+                          className="btn-primary h-11 w-full px-4 py-0 text-[12px]"
+                        >
+                          {resetPending ? (
+                            <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Mail size={15} aria-hidden="true" />
+                          )}
+                          {resetPending
+                            ? t("Mengirim tautan…")
+                            : t("Kirim tautan atur ulang")}
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setResetMode(false);
+                            setResetNotice("");
+                            setError("");
+                          }}
+                          className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 border-2 border-pixel-line bg-white px-3 font-pixel text-[7px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun/40"
+                        >
+                          <ArrowRight size={11} className="rotate-180" aria-hidden="true" />
+                          {t("Kembali ke masuk")}
+                        </button>
+                      </form>
                     ) : (
                       <form onSubmit={handleLogin} className="mt-4 space-y-3.5">
                         <AuthField id="login-email" label="Alamat email" icon={Mail}>
@@ -604,6 +699,20 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                             onToggle={() => setShowPassword((value) => !value)}
                           />
                         </AuthField>
+
+                        <div className="-mt-1 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResetMode(true);
+                              setError("");
+                              setResetNotice("");
+                            }}
+                            className="inline-flex min-h-8 items-center text-[10.5px] font-semibold text-pixel-wood-cta underline decoration-2 underline-offset-4 hover:text-pixel-line"
+                          >
+                            {t("Lupa kata sandi?")}
+                          </button>
+                        </div>
 
                         <div className="border-[3px] border-pixel-line bg-pixel-panel/45 p-3 shadow-chip">
                           <div className="flex flex-wrap items-center justify-between gap-2">

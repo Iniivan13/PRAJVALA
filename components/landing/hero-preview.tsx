@@ -33,11 +33,11 @@ export function HeroPreview() {
 
   return (
     <DemoDataGate
-      className="relative mx-auto w-full max-w-[470px]"
+      className="relative mx-auto w-full max-w-[470px] 2xl:max-w-[560px]"
       title="Ringkasan demo disembunyikan"
       description="Mode Resmi tidak menampilkan angka proyek dan RAB demonstrasi. Buka Monitor Fiskal untuk APBD resmi dari DJPK SIKD, atau aktifkan mode demonstrasi untuk melihat contoh panel ini."
     >
-    <div className="relative mx-auto w-full max-w-[470px]">
+    <div className="relative mx-auto w-full max-w-[470px] 2xl:max-w-[560px]">
       <div className="border-4 border-pixel-line bg-pixel-wood-dark p-2 shadow-panel">
         <div className="border-[3px] border-pixel-line bg-pixel-cream p-4 text-pixel-line sm:p-5">
           {/* Title bar */}

@@ -133,3 +133,64 @@ Aturan tambahan:
   negatif.
 - Daftar laporan di dalam panel tetap dapat digulir; panel luar juga dapat
   digulir pada layar pendek.
+
+## 7. Alur lupa kata sandi
+
+```mermaid
+flowchart TD
+    A[Pengguna membuka /masuk] --> B[Klik "Lupa kata sandi?"]
+    B --> C[Form email atur ulang]
+    C --> D{Format email valid?}
+    D -- tidak --> E[Pesan validasi]
+    E --> C
+    D -- ya --> F[resetPassword email]
+    F --> G{Firebase tersedia?}
+    G -- tidak --> H[Pesan konfigurasi]
+    G -- ya --> I[sendPasswordResetEmail]
+    I --> J{Berhasil atau user-not-found?}
+    J -- ya --> K[Pesan netral: tautan dikirim]
+    J -- error lain --> L[Pesan error Firebase]
+    K --> M[Pengguna membuka tautan di email]
+    M --> N[Atur kata sandi baru di halaman Firebase]
+    N --> O[Masuk dengan kata sandi baru]
+```
+
+Aturan:
+
+- Email yang tidak terdaftar tetap mendapat pesan netral yang sama, sehingga
+  fitur ini tidak bisa dipakai untuk menebak email mana yang punya akun.
+- Kata sandi tetap sepenuhnya dikelola Firebase Authentication; aplikasi tidak
+  pernah menerima atau menyimpan kata sandi baru.
+- Captcha matematika hanya berlaku pada form masuk, bukan pada permintaan
+  tautan atur ulang.
+
+## 8. Alur status baca notifikasi pengelola
+
+```mermaid
+flowchart TD
+    A[Laporan pending atau bintang ≤ 2] --> B[Daftar attention]
+    C[localStorage per UID] --> D[readIds]
+    B --> E{ID ada di readIds?}
+    E -- tidak --> F[unread]
+    E -- ya --> G[Tidak dihitung lagi]
+    F --> H[Badge angka di lonceng]
+    H --> I[Klik lonceng]
+    I --> J[Snapshot unread untuk sesi panel ini]
+    J --> K[Panel menampilkan snapshot]
+    I --> L[markRead: gabung ID ke localStorage]
+    L --> M[Badge hilang dan tetap hilang setelah reload]
+    J --> N[Panel ditutup]
+    N --> O[Buka lagi]
+    O --> P{Ada unread baru?}
+    P -- tidak --> Q[Empty state: semua sudah dibaca]
+    P -- ya --> K
+```
+
+Aturan:
+
+- Kunci penyimpanan `prajvala:staff-notifs:read:v1:<uid>` dibatasi 200 ID
+  terakhir agar localStorage tidak tumbuh tanpa batas.
+- Laporan yang masih menunggu tinjauan tidak hilang dari panel moderasi; yang
+  hilang hanya badge dan notifikasi barunya.
+- Laporan baru selalu punya ID baru, sehingga tetap memunculkan badge.
+- Snapshot sesi mencegah panel langsung kosong pada detik pertama dibuka.

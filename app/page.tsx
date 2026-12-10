@@ -123,7 +123,7 @@ export default function HomePage() {
       <section className="relative overflow-hidden border-b-4 border-pixel-line bg-pixel-sky">
         <PixelClouds />
 
-        <div className="container-page relative grid items-center gap-10 pb-8 pt-9 sm:pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:pb-6 lg:pt-14">
+        <div className="container-page relative grid items-center gap-10 pb-8 pt-9 sm:pt-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8 lg:pb-6 lg:pt-14 2xl:gap-12">
           <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 border-[3px] border-pixel-line bg-pixel-sun px-2.5 py-1.5 font-pixel text-[8px] uppercase text-pixel-line shadow-chip">
@@ -139,11 +139,11 @@ export default function HomePage() {
               </span>
             </div>
 
-            <h1 className="mt-5 max-w-[640px] font-pixel text-[23px] uppercase leading-[1.75] text-pixel-line text-shadow-pixel-light sm:text-[30px] lg:text-[33px]">
+            <h1 className="mt-5 max-w-[640px] font-pixel text-[23px] uppercase leading-[1.75] text-pixel-line text-shadow-pixel-light sm:text-[30px] lg:text-[33px] 2xl:max-w-[760px] 2xl:text-[38px]">
               <HeroTitle />
             </h1>
 
-            <p className="mt-5 max-w-[540px] font-retro text-[19px] leading-snug text-pixel-ink sm:text-[20px]">
+            <p className="mt-5 max-w-[540px] font-retro text-[19px] leading-snug text-pixel-ink sm:text-[20px] 2xl:max-w-[640px] 2xl:text-[22px]">
               PRAJVALA membuka jalur langsung antara warga dan anggaran publik.
               Pantau Dana Desa dan APBD, telusuri jejak proyek, lalu bandingkan
               dengan kondisi di lapangan.

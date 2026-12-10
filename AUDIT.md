@@ -1293,3 +1293,86 @@ belum ada panduan fitur untuk pengunjung baru.
   `x = 12..308`, 390×844 selebar 366 px di `x = 12..378`, jarak header 16 px,
   tidak ada potongan horizontal; desktop 1440×900 tetap 300 px di kanan.
   Regresi toast tetap **PASS**.
+
+## 26. Lupa password, notifikasi terbaca, penyamaran nama, sidebar proyek, dan layar lebar — 10 Desember 2026
+
+### 26.1 Lupa kata sandi
+
+- `components/providers/auth-provider.tsx` menambah `resetPassword(email)`
+  yang memanggil `sendPasswordResetEmail`. Email tidak valid ditolak lebih
+  awal; email yang tidak terdaftar tetap mendapat pesan netral yang sama
+  supaya fitur ini tidak bisa dipakai untuk enumerasi akun.
+- `components/auth/auth-screen.tsx` menambah tautan **Lupa kata sandi?** pada
+  form masuk, form email atur ulang, pesan berhasil, dan tombol kembali.
+- Terjemahan baru ditambahkan ke `lib/i18n/manual.ts` untuk EN/KO/RU.
+
+### 26.2 Notifikasi pengelola hilang setelah dibaca
+
+- `components/admin/staff-notifications.tsx` menyimpan ID laporan yang sudah
+  dibaca per akun di `localStorage` (`prajvala:staff-notifs:read:v1:<uid>`,
+  maksimal 200 ID).
+- Badge lonceng hanya menghitung notifikasi yang belum dibaca. Membuka panel
+  menandai snapshot saat itu sebagai dibaca, sehingga badge hilang dan tetap
+  hilang setelah halaman dimuat ulang.
+- Panel tetap menampilkan snapshot pada sesi yang sedang terbuka; saat dibuka
+  lagi tanpa laporan baru, muncul empty state "Tidak ada notifikasi baru".
+  Laporan tetap dapat ditinjau di panel moderasi.
+
+### 26.3 Penyamaran nama laporan dan akun
+
+- `lib/api.ts`:
+  - `mapReport` menyamarkan `authorName` di batas baca untuk laporan non-resmi,
+    sehingga dokumen lama yang masih memuat nama lengkap tidak bocor lewat
+    jalur mana pun.
+  - `submitReport` mempertahankan sentinel `Warga Anonim` (sebelumnya berubah
+    menjadi "Warga A." karena penyamaran ganda).
+  - `toFeedItem` juga mempertahankan sentinel tersebut.
+- `lib/engagement.ts` menyamarkan nama komentar di `mapComment`.
+- `components/validation/report-form.tsx` mengisi kolom nama dengan nama yang
+  sudah tersamar (bukan nama lengkap akun), memakai inisial tersamar, dan
+  menampilkan "Masuk sebagai Rina K." — nama lengkap tidak lagi muncul di
+  formulir laporan.
+
+### 26.4 Sidebar proyek yang nyangkut saat scroll
+
+- `app/proyek/[id]/page.tsx` memakai kelas `.project-aside`.
+- `app/globals.css` membuat sidebar sticky hanya selama muat di viewport:
+  `max-height: calc(100dvh - 7.5rem - safe-area)` dengan `overflow-y: auto`,
+  sehingga bagian bawah sidebar (tombol verifikasi dan anggaran) tetap dapat
+  dicapai. `overscroll-behavior` sengaja tidak dipakai agar scroll halaman
+  tetap berlanjut setelah sidebar mencapai ujung.
+- Scrollbar tipis ditampilkan agar affordance gulir terlihat.
+
+### 26.5 Responsif layar sangat lebar (MacBook 2560×1664)
+
+- `.container-page` dinaikkan menjadi 1360 px pada ≥1536 px dan 1560 px pada
+  ≥1920 px (sebelumnya selalu 1180 px).
+- Hero beranda dan `PageHero` menyesuaikan ukuran judul, deskripsi, dan kartu
+  ringkasan pada ≥1536 px sehingga tidak lagi menjadi kolom sempit di tengah
+  kanvas kosong.
+- Header, nav, toast, dan bottom bar tidak berubah posisinya; pengujian 1280,
+  1440, dan 1920 px tidak menemukan overflow horizontal.
+
+### 26.6 Matriks pengujian
+
+| Pengujian | Hasil |
+| --- | --- |
+| Typecheck | Lulus, 0 error |
+| Lint | Lulus, 0 warning/error |
+| Build | Lulus, seluruh rute |
+| Lupa password (390 px) | Tautan tampil, form terbuka, pesan netral muncul, kembali ke masuk berfungsi |
+| Notifikasi terbaca | Badge 3 → hilang setelah dibuka, tetap hilang setelah reload, buka ulang menampilkan empty state |
+| Penyamaran | `Rina Kusuma` → `Rina K.`, `Warga Anonim` tidak berubah menjadi `Warga A.` |
+| Sidebar 1280×832 | Sticky top 96, bottom 808 < 832, dapat digulir |
+| Sidebar 1440×900 | Bottom 876 < 900 |
+| Toast 320/390 | Top 96, jarak header 16 px, tanpa clipping |
+| Toast 1280/1440/844×390 | Top 88, jarak 8 px, tanpa clipping |
+| Panel pengelola 320/390 | Lebar 296/366 px, tidak terpotong |
+| Tanpa JavaScript | Konten utama tetap terbaca |
+| Console | 0 error |
+
+### 26.7 Publikasi
+
+- Commit: **`TBD`**.
+- Deploy produksi Vercel: **`TBD`**.
+- URL live: **https://prajvala.vercel.app**.

@@ -564,6 +564,35 @@ html[data-locale="ru"] .font-retro {
   }
 }
 
+/* Sidebar ringkasan proyek. Sticky hanya selama muat di viewport; bila isinya
+   lebih tinggi, sidebar menggulir sendiri agar bagian bawah tidak nyangkut
+   tak terjangkau saat halaman digulir. */
+@media (min-width: 1024px) {
+  .project-aside {
+    position: sticky;
+    top: calc(6rem + env(safe-area-inset-top, 0px));
+    max-height: calc(100vh - 7.5rem - env(safe-area-inset-top, 0px));
+    max-height: calc(100dvh - 7.5rem - env(safe-area-inset-top, 0px));
+    overflow-y: auto;
+    /* Jangan pakai overscroll-behavior: contain di sini — roda mouse harus
+       bisa melanjutkan scroll halaman setelah sidebar mencapai ujungnya. */
+    scrollbar-width: thin;
+    padding-right: 0.25rem;
+  }
+
+  .project-aside::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .project-aside::-webkit-scrollbar-thumb {
+    background-color: rgb(43 43 43 / 0.35);
+  }
+
+  .project-aside::-webkit-scrollbar-track {
+    background-color: transparent;
+  }
+}
+
 /* Host notifikasi. Di mobile diberi jarak dari header sticky dan safe-area
    perangkat berponi; tumpukan yang terlalu tinggi digulir, bukan terpotong. */
 .site-header {
@@ -619,5 +648,22 @@ html[data-locale="ru"] .font-retro {
   .toast-progress,
   .language-dialog {
     animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Layar sangat lebar (mis. MacBook 2560×1664 atau monitor 4K)
+   Content column dinaikkan bertahap agar tidak terlihat seperti
+   kolom sempit di tengah kanvas kosong.
+   --------------------------------------------------------------- */
+@media (min-width: 1536px) {
+  .container-page {
+    max-width: 1360px;
+  }
+}
+
+@media (min-width: 1920px) {
+  .container-page {
+    max-width: 1560px;
   }
 }

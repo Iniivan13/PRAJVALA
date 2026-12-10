@@ -62,9 +62,12 @@ function toDate(value: unknown): Date | null {
 }
 
 function mapComment(id: string, data: DocumentData, isOwn = false): EngagementComment {
+  const rawAuthor = typeof data.authorName === "string" ? data.authorName : "Warga";
   return {
     id,
-    authorName: typeof data.authorName === "string" ? data.authorName : "Warga",
+    // Nama disamarkan di batas baca agar dokumen lama yang masih memuat nama
+    // lengkap tidak bocor lewat komponen mana pun.
+    authorName: maskName(rawAuthor),
     text: typeof data.text === "string" ? data.text : "",
     createdAt: toDate(data.createdAt),
     isOwn,

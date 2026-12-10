@@ -31,7 +31,7 @@ import {
 import { trapFocus } from "@/lib/focus-trap";
 import { PixelCloseButton } from "@/components/layout/navbar";
 import type { CitizenReport, Project, Suitability } from "@/types";
-import { cn, formatNumber, maskName } from "@/lib/utils";
+import { cn, formatNumber, initialsFor, maskName } from "@/lib/utils";
 
 interface ReportFormProps {
   project: Project;
@@ -102,7 +102,9 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
 
   useEffect(() => {
     if (!isHydrated || !user) return;
-    setAuthor((previous) => (previous.trim().length > 0 ? previous : user.name));
+    setAuthor((previous) =>
+      previous.trim().length > 0 ? previous : maskName(user.name),
+    );
   }, [isHydrated, user]);
 
   useEffect(() => {
@@ -182,7 +184,11 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
     try {
       const stored = await prajvalaApi.submitReport({
         projectId: project.id,
-        author: author.trim() || user?.name || "Warga Anonim",
+        author: author.trim()
+          ? maskName(author.trim())
+          : user
+            ? maskName(user.name)
+            : "Warga Anonim",
         suitability: suitability as Suitability,
         rating,
         comment: comment.trim(),
@@ -397,16 +403,12 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
               user ? (
                 <div className="mt-4 flex flex-wrap items-center gap-2.5 border-2 border-pixel-line bg-emerald-50 px-3 py-2.5">
                   <span className="grid h-8 w-8 shrink-0 place-items-center border-2 border-pixel-line bg-emerald-700 font-pixel text-[8px] text-white">
-                    {user.name
-                      .split(/\s+/)
-                      .slice(0, 2)
-                      .map((part) => part.charAt(0).toUpperCase())
-                      .join("")}
+                    {initialsFor(maskName(user.name))}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1.5 text-[10.5px] font-bold text-emerald-950">
                       <BadgeCheck size={12} aria-hidden="true" />
-                      Masuk sebagai {user.name}
+                      Masuk sebagai {maskName(user.name)}
                     </p>
                     <p className="truncate text-[9.5px] text-emerald-900/75">
                       Laporan ditautkan ke akun Firebase Anda · {user.email}

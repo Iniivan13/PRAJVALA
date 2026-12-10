@@ -407,7 +407,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
           </div>
 
           {/* ================= Aside: project ledger ================= */}
-          <aside className="min-w-0 space-y-4 lg:sticky lg:top-24">
+          <aside className="project-aside min-w-0 space-y-4">
             <div className="border-4 border-pixel-line bg-pixel-wood-darker p-2 shadow-panel">
               <div className="border-[3px] border-pixel-line bg-pixel-cream text-pixel-line">
                 {/* Summary head */}

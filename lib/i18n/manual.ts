@@ -268,6 +268,46 @@ export const MANUAL_TRANSLATIONS: Record<string, Translation> = {
   },
 
   // Form autentikasi
+  "Lupa kata sandi?": {
+    en: "Forgot password?",
+    ko: "비밀번호를 잊으셨나요?",
+    ru: "Забыли пароль?",
+  },
+  "Atur ulang kata sandi": {
+    en: "Reset password",
+    ko: "비밀번호 재설정",
+    ru: "Сброс пароля",
+  },
+  "Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.": {
+    en: "Enter your account email. We will send a link to create a new password.",
+    ko: "계정 이메일을 입력하세요. 새 비밀번호를 만들 수 있는 링크를 보내드립니다.",
+    ru: "Введите email аккаунта. Мы отправим ссылку для создания нового пароля.",
+  },
+  "Kirim tautan atur ulang": {
+    en: "Send reset link",
+    ko: "재설정 링크 보내기",
+    ru: "Отправить ссылку для сброса",
+  },
+  "Mengirim tautan…": {
+    en: "Sending link…",
+    ko: "링크 보내는 중…",
+    ru: "Отправка ссылки…",
+  },
+  "Kembali ke masuk": {
+    en: "Back to sign in",
+    ko: "로그인으로 돌아가기",
+    ru: "Вернуться ко входу",
+  },
+  "Tautan atur ulang belum dapat dikirim.": {
+    en: "The reset link could not be sent.",
+    ko: "재설정 링크를 보낼 수 없습니다.",
+    ru: "Не удалось отправить ссылку для сброса.",
+  },
+  "Tautan atur ulang sudah dikirim. Periksa email Anda.": {
+    en: "The reset link has been sent. Check your email.",
+    ko: "재설정 링크를 보냈습니다. 이메일을 확인하세요.",
+    ru: "Ссылка для сброса отправлена. Проверьте почту.",
+  },
   "Alamat email": {
     en: "Email address",
     ko: "이메일 주소",

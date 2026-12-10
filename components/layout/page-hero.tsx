@@ -92,11 +92,11 @@ export function PageHero({
         ) : null}
 
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-3xl">
+          <div className="max-w-3xl 2xl:max-w-4xl">
             <p className="inline-flex items-center gap-2 border-2 border-pixel-line bg-pixel-sun px-2.5 py-1 font-pixel text-[8px] uppercase tracking-[0.06em] text-pixel-line shadow-chip">
               {eyebrow}
             </p>
-            <h1 className="mt-4 font-pixel text-[20px] uppercase leading-[1.55] text-pixel-line text-shadow-pixel-light sm:text-[26px] lg:text-[29px]">
+            <h1 className="mt-4 font-pixel text-[20px] uppercase leading-[1.55] text-pixel-line text-shadow-pixel-light sm:text-[26px] lg:text-[29px] 2xl:text-[32px]">
               {title}
             </h1>
             <p

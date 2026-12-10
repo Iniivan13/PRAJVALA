@@ -110,10 +110,18 @@ function mapReport(id: string, data: DocumentData): StoredReport {
         ? "verified"
         : "pending";
 
+  const official = data.official === true;
+  const rawAuthor =
+    typeof data.authorName === "string" ? data.authorName : "Warga Anonim";
+  const safeAuthor =
+    official || rawAuthor === "Warga Anonim"
+      ? rawAuthor
+      : maskName(rawAuthor);
+
   return {
     id,
     projectId: typeof data.projectId === "string" ? data.projectId : "",
-    author: typeof data.authorName === "string" ? data.authorName : "Warga Anonim",
+    author: safeAuthor,
     suitability: data.suitability as Suitability,
     rating: typeof data.rating === "number" ? data.rating : 0,
     comment: typeof data.comment === "string" ? data.comment : "",
@@ -126,7 +134,7 @@ function mapReport(id: string, data: DocumentData): StoredReport {
     createdAt: toIso(data.createdAt),
     upvotes: typeof data.upvoteCount === "number" ? data.upvoteCount : 0,
     verified,
-    official: data.official === true,
+    official,
     moderationStatus,
     moderationNote:
       typeof data.moderationNote === "string" ? data.moderationNote : undefined,
@@ -205,8 +213,12 @@ export const prajvalaApi = {
   async submitReport(input: NewReportInput): Promise<StoredReport> {
     const client = requireClient();
     const rawAuthor = input.author?.trim() || "Warga Anonim";
-    const maskedAuthor = maskName(rawAuthor);
-    const safeAuthorName = maskedAuthor.length >= 3 ? maskedAuthor : "Warga Anonim";
+    // Jangan pernah menyimpan nama lengkap. Sentinel "Warga Anonim" dipertahankan
+    // apa adanya dan nama pendek jatuh ke label anonim.
+    const maskedAuthor =
+      rawAuthor === "Warga Anonim" ? rawAuthor : maskName(rawAuthor);
+    const safeAuthorName =
+      maskedAuthor.length >= 3 ? maskedAuthor : "Warga Anonim";
 
     const uid = client.auth.currentUser?.uid;
     if (!uid) {
@@ -422,9 +434,12 @@ export const prajvalaApi = {
 
   toFeedItem(stored: StoredReport, currentUserId?: string): CitizenReport {
     const isOwn = Boolean(currentUserId && stored.isOwn);
+    const rawAuthor = stored.author?.trim() || "Warga Anonim";
     const displayAuthor = stored.official
       ? stored.author || "Tim PRAJVALA"
-      : maskName(stored.author ?? "Warga Anonim");
+      : rawAuthor === "Warga Anonim"
+        ? rawAuthor
+        : maskName(rawAuthor);
 
     return {
       id: stored.id,

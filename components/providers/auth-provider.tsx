@@ -7,6 +7,7 @@ import {
   getIdTokenResult,
   onAuthStateChanged,
   reauthenticateWithCredential,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signOut,
   updatePassword,
@@ -45,6 +46,8 @@ interface AuthContextValue {
   isModerator: boolean;
   login: (email: string, password: string) => Promise<AuthResult>;
   register: (input: RegisterInput) => Promise<AuthResult>;
+  /** Kirim tautan atur ulang kata sandi ke email terdaftar. */
+  resetPassword: (email: string) => Promise<AuthResult>;
   logout: () => Promise<void>;
   deleteAccount: () => Promise<AuthResult>;
   changePassword: (currentPassword: string, nextPassword: string) => Promise<AuthResult>;
@@ -313,6 +316,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const resetPassword = useCallback(async (email: string): Promise<AuthResult> => {
+    const normalized = normalizeEmail(email);
+    if (!EMAIL_PATTERN.test(normalized)) {
+      return { ok: false, error: "Masukkan alamat email yang valid." };
+    }
+
+    const client = createFirebaseClient();
+    if (!client) {
+      return {
+        ok: false,
+        error: "Firebase belum dikonfigurasi. Hubungi pengelola PRAJVALA.",
+      };
+    }
+
+    try {
+      await sendPasswordResetEmail(client.auth, normalized);
+      return {
+        ok: true,
+        message: `Tautan atur ulang dikirim ke ${normalized}. Periksa kotak masuk dan folder spam.`,
+      };
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      // Jangan bocorkan apakah email terdaftar. Untuk email yang tidak ada,
+      // Firebase mengembalikan user-not-found; tampilkan pesan yang sama.
+      if (code === "auth/user-not-found") {
+        return {
+          ok: true,
+          message: `Jika ${normalized} terdaftar, tautan atur ulang sudah dikirim. Periksa kotak masuk dan folder spam.`,
+        };
+      }
+      return { ok: false, error: mapAuthError(error as { code?: string }) };
+    }
+  }, []);
+
   const logout = useCallback(async (): Promise<void> => {
     const client = createFirebaseClient();
     if (client) {
@@ -389,11 +426,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       isModerator: user?.role === "admin" || user?.role === "pj_daerah",
       login,
       register,
+      resetPassword,
       logout,
       deleteAccount,
       changePassword,
     }),
-    [user, isHydrated, login, register, logout, deleteAccount, changePassword],
+    [
+      user,
+      isHydrated,
+      login,
+      register,
+      resetPassword,
+      logout,
+      deleteAccount,
+      changePassword,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

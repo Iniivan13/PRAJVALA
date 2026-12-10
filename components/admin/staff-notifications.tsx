@@ -34,6 +34,10 @@ export function StaffNotifications() {
   const [open, setOpen] = useState(false);
   const [reports, setReports] = useState<CitizenReport[]>([]);
   const [loading, setLoading] = useState(false);
+  // ID laporan yang sudah dibaca disimpan per akun agar lonceng tidak terus
+  // menampilkan angka setelah panel pernah dibuka.
+  const [readIds, setReadIds] = useState<string[]>([]);
+  const [sessionIds, setSessionIds] = useState<string[] | null>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
 
@@ -54,6 +58,42 @@ export function StaffNotifications() {
   useEffect(() => {
     void load();
   }, [load, pathname]);
+
+  const readStorageKey = user ? `prajvala:staff-notifs:read:v1:${user.id}` : "";
+
+  useEffect(() => {
+    if (!readStorageKey) {
+      setReadIds([]);
+      return;
+    }
+    try {
+      const raw = window.localStorage.getItem(readStorageKey);
+      const parsed: unknown = raw ? JSON.parse(raw) : [];
+      setReadIds(
+        Array.isArray(parsed)
+          ? parsed.filter((value): value is string => typeof value === "string")
+          : [],
+      );
+    } catch {
+      setReadIds([]);
+    }
+  }, [readStorageKey]);
+
+  const markRead = useCallback(
+    (ids: string[]) => {
+      if (!readStorageKey || ids.length === 0) return;
+      setReadIds((previous) => {
+        const merged = Array.from(new Set([...previous, ...ids])).slice(-200);
+        try {
+          window.localStorage.setItem(readStorageKey, JSON.stringify(merged));
+        } catch {
+          // localStorage bisa diblokir; notifikasi tetap jalan tanpa persistensi.
+        }
+        return merged;
+      });
+    },
+    [readStorageKey],
+  );
 
   useEffect(() => {
     if (!open) return;
@@ -108,8 +148,13 @@ export function StaffNotifications() {
 
   if (!isModerator) return null;
 
-  const total = attention.length;
-  const recent = attention.slice(0, 5);
+  const readSet = new Set(readIds);
+  const unread = attention.filter((report) => !readSet.has(report.id));
+  const unreadCount = unread.length;
+  const visible = sessionIds
+    ? attention.filter((report) => sessionIds.includes(report.id))
+    : unread;
+  const recent = visible.slice(0, 5);
 
   return (
     <div ref={wrapperRef} className="relative">
@@ -117,22 +162,32 @@ export function StaffNotifications() {
         ref={buttonRef}
         type="button"
         onClick={() => {
-          setOpen((previous) => !previous);
-          if (!open) void load();
+          const next = !open;
+          setOpen(next);
+          if (next) {
+            const ids = unread.map((report) => report.id);
+            setSessionIds(ids);
+            // Membuka panel berarti notifikasi sudah dibaca; badge langsung
+            // hilang dan tidak kembali saat halaman dimuat ulang.
+            markRead(ids);
+            void load();
+          } else {
+            setSessionIds(null);
+          }
         }}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={
-          total > 0
-            ? `Notifikasi pengelola, ${total} laporan perlu perhatian`
+          unreadCount > 0
+            ? `Notifikasi pengelola, ${unreadCount} notifikasi baru`
             : "Notifikasi pengelola"
         }
         className="relative grid h-10 w-10 place-items-center border-[3px] border-pixel-line bg-white text-pixel-line shadow-chip transition-transform duration-100 hover:-translate-y-0.5 hover:bg-pixel-sun"
       >
         <Bell size={16} aria-hidden="true" />
-        {total > 0 ? (
+        {unreadCount > 0 ? (
           <span className="absolute -right-1.5 -top-1.5 grid h-5 min-w-5 place-items-center border-2 border-pixel-line bg-rose-600 px-1 font-pixel text-[7px] leading-none text-white">
-            {total > 99 ? "99+" : total}
+            {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         ) : null}
       </button>
@@ -151,7 +206,8 @@ export function StaffNotifications() {
               <span className="text-[9px] text-pixel-ink/60">Memuat…</span>
             ) : (
               <span className="border-2 border-pixel-line bg-white px-1.5 py-0.5 text-[9px] font-bold text-pixel-line">
-                {formatNumber(total)}
+                {formatNumber(visible.length)}
+                <span className="sr-only"> notifikasi baru</span>
               </span>
             )}
           </div>
@@ -220,6 +276,11 @@ export function StaffNotifications() {
                   </Link>
                 );
               })
+            ) : unread.length === 0 ? (
+              <p className="px-3 py-4 text-[10px] leading-relaxed text-pixel-ink/65">
+                Tidak ada notifikasi baru. Semua laporan yang perlu perhatian
+                sudah dibaca — buka panel moderasi untuk meninjaunya.
+              </p>
             ) : (
               <p className="px-3 py-4 text-[10px] leading-relaxed text-pixel-ink/65">
                 Tidak ada laporan yang menunggu tinjauan atau berbintang rendah
