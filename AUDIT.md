@@ -1497,3 +1497,12 @@ Functions).
   sidebar proyek tetap lulus. Panel admin memerlukan akun pengelola sehingga
   alur passcode/suspend diuji lewat pratinjau lokal dan unit test. Console
   bersih.
+- `firestore.rules` di-deploy ke produksi lewat
+  `firebase deploy --only firestore:rules` (proyek `prajvala`); kompilasi
+  lulus dan release sukses.
+- Rules diuji lewat endpoint `projects:test` Firestore Rules (tanpa menyentuh
+  data produksi, memakai function mocks). 9 kasus lulus: admin dapat
+  menangguhkan akun lain, pemilik tidak dapat menambahkan `suspended` ke
+  profilnya sendiri, akun ditangguhkan ditolak membuat laporan/komentar/log,
+  akun aktif tetap dapat membuat laporan, komentar, suara, daftar dukungan,
+  dan log audit, serta admin yang ditangguhkan juga ditolak menulis log.
