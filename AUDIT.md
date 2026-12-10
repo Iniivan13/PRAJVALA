@@ -1373,6 +1373,13 @@ belum ada panduan fitur untuk pengunjung baru.
 
 ### 26.7 Publikasi
 
-- Commit: **`TBD`**.
-- Deploy produksi Vercel: **`TBD`**.
+- Commit: **`9160771`**
+  (`feat: add password reset, read notifications, and layout fixes`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `9160771`.
+- Deploy produksi Vercel: **`dpl_AXn1VLx8e6qN8xroesFrjcpDTVKR`**, status
+  **READY**, target production.
 - URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: tautan "Lupa kata sandi?" dan form atur ulang
+  tampil di 390 px; container 2560 px selebar 1560 px tanpa overflow; sidebar
+  proyek sticky di 1280×832 dengan bottom 808 < 832. Console bersih.
