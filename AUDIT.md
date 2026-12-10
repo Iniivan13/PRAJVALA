@@ -1506,3 +1506,49 @@ Functions).
   profilnya sendiri, akun ditangguhkan ditolak membuat laporan/komentar/log,
   akun aktif tetap dapat membuat laporan, komentar, suara, daftar dukungan,
   dan log audit, serta admin yang ditangguhkan juga ditolak menulis log.
+
+## 28. Ringkasan proyek di sidebar tidak terpotong lagi — 10 Desember 2026
+
+### 28.1 Penyebab
+
+- `.project-aside` dibatasi tinggi viewport dan digulir sendiri, tetapi isinya
+  ±935 px sementara bingkai sticky hanya ±648–712 px pada layar laptop umum
+  (1366×768, 1280×832). Akibatnya bagian bawah sidebar — tombol
+  "Verifikasi lapangan", "Kirim laporan lapangan", dan kartu "Sumber" —
+  tersembunyi di bawah lipatan bingkai dan baru terlihat setelah menggulir
+  di dalam sidebar.
+
+### 28.2 Perbaikan
+
+- Info detail dipindah dari sidebar ke kolom artikel yang tingginya tak
+  terbatas. Panel baru **"Informasi proyek"** di bawah "Tentang proyek" memuat:
+  - Penyedia, No. kontrak, Pelaksanaan, Wilayah (kartu 2 kolom);
+  - Lokasi proyek: alamat, koordinat, dan tautan "Lihat di peta".
+- Sidebar kini berisi ringkasan padat saja:
+  - Pagu anggaran (satu baris label + nilai, bukan dua baris),
+  - progres fisik, terealisasi/sisa pagu, skor warga/laporan publik,
+  - status + TA, tombol "Verifikasi lapangan" dan "Lihat anggaran wilayah",
+  - baris CTA "Punya bukti di lokasi? Kirim laporan lapangan" yang ringkas,
+  - kartu "Sumber" kecil.
+- Total tinggi sidebar turun dari ±935 px menjadi **±642 px**, sehingga pada
+  layar ≥ 768 px tinggi seluruh sidebar muat di viewport saat sticky tanpa
+  perlu menggulir di dalamnya. Batas `max-height` dan `overflow-y: auto`
+  tetap dipertahankan sebagai jaring pengaman untuk jendela yang lebih pendek.
+
+### 28.3 Matriks pengujian
+
+| Pengujian | Hasil |
+| --- | --- |
+| 1366×768, sticky | Top 96, bottom 738 < 768, semua kartu terlihat, tanpa scroll internal |
+| 1280×832, sticky | Top 96, bottom 738 < 832, seluruh sidebar muat |
+| 1920×1080, sticky | Top 96, bottom 738, muat penuh |
+| Tinggi konten vs bingkai | `scrollHeight == clientHeight` (±642 px), tidak perlu scroll dalam |
+| Panel Informasi proyek | Penyedia, kontrak, pelaksanaan, wilayah, alamat, koordinat, dan "Lihat di peta" tampil di kolom artikel |
+| Regresi 320–2560 px | Lulus; sidebar proyek, toast, lupa password, no-JS tetap aman |
+| Console | 0 error |
+
+### 28.4 Publikasi
+
+- Commit: **`TBD`**.
+- Deploy produksi Vercel: **`TBD`**.
+- URL live: **https://prajvala.vercel.app**.

@@ -316,6 +316,74 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
             </Panel>
 
             <Panel>
+              <div className="flex items-start gap-2.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center border-[3px] border-pixel-line bg-pixel-sun text-pixel-line">
+                  <FileSignature size={16} aria-hidden="true" />
+                </span>
+                <div>
+                  <h2 className="font-pixel text-[11px] uppercase leading-[1.8] text-pixel-line">
+                    Informasi proyek
+                  </h2>
+                  <p className="mt-1.5 text-[11px] text-pixel-ink/75">
+                    Penyedia, kontrak, jadwal, dan lokasi
+                  </p>
+                </div>
+              </div>
+
+              <dl className="mt-4 grid gap-2 border-t-[3px] border-pixel-line/20 pt-3.5 sm:grid-cols-2">
+                {[
+                  { label: "Penyedia", value: project.vendor },
+                  { label: "No. kontrak", value: project.contractNumber, mono: true },
+                  {
+                    label: "Pelaksanaan",
+                    value: `${formatDateLong(project.startDate)} – ${formatDateLong(project.endDate)}`,
+                  },
+                  { label: "Wilayah", value: `${region?.name}, ${region?.city}` },
+                ].map((row) => (
+                  <div
+                    key={row.label}
+                    className="border-2 border-pixel-line/40 bg-pixel-cream-deep px-3 py-2"
+                  >
+                    <dt className="font-pixel text-[6.5px] uppercase leading-[1.7] text-ink-600">
+                      {row.label}
+                    </dt>
+                    <dd
+                      className={`mt-1 text-[11.5px] font-semibold text-pixel-line ${row.mono ? "font-mono text-[10px]" : ""}`}
+                    >
+                      {row.value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="mt-3 border-2 border-pixel-line/40 bg-pixel-cream-deep p-2.5">
+                <p className="flex items-center gap-1.5 font-pixel text-[6.5px] uppercase leading-[1.7] text-ink-600">
+                  <MapPin size={9} aria-hidden="true" />
+                  Lokasi proyek
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-pixel-ink/90">
+                  {project.location.address}, {project.location.neighborhood},{" "}
+                  {project.location.district}, {project.location.city}
+                </p>
+                <p className="mt-1 font-mono text-[9px] text-pixel-ink/60">
+                  {toCoordinateLabel(
+                    project.location.coordinates.lat,
+                    project.location.coordinates.lng,
+                  )}
+                </p>
+                <a
+                  href={osmLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1.5 inline-flex min-h-7 items-center gap-1 font-pixel text-[6.5px] uppercase text-pixel-wood-cta hover:text-pixel-line"
+                >
+                  Lihat di peta
+                  <ArrowUpRight size={9} aria-hidden="true" />
+                </a>
+              </div>
+            </Panel>
+
+            <Panel>
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-pixel text-[11px] uppercase leading-[1.8] text-pixel-line">
@@ -421,12 +489,14 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                       {region?.level}
                     </span>
                   </div>
-                  <p className="mt-2.5 font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-cream/70">
-                    Pagu anggaran
-                  </p>
-                  <p className="mt-1 tabular font-mono text-[19px] font-bold leading-tight">
-                    {formatIDR(project.budget)}
-                  </p>
+                  <div className="mt-2.5 flex items-end justify-between gap-2">
+                    <span className="font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-cream/70">
+                      Pagu anggaran
+                    </span>
+                    <span className="tabular font-mono text-[17px] font-bold leading-none">
+                      {formatIDR(project.budget)}
+                    </span>
+                  </div>
 
                   <div className="mt-3">
                     <div className="flex items-center justify-between text-[10px]">
@@ -507,53 +577,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                     </span>
                   </div>
 
-                  <dl className="mt-3 space-y-2 text-[10.5px]">
-                    {[
-                      { label: "Penyedia", value: project.vendor },
-                      { label: "No. kontrak", value: project.contractNumber, mono: true },
-                      {
-                        label: "Pelaksanaan",
-                        value: `${formatDateLong(project.startDate)} – ${formatDateLong(project.endDate)}`,
-                      },
-                      { label: "Wilayah", value: `${region?.name}, ${region?.city}` },
-                    ].map((row) => (
-                      <div key={row.label} className="flex items-start justify-between gap-3">
-                        <dt className="shrink-0 text-pixel-ink/65">{row.label}</dt>
-                        <dd
-                          className={`text-right font-medium ${row.mono ? "font-mono text-[9.5px]" : ""}`}
-                        >
-                          {row.value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <div className="mt-3 border-2 border-pixel-line/40 bg-pixel-cream-deep p-2.5">
-                    <p className="flex items-center gap-1.5 font-pixel text-[6.5px] uppercase leading-[1.7] text-ink-600">
-                      <MapPin size={9} aria-hidden="true" />
-                      Lokasi proyek
-                    </p>
-                    <p className="mt-1 text-[10px] leading-relaxed text-pixel-ink/90">
-                      {project.location.address}, {project.location.neighborhood},{" "}
-                      {project.location.district}, {project.location.city}
-                    </p>
-                    <p className="mt-1 font-mono text-[9px] text-pixel-ink/60">
-                      {toCoordinateLabel(
-                        project.location.coordinates.lat,
-                        project.location.coordinates.lng,
-                      )}
-                    </p>
-                    <a
-                      href={osmLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-1.5 inline-flex min-h-7 items-center gap-1 font-pixel text-[6.5px] uppercase text-pixel-wood-cta hover:text-pixel-line"
-                    >
-                      Lihat di peta
-                      <ArrowUpRight size={9} aria-hidden="true" />
-                    </a>
-                  </div>
-
                   <a href="#validasi" className="btn-amber mt-3 w-full">
                     <Camera size={13} aria-hidden="true" />
                     Verifikasi lapangan
@@ -573,21 +596,17 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
             </div>
 
             <div className="border-4 border-pixel-line bg-pixel-sun/40 p-3.5 shadow-card">
-              <p className="flex items-center gap-1.5 font-pixel text-[7.5px] uppercase leading-[1.7] text-pixel-line">
-                <Camera size={11} aria-hidden="true" />
-                Punya bukti di lokasi?
-              </p>
-              <p className="mt-1.5 text-[10px] leading-relaxed text-pixel-ink/85">
-                Foto Anda dapat membantu warga lain menilai kesesuaian hasil proyek.
-                Identitas dan metadata pribadi akan disamarkan.
-              </p>
               <a
                 href="#validasi"
-                className="mt-2 inline-flex min-h-7 items-center gap-1 font-pixel text-[7px] uppercase text-pixel-line underline decoration-2 underline-offset-4 hover:text-pixel-wood-cta"
+                className="inline-flex min-h-7 items-center gap-1.5 font-pixel text-[7px] uppercase leading-[1.6] text-pixel-line"
               >
-                Kirim laporan lapangan
+                <Camera size={11} aria-hidden="true" />
+                Punya bukti di lokasi? Kirim laporan lapangan
                 <ArrowRight size={10} aria-hidden="true" />
               </a>
+              <p className="mt-1.5 text-[9.5px] leading-relaxed text-pixel-ink/80">
+                Identitas dan metadata pribadi akan disamarkan.
+              </p>
             </div>
 
             <div className="flex items-center gap-2.5 border-4 border-pixel-line bg-white px-3 py-2.5 shadow-card">
