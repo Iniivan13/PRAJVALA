@@ -29,10 +29,13 @@ service cloud.firestore {
     }
 
     // Akun yang ditangguhkan tetap punya dokumen profil, tetapi tidak boleh
-    // menulis apa pun sampai diaktifkan kembali oleh administrator.
+    // menulis apa pun sampai diaktifkan kembali oleh administrator. Field
+    // `suspended` diperiksa keberadaannya dulu: profil lama yang dibuat sebelum
+    // fitur ini tidak memilikinya dan harus tetap dianggap aktif.
     function isSuspended() {
       return signedIn()
         && exists(ownProfilePath())
+        && ('suspended' in get(ownProfilePath()).data)
         && get(ownProfilePath()).data.suspended == true;
     }
 

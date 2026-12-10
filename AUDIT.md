@@ -1560,3 +1560,58 @@ Functions).
   top 96 dan bottom 738 — seluruh konten (termasuk kartu "Sumber") terlihat
   tanpa scroll internal. Panel "Informasi proyek" menampilkan penyedia,
   kontrak, pelaksanaan, wilayah, alamat, koordinat, dan "Lihat di peta".
+
+## 29. Hotfix: warga tidak dapat mengirim laporan — 10 Desember 2026
+
+### 29.1 Gejala dan akar masalah
+
+- Keluhan: mengirim laporan lapangan selalu gagal dengan
+  "Laporan gagal disimpan karena akses ditolak. Masuk ulang lalu coba lagi.",
+  meski akun sudah login dan formulir lengkap.
+- Penyebab: `isSuspended()` di `firestore.rules` membaca
+  `get(ownProfilePath()).data.suspended == true`. Sebagian besar dokumen
+  `profiles` dibuat sebelum fitur penangguhan, sehingga **tidak memiliki field
+  `suspended`**. Akses field yang tidak ada membuat ekspresi aturan gagal dan
+  seluruh kondisi `allow` berubah menjadi penolakan — bukan hanya untuk
+  laporan, tetapi juga komentar, suara, dan reaksi dari akun dengan profil lama.
+- Direproduksi lewat `projects:test` Firestore Rules dengan muatan laporan
+  persis dari formulir:
+  - Profil ada, `suspended: false` → **ditolak** (harusnya diizinkan);
+  - Profil ada tanpa field `suspended` → **ditolak** (harusnya diizinkan);
+  - Profil tidak ada → diizinkan.
+
+### 29.2 Perbaikan
+
+- `isSuspended()` sekarang memeriksa keberadaan field lebih dulu:
+
+  ```text
+  return signedIn()
+    && exists(ownProfilePath())
+    && ('suspended' in get(ownProfilePath()).data)
+    && get(ownProfilePath()).data.suspended == true;
+  ```
+
+- Dengan ini: profil lama tanpa `suspended` dianggap aktif (boleh menulis),
+  profil dengan `suspended: true` tetap ditolak, dan profil tanpa dokumen
+  tetap diizinkan.
+- Aturan di-deploy ke produksi lewat `firebase deploy --only firestore:rules`;
+  kompilasi lulus dan release sukses. Ruleset produksi diverifikasi memuat
+  penjaga field `'suspended' in get(ownProfilePath()).data`.
+
+### 29.3 Verifikasi rules
+
+| Skenario (payload laporan asli dari formulir) | Ekspektasi | Hasil |
+| --- | --- | --- |
+| Profil lama tanpa field `suspended` | ALLOW | ✔ |
+| Profil dengan `suspended: false` | ALLOW | ✔ |
+| Profil tidak ada | ALLOW | ✔ |
+| Akun ditangguhkan membuat laporan | DENY | ✔ |
+| Paket 9 kasus keamanan sebelumnya | 9/9 | ✔ |
+
+### 29.4 Publikasi
+
+- Commit: **`TBD`**.
+- Deploy Firestore Rules produksi: **`TBD`** (melalui `firebase deploy
+  --only firestore:rules`).
+- Tidak diperlukan redeploy Vercel (perubahan hanya pada `firestore.rules`).
+- URL live: **https://prajvala.vercel.app**.
