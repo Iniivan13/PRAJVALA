@@ -134,8 +134,10 @@ function CommentRow({
         summary.mine,
         next,
       );
-    } catch {
-      setError("Reaksi komentar belum tersimpan.");
+    } catch (error) {
+      setError(
+        error instanceof Error ? error.message : "Reaksi komentar belum tersimpan.",
+      );
     } finally {
       setPending(null);
     }
@@ -294,13 +296,16 @@ export function ReportEngagement({
     setNotice(null);
     try {
       await setReportReaction(reportId, user, summary.mine, next);
-    } catch {
-      setNotice("Reaksi belum tersimpan. Periksa koneksi lalu coba lagi.");
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Reaksi belum tersimpan. Periksa koneksi lalu coba lagi.",
+      );
     } finally {
       setPending(null);
     }
   }
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!user) {
@@ -319,8 +324,12 @@ export function ReportEngagement({
     try {
       await addComment(reportId, user, text);
       setDraft("");
-    } catch {
-      setNotice("Komentar belum terkirim. Periksa koneksi lalu coba lagi.");
+    } catch (error) {
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : "Komentar belum terkirim. Periksa koneksi lalu coba lagi.",
+      );
     } finally {
       setSubmitting(false);
     }

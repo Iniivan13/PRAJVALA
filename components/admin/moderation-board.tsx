@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { useMemo, useState } from "react";
+import { AdminPasscodeDialog } from "@/components/admin/admin-passcode-dialog";
 import { PhotoLightbox } from "@/components/admin/photo-lightbox";
 import { getProject } from "@/lib/data";
 import type { CitizenReport, ModerationStatus } from "@/types";
@@ -79,6 +80,11 @@ export function ModerationBoard({
   const [filter, setFilter] = useState<FilterValue>("all");
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [lightbox, setLightbox] = useState<CitizenReport | null>(null);
+  const [gate, setGate] = useState<
+    | { kind: "moderate"; report: CitizenReport; status: ModerationStatus }
+    | { kind: "delete"; report: CitizenReport }
+    | null
+  >(null);
 
   const counts = useMemo(() => {
     const base: Record<FilterValue, number> = {
@@ -115,6 +121,8 @@ export function ModerationBoard({
         .includes(normalized);
     });
   }, [reports, filter, query]);
+
+  const gateStatus = gate && gate.kind === "moderate" ? gate.status : null;
 
   return (
     <div>
@@ -308,7 +316,7 @@ export function ModerationBoard({
                   <div className="mt-2.5 flex flex-wrap items-center gap-1.5 border-t-2 border-pixel-line/15 pt-2.5">
                     <button
                       type="button"
-                      onClick={() => onModerate(report, "verified")}
+                      onClick={() => setGate({ kind: "moderate", report, status: "verified" })}
                       disabled={busy || status === "verified"}
                       className="inline-flex min-h-8 items-center gap-1 border-2 border-pixel-line bg-emerald-50 px-2 py-0.5 text-[9.5px] font-semibold text-emerald-900 shadow-chip hover:bg-emerald-100 disabled:opacity-45"
                     >
@@ -317,7 +325,7 @@ export function ModerationBoard({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onModerate(report, "flagged")}
+                      onClick={() => setGate({ kind: "moderate", report, status: "flagged" })}
                       disabled={busy || status === "flagged"}
                       className="inline-flex min-h-8 items-center gap-1 border-2 border-pixel-line bg-rose-50 px-2 py-0.5 text-[9.5px] font-semibold text-rose-900 shadow-chip hover:bg-rose-100 disabled:opacity-45"
                     >
@@ -326,7 +334,7 @@ export function ModerationBoard({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onModerate(report, "pending")}
+                      onClick={() => setGate({ kind: "moderate", report, status: "pending" })}
                       disabled={busy || status === "pending"}
                       className="inline-flex min-h-8 items-center gap-1 border-2 border-pixel-line bg-white px-2 py-0.5 text-[9.5px] font-semibold text-pixel-line shadow-chip hover:bg-pixel-sun disabled:opacity-45"
                     >
@@ -339,7 +347,7 @@ export function ModerationBoard({
                         Hapus permanen?
                         <button
                           type="button"
-                          onClick={() => onDelete(report)}
+                          onClick={() => setGate({ kind: "delete", report })}
                           disabled={busy}
                           className="border border-pixel-line bg-rose-700 px-1.5 py-0.5 text-[9px] font-bold text-white hover:bg-rose-800 disabled:opacity-60"
                         >
@@ -412,6 +420,48 @@ export function ModerationBoard({
           onClose={() => setLightbox(null)}
         />
       ) : null}
+
+      <AdminPasscodeDialog
+        open={gate !== null}
+        title={
+          gate?.kind === "delete"
+            ? "Hapus laporan permanen"
+            : gateStatus === "verified"
+              ? "Verifikasi laporan"
+              : gateStatus === "flagged"
+                ? "Tandai laporan"
+                : "Kembalikan laporan ke antrean"
+        }
+        description={
+          gate?.kind === "delete"
+            ? `Laporan dari ${gate.report.author} akan dihapus permanen beserta data privatnya. Masukkan passcode pengelola untuk melanjutkan.`
+            : gateStatus === "verified"
+              ? `Laporan dari ${gate?.report.author} akan ditandai terverifikasi dan tampil sebagai laporan sah. Masukkan passcode pengelola untuk melanjutkan.`
+              : gateStatus === "flagged"
+                ? `Laporan dari ${gate?.report.author} akan ditandai untuk ditinjau ulang. Masukkan passcode pengelola untuk melanjutkan.`
+                : `Laporan dari ${gate?.report.author ?? "warga"} akan dikembalikan ke status menunggu tinjauan. Masukkan passcode pengelola untuk melanjutkan.`
+        }
+        confirmLabel={
+          gate?.kind === "delete"
+            ? "Hapus permanen"
+            : gateStatus === "verified"
+              ? "Verifikasi laporan"
+              : gateStatus === "flagged"
+                ? "Tandai laporan"
+                : "Kembalikan ke antrean"
+        }
+        tone={gate?.kind === "delete" || gateStatus === "flagged" ? "danger" : "default"}
+        onConfirm={async () => {
+          if (!gate) return;
+          if (gate.kind === "delete") {
+            await onDelete(gate.report);
+            setConfirmDelete(null);
+            return;
+          }
+          await onModerate(gate.report, gate.status);
+        }}
+        onClose={() => setGate(null)}
+      />
     </div>
   );
 }

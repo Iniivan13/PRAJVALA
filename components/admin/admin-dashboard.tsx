@@ -39,6 +39,7 @@ import { prajvalaApi } from "@/lib/api";
 import { getProject, getRegion } from "@/lib/data";
 import {
   getAllUsers,
+  setUserSuspension,
   updateUserRole,
   USER_ROLE_LABEL,
   type ManagedUser,
@@ -379,9 +380,64 @@ export function AdminDashboard() {
       }).catch(() => undefined);
       void loadLogs();
     } catch (error) {
-      setUserError(
-        error instanceof Error ? error.message : "Peran pengguna gagal disimpan.",
+      const message =
+        error instanceof Error ? error.message : "Peran pengguna gagal disimpan.";
+      setUserError(message);
+      throw error instanceof Error ? error : new Error(message);
+    } finally {
+      setUserBusyId(null);
+    }
+  };
+
+  const handleToggleSuspend = async (
+    target: ManagedUser,
+    suspended: boolean,
+  ) => {
+    if (!user || !isAdmin) return;
+    if (target.id === user.id) {
+      const message = "Anda tidak dapat menangguhkan akun sendiri.";
+      setUserError(message);
+      throw new Error(message);
+    }
+
+    setUserBusyId(target.id);
+    setUserError("");
+    try {
+      await setUserSuspension({
+        uid: target.id,
+        suspended,
+        actorId: user.id,
+      });
+      setUsers((previous) =>
+        previous.map((item) =>
+          item.id === target.id
+            ? {
+                ...item,
+                suspended,
+                suspendedAt: suspended ? new Date().toISOString() : undefined,
+                suspendedBy: user.id,
+                updatedAt: new Date().toISOString(),
+              }
+            : item,
+        ),
       );
+      await logAdminAction({
+        action: "suspend",
+        targetId: target.id,
+        detail: suspended
+          ? `${target.name} ditangguhkan dari panel pengelola.`
+          : `${target.name} diaktifkan kembali dari panel pengelola.`,
+        actorId: user.id,
+        actorName: user.name,
+      }).catch(() => undefined);
+      void loadLogs();
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Status penangguhan gagal disimpan.";
+      setUserError(message);
+      throw error instanceof Error ? error : new Error(message);
     } finally {
       setUserBusyId(null);
     }
@@ -711,6 +767,7 @@ export function AdminDashboard() {
                         error={userError}
                         onDismissError={() => setUserError("")}
                         onSave={handleRoleChange}
+                        onToggleSuspend={handleToggleSuspend}
                       />
                     )}
                   </div>

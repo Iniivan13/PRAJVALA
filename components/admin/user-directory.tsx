@@ -8,11 +8,14 @@ import {
   Save,
   Search,
   ShieldCheck,
+  UserCheck,
   UserRound,
   Users,
+  UserX,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { AdminPasscodeDialog } from "@/components/admin/admin-passcode-dialog";
 import { REGIONS, getRegion } from "@/lib/data";
 import {
   USER_ROLE_HINT,
@@ -44,6 +47,7 @@ interface UserDirectoryProps {
   error: string;
   onDismissError: () => void;
   onSave: (user: ManagedUser, role: UserRole, regionId: string) => Promise<void>;
+  onToggleSuspend: (user: ManagedUser, suspended: boolean) => Promise<void>;
 }
 
 function UserRow({
@@ -51,14 +55,17 @@ function UserRow({
   isSelf,
   busy,
   onSave,
+  onToggleSuspend,
 }: {
   user: ManagedUser;
   isSelf: boolean;
   busy: boolean;
   onSave: UserDirectoryProps["onSave"];
+  onToggleSuspend: UserDirectoryProps["onToggleSuspend"];
 }) {
   const [role, setRole] = useState<UserRole>(user.role);
   const [regionId, setRegionId] = useState(user.regionId);
+  const [gate, setGate] = useState<null | "save" | "suspend">(null);
 
   useEffect(() => {
     setRole(user.role);
@@ -97,6 +104,12 @@ function UserRow({
               {isSelf ? (
                 <span className="border border-pixel-line/40 bg-pixel-cream px-1.5 py-0.5 text-[8.5px] font-semibold text-pixel-ink/65">
                   Akun Anda
+                </span>
+              ) : null}
+              {user.suspended ? (
+                <span className="inline-flex items-center gap-1 border border-rose-700 bg-rose-50 px-1.5 py-0.5 text-[8.5px] font-bold uppercase tracking-[0.03em] text-rose-800">
+                  <UserX size={9} aria-hidden="true" />
+                  Ditangguhkan
                 </span>
               ) : null}
             </p>
@@ -169,7 +182,7 @@ function UserRow({
 
           <button
             type="button"
-            onClick={() => void onSave(user, role, regionId)}
+            onClick={() => setGate("save")}
             disabled={isSelf || busy || !dirty || invalid}
             className="inline-flex min-h-9 items-center justify-center gap-1 border-2 border-pixel-line bg-pixel-sun px-2.5 font-pixel text-[7px] uppercase text-pixel-line shadow-chip hover:bg-pixel-sun/80 disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -187,7 +200,9 @@ function UserRow({
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t-2 border-pixel-line/15 pt-2">
         <p className="text-[9.5px] leading-relaxed text-pixel-ink/65">
-          {USER_ROLE_HINT[role]}
+          {user.suspended
+            ? "Akun ditangguhkan: tidak dapat masuk, mengirim laporan, atau berkomentar sampai diaktifkan."
+            : USER_ROLE_HINT[role]}
         </p>
         {invalid ? (
           <p className="text-[9.5px] font-semibold text-rose-700">
@@ -199,7 +214,61 @@ function UserRow({
             Perubahan belum disimpan.
           </p>
         ) : null}
+        {!isSelf ? (
+          <button
+            type="button"
+            onClick={() => setGate("suspend")}
+            disabled={busy}
+            className={cn(
+              "ml-auto inline-flex min-h-8 items-center gap-1 border-2 border-pixel-line px-2 py-0.5 text-[9.5px] font-semibold shadow-chip disabled:opacity-50",
+              user.suspended
+                ? "bg-emerald-50 text-emerald-900 hover:bg-emerald-100"
+                : "bg-white text-rose-800 hover:bg-rose-50",
+            )}
+          >
+            {user.suspended ? (
+              <UserCheck size={10} aria-hidden="true" />
+            ) : (
+              <UserX size={10} aria-hidden="true" />
+            )}
+            {user.suspended ? "Aktifkan akun" : "Suspend akun"}
+          </button>
+        ) : null}
       </div>
+
+      <AdminPasscodeDialog
+        open={gate !== null}
+        title={
+          gate === "suspend"
+            ? user.suspended
+              ? "Aktifkan akun pengguna"
+              : "Tangguhkan akun pengguna"
+            : "Simpan perubahan peran"
+        }
+        description={
+          gate === "suspend"
+            ? user.suspended
+              ? `Akun ${user.name} akan dapat masuk dan menulis lagi. Masukkan passcode pengelola untuk melanjutkan.`
+              : `Akun ${user.name} akan langsung kehilangan akses masuk dan penulisan sampai diaktifkan kembali. Masukkan passcode pengelola untuk melanjutkan.`
+            : `Peran ${user.name} akan diubah menjadi ${USER_ROLE_LABEL[role]}. Masukkan passcode pengelola untuk menyimpan.`
+        }
+        confirmLabel={
+          gate === "suspend"
+            ? user.suspended
+              ? "Aktifkan akun"
+              : "Tangguhkan"
+            : "Simpan perubahan"
+        }
+        tone={gate === "suspend" && !user.suspended ? "danger" : "default"}
+        onConfirm={async () => {
+          if (gate === "suspend") {
+            await onToggleSuspend(user, !user.suspended);
+            return;
+          }
+          await onSave(user, role, regionId);
+        }}
+        onClose={() => setGate(null)}
+      />
     </article>
   );
 }
@@ -218,6 +287,7 @@ export function UserDirectory({
   error,
   onDismissError,
   onSave,
+  onToggleSuspend,
 }: UserDirectoryProps) {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterValue>("all");
@@ -257,8 +327,8 @@ export function UserDirectory({
             Pengguna terdaftar
           </h2>
           <p className="mt-1 text-[10px] leading-relaxed text-pixel-ink/70">
-            {formatNumber(users.length)} akun tersinkron di koleksi profil. Ubah
-            peran dan wilayah tugas, lalu simpan.
+            {formatNumber(users.length)} akun unik. Akun ganda dengan email sama
+            otomatis digabung. Ubah peran dan wilayah tugas, lalu simpan.
           </p>
         </div>
         <label className="relative block w-full sm:w-[300px]">
@@ -348,6 +418,7 @@ export function UserDirectory({
             isSelf={user.id === currentUserId}
             busy={busyId === user.id}
             onSave={onSave}
+            onToggleSuspend={onToggleSuspend}
           />
         ))}
 

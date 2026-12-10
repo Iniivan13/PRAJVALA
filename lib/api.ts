@@ -19,6 +19,7 @@ import type {
   UserProfile,
 } from "@/types";
 import { clamp, initialsFor, maskName } from "@/lib/utils";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { getProject } from "@/lib/data";
 import { createFirebaseClient } from "@/utils/firebase/client";
 
@@ -27,6 +28,23 @@ export const SCORE_EFFECT: Record<Suitability, number> = {
   Terlambat: -4,
   "Indikasi Kejanggalan": -9,
 };
+
+/**
+ * Menahan aksi yang dipanggil terlalu sering dari satu peramban. Batas ini
+ * melengkapi aturan Firestore, bukan menggantikannya.
+ */
+function enforceRateLimit(
+  key: string,
+  action: string,
+  limit: number,
+  windowMs: number,
+): void {
+  const message = checkRateLimit(key, {
+    action,
+    rule: { limit, windowMs },
+  });
+  if (message) throw new Error(message);
+}
 
 /**
  * Satu definisi "laporan boleh tampil publik" untuk semua permukaan.
@@ -225,6 +243,13 @@ export const prajvalaApi = {
       throw new Error("Masuk ke akun Anda terlebih dahulu untuk mengirim laporan.");
     }
 
+    enforceRateLimit(
+      `report:${uid}`,
+      "mengirim laporan",
+      3,
+      10 * 60 * 1000,
+    );
+
     const payload = {
       projectId: input.projectId,
       authorName: safeAuthorName,
@@ -275,6 +300,13 @@ export const prajvalaApi = {
       throw new Error("Masuk sebagai administrator untuk menerbitkan bukti resmi.");
     }
 
+    enforceRateLimit(
+      `admin:publish:${uid}`,
+      "menerbitkan bukti resmi",
+      5,
+      15 * 60 * 1000,
+    );
+
     const payload = {
       projectId: input.projectId,
       authorName: "Tim PRAJVALA",
@@ -322,6 +354,13 @@ export const prajvalaApi = {
       throw new Error("Masuk sebagai administrator untuk meninjau laporan.");
     }
 
+    enforceRateLimit(
+      `admin:moderate:${uid}`,
+      "meninjau laporan",
+      30,
+      10 * 60 * 1000,
+    );
+
     try {
       const batch = writeBatch(client.db);
       batch.update(doc(client.db, "reports", reportId), {
@@ -347,6 +386,8 @@ export const prajvalaApi = {
     if (!userId) {
       throw new Error("Masuk ke akun Anda terlebih dahulu untuk mendukung laporan.");
     }
+
+    enforceRateLimit(`vote:${userId}`, "memberi dukungan", 30, 60 * 1000);
 
     const reportRef = doc(client.db, "reports", reportId);
     const voteRef = doc(client.db, "reports", reportId, "votes", userId);
@@ -413,9 +454,17 @@ export const prajvalaApi = {
 
   async deleteReport(reportId: string): Promise<boolean> {
     const client = requireClient();
-    if (!client.auth.currentUser) {
+    const uid = client.auth.currentUser?.uid;
+    if (!uid) {
       throw new Error("Masuk ke akun Anda terlebih dahulu untuk menghapus laporan.");
     }
+
+    enforceRateLimit(
+      `admin:delete:${uid}`,
+      "menghapus laporan",
+      10,
+      10 * 60 * 1000,
+    );
 
     try {
       const batch = writeBatch(client.db);

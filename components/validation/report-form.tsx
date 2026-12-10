@@ -195,9 +195,12 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
         photoUrl: photo ?? undefined,
       });
       onSubmitted(prajvalaApi.toFeedItem(stored, user?.id));
-    } catch {
+    } catch (error) {
       setErrors({
-        form: "Laporan gagal dikirim. Periksa koneksi Anda lalu coba lagi.",
+        form:
+          error instanceof Error
+            ? error.message
+            : "Laporan gagal dikirim. Periksa koneksi Anda lalu coba lagi.",
       });
       setSubmitting(false);
     }

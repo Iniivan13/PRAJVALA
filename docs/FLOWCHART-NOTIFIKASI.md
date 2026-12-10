@@ -194,3 +194,67 @@ Aturan:
   hilang hanya badge dan notifikasi barunya.
 - Laporan baru selalu punya ID baru, sehingga tetap memunculkan badge.
 - Snapshot sesi mencegah panel langsung kosong pada detik pertama dibuka.
+
+## 9. Alur penangguhan akun
+
+```mermaid
+flowchart TD
+    A[Admin membuka tab Pengguna] --> B{Direktori berisi email ganda?}
+    B -- ya --> C[Gabungkan per email di lapisan baca]
+    B -- tidak --> D[Tampilkan daftar]
+    C --> D
+    D --> E[Admin menekan Suspend/Aktifkan]
+    E --> F[Dialog passcode]
+    F --> G{Passcode benar?}
+    G -- tidak --> H[Tampilkan sisa percobaan atau kunci]
+    H --> F
+    G -- ya --> I[setUserSuspension]
+    I --> J[profil.suspended = true/false]
+    J --> K[Catat adminLogs]
+    K --> L[Badge dan tombol diperbarui]
+    J --> M[Pengguna ditangguhkan]
+    M --> N[Login ditolak dan sesi Firebase diakhiri]
+    M --> O[Firestore Rules menolak penulisan]
+```
+
+Aturan:
+
+- Administrator tidak dapat menangguhkan akunnya sendiri dari panel.
+- Penangguhan berlaku pada login berikutnya dan pada sesi yang sedang aktif
+  saat status terbaca.
+- Membaca laporan publik tetap boleh; menulis laporan, komentar, suara,
+  reaksi, dan log audit ditolak.
+
+## 10. Alur passcode dan pembatas laju
+
+```mermaid
+flowchart TD
+    A[Aksi sensitif ditekan] --> B[Dialog passcode]
+    B --> C{Input kosong?}
+    C -- ya --> D[Tombol konfirmasi nonaktif]
+    C -- tidak --> E[Hash SHA-256 input]
+    E --> F{Gerbang terkunci?}
+    F -- ya --> G[Tampilkan sisa waktu tunggu]
+    F -- tidak --> H{Hash cocok?}
+    H -- tidak --> I[Catat kegagalan]
+    I --> J{Sisa percobaan 0?}
+    J -- ya --> K[Kunci 10 menit]
+    J -- tidak --> L[Tampilkan sisa percobaan]
+    H -- ya --> M[Hapus riwayat gagal]
+    M --> N[Jalankan aksi]
+    N --> O[Pembatas laju aksi]
+    O --> P{Batas terlampaui?}
+    P -- ya --> Q[Tampilkan lama tunggu]
+    P -- tidak --> R[Aksi dikirim ke Firestore]
+    R --> S{Aturan Firestore lolos?}
+    S -- ya --> T[Berhasil dan dialog tertutup]
+    S -- tidak --> U[Tampilkan pesan akses]
+```
+
+Aturan:
+
+- Passcode tidak pernah ditampilkan atau disimpan dalam bentuk polos.
+- Pembatas laju klien mencegah pengulangan cepat; aturan Firestore tetap
+  menjadi penentu akhir.
+- Setiap pesan penolakan menyebutkan sisa waktu tunggu agar pengguna tidak
+  mencoba berulang tanpa arah.

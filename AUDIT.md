@@ -1383,3 +1383,109 @@ belum ada panduan fitur untuk pengunjung baru.
 - Verifikasi live Playwright: tautan "Lupa kata sandi?" dan form atur ulang
   tampil di 390 px; container 2560 px selebar 1560 px tanpa overflow; sidebar
   proyek sticky di 1280×832 dengan bottom 808 < 832. Console bersih.
+
+## 27. Akun ganda, penangguhan pengguna, passcode, dan pembatas laju — 10 Desember 2026
+
+### 27.1 Akun ganda di direktori pengguna
+
+- Penyebab: koleksi `profiles` dapat memuat lebih dari satu dokumen dengan
+  email yang sama (misalnya dokumen lama tertinggal setelah akun dibuat ulang).
+  `getAllUsers` memetakan setiap dokumen menjadi satu baris, sehingga nama yang
+  sama tampil dua kali.
+- `lib/users.ts` sekarang memakai `getUserDirectory()` yang menggabungkan
+  dokumen berdasarkan email ternormalisasi (`trim().toLowerCase()`).
+  - Bila terjadi benturan, dokumen dengan peran pengelola menang
+    (`admin` > `pj_daerah` > `warga`) agar akses yang sah tidak hilang.
+  - Bila peran sama, dokumen dengan `createdAt` paling awal dipakai.
+  - Bila masih seri, ID dokumen menjadi penentu agar urutan stabil.
+  - Profil tanpa email tidak digabung karena tidak ada kunci yang aman.
+- Dokumen asli **tidak dihapus**; penggabungan hanya dilakukan di lapisan baca.
+  Panel menampilkan "N akun unik" dan menjelaskan bahwa akun ganda digabung.
+
+### 27.2 Penangguhan akun
+
+- `ManagedUser` dan `UserProfile` mendapat `suspended`, `suspendedAt`, dan
+  `suspendedBy`.
+- `setUserSuspension()` menulis status ke dokumen `profiles`; administrator
+  tidak dapat menangguhkan akunnya sendiri dari panel.
+- `components/admin/user-directory.tsx` menampilkan badge **Ditangguhkan** dan
+  tombol **Suspend akun** / **Aktifkan akun** untuk akun selain diri sendiri.
+  Setiap perubahan meminta passcode dan dicatat di `adminLogs` dengan aksi
+  `suspend`.
+- `components/providers/auth-provider.tsx`:
+  - Menolak login akun yang ditangguhkan dan langsung mengakhiri sesi Firebase.
+  - Sesi lama yang sedang berjalan juga diakhiri saat status ditangguhkan
+    terbaca pada `onAuthStateChanged`.
+- `firestore.rules` menambahkan `isSuspended()` dan menolak penulisan laporan,
+  komentar, suara, reaksi, dokumen privat, dukungan, serta log audit dari akun
+  yang ditangguhkan. Ini yang menegakkan aturan bila UI dilewati.
+
+### 27.3 Passcode untuk aksi sensitif
+
+- Passcode yang hanya diketahui pemilik tidak ditulis polos. Yang tersimpan di
+  klien adalah hash SHA-256; input pengguna di-hash lalu dibandingkan.
+- `components/admin/admin-passcode-dialog.tsx` adalah dialog konfirmasi
+  reusable dengan fokus terkurung, Escape, dan status proses.
+- Gerbang dipasang pada:
+  - verifikasi, penandaan, pengembalian ke antrean, dan penghapusan laporan;
+  - perubahan peran dan wilayah tugas;
+  - penangguhan/aktivasi akun;
+  - penerbitan bukti resmi berfoto.
+- Lima passcode salah dalam 10 menit mengunci gerbang sementara selama 10
+  menit; dialog menampilkan sisa percobaan dan waktu tunggu. Passcode benar
+  menghapus riwayat kegagalan.
+- Batasan yang jujur: ini lapisan konfirmasi UX untuk mengurangi risiko sesi
+  administrator yang ditinggal terbuka. Penyerang yang menguasai sesi tetap
+  dapat memanggil Firestore langsung; karena itu aturan Firestore dan
+  autentikasi Firebase tetap menjadi kontrol utama.
+
+### 27.4 Pembatas laju fitur berbahaya
+
+`lib/rate-limit.ts` menyimpan stempel waktu percobaan di `localStorage` dan
+menghitung sisa waktu tunggu. Semua pesan menyebutkan lama tunggu.
+
+| Fitur | Kunci | Batas |
+| --- | --- | --- |
+| Masuk | `login:<email>` | 6 percobaan / 10 menit |
+| Daftar akun | `register:<email>` | 3 akun / 60 menit |
+| Lupa kata sandi | `reset:<email>` | 3 permintaan / 15 menit |
+| Ubah kata sandi | `password:<uid>` | 5 percobaan / 15 menit |
+| Kirim laporan | `report:<uid>` | 3 laporan / 10 menit |
+| Komentar | `comment:<uid>` | 3 komentar / 2 menit |
+| Dukungan laporan | `vote:<uid>` | 30 / menit |
+| Reaksi laporan/komentar | `reaction:<uid>` | 20 / menit |
+| Moderasi laporan | `admin:moderate:<uid>` | 30 / 10 menit |
+| Hapus laporan | `admin:delete:<uid>` | 10 / 10 menit |
+| Ubah peran | `admin:role:<uid>` | 10 / 10 menit |
+| Suspend/aktifkan | `admin:suspend:<uid>` | 10 / 10 menit |
+| Terbitkan bukti resmi | `admin:publish:<uid>` | 5 / 15 menit |
+| Passcode salah | `admin:passcode` | 5 / 10 menit |
+
+Pembatas ini berjalan di peramban. Pengguna yang menghapus data situs atau
+memakai peramban lain dapat mengulang dari awal, sehingga batas yang mengikat
+tetap perlu ditegakkan di server (Firebase Auth, Firestore Rules, atau Cloud
+Functions).
+
+### 27.5 Matriks pengujian
+
+| Pengujian | Hasil |
+| --- | --- |
+| Typecheck | Lulus, 0 error |
+| Lint | Lulus, 0 warning/error |
+| Build | Lulus, seluruh rute |
+| Dedupe | 7 dokumen uji dengan 4 email sama menjadi 4 baris; profil admin menang; profil tanpa email tidak digabung |
+| Passcode benar | Diterima, dialog tertutup, riwayat gagal dihapus |
+| Passcode salah 5× | Ditolak, sisa percobaan turun, gerbang terkunci sementara |
+| Passcode benar saat terkunci | Ditolak dengan pesan waktu tunggu |
+| Dialog 390×844 | 366 px, tidak terpotong, tanpa overflow horizontal |
+| Dialog 1280×832 | 448 px, tidak terpotong |
+| Tombol suspend | Muncul untuk akun lain, badge Ditangguhkan tampil |
+| Moderasi | Tombol verifikasi membuka dialog passcode |
+| Regresi 320–2560 px | Lulus; toast, sidebar proyek, lupa password, no-JS tetap aman |
+| Console | 0 error |
+
+### 27.6 Publikasi
+
+- Commit: **`TBD`**.
+- Deploy produksi Vercel: **`TBD`**.
+- URL live: **https://prajvala.vercel.app**.

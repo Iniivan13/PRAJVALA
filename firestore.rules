@@ -28,6 +28,14 @@ service cloud.firestore {
       return hasProfileRole('pj_daerah');
     }
 
+    // Akun yang ditangguhkan tetap punya dokumen profil, tetapi tidak boleh
+    // menulis apa pun sampai diaktifkan kembali oleh administrator.
+    function isSuspended() {
+      return signedIn()
+        && exists(ownProfilePath())
+        && get(ownProfilePath()).data.suspended == true;
+    }
+
     // PJ daerah hanya boleh meninjau laporan pada wilayah tugasnya.
     function canModerateReport(regionId) {
       return isAdmin()
@@ -60,6 +68,7 @@ service cloud.firestore {
       allow update: if signedIn() && (
         (
           request.auth.uid == uid
+          && !isSuspended()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'fullName',
             'regionId'
@@ -74,7 +83,10 @@ service cloud.firestore {
             'regionId',
             'role',
             'updatedAt',
-            'promotedBy'
+            'promotedBy',
+            'suspended',
+            'suspendedAt',
+            'suspendedBy'
           ])
           && request.resource.data.role in ['warga', 'pj_daerah', 'admin']
           && request.resource.data.regionId is string
@@ -93,7 +105,7 @@ service cloud.firestore {
       // Warga: laporan selalu masuk sebagai `pending`, membawa regionId, dan
       // tidak boleh memverifikasi dirinya sendiri.
       // Admin: boleh menerbitkan bukti resmi dengan foto wajib.
-      allow create: if signedIn() && (
+      allow create: if signedIn() && !isSuspended() && (
         (
           request.resource.data.keys().hasOnly([
             'projectId',
@@ -199,7 +211,7 @@ service cloud.firestore {
       // Dukungan warga: hanya boleh mengubah jumlah suara sebanyak satu langkah
       // dan harus disertai dokumen suara milik pengguna yang sesuai.
       // Admin / PJ daerah: hanya boleh mengubah kolom moderasi.
-      allow update: if signedIn() && (
+      allow update: if signedIn() && !isSuspended() && (
         (
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['upvoteCount'])
           && (
@@ -238,6 +250,7 @@ service cloud.firestore {
 
       allow delete: if (
         signedIn()
+        && !isSuspended()
         && exists(/databases/$(database)/documents/reportPrivate/$(reportId))
         && get(/databases/$(database)/documents/reportPrivate/$(reportId))
           .data.authorId == request.auth.uid
@@ -248,7 +261,9 @@ service cloud.firestore {
       // dibaca publik karena ID dokumennya adalah UID.
       match /votes/{uid} {
         allow read: if signedIn() && request.auth.uid == uid;
-        allow create, delete: if signedIn() && request.auth.uid == uid;
+        allow create, delete: if signedIn()
+          && !isSuspended()
+          && request.auth.uid == uid;
         allow update: if false;
       }
 
@@ -257,11 +272,13 @@ service cloud.firestore {
       match /reactions/{uid} {
         allow read: if signedIn() && request.auth.uid == uid;
         allow create: if signedIn()
+          && !isSuspended()
           && request.auth.uid == uid
           && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
           && request.resource.data.value in ['like', 'dislike']
           && request.resource.data.updatedAt == request.time;
         allow update: if signedIn()
+          && !isSuspended()
           && request.auth.uid == uid
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
             'value',
@@ -269,7 +286,9 @@ service cloud.firestore {
           ])
           && request.resource.data.value in ['like', 'dislike']
           && request.resource.data.updatedAt == request.time;
-        allow delete: if signedIn() && request.auth.uid == uid;
+        allow delete: if signedIn()
+          && !isSuspended()
+          && request.auth.uid == uid;
       }
 
       function reportReactionBefore() {
@@ -303,6 +322,7 @@ service cloud.firestore {
       match /reactionStats/{statsId} {
         allow read: if true;
         allow create: if signedIn()
+          && !isSuspended()
           && statsId == 'summary'
           && request.resource.data.keys().hasOnly(['likes', 'dislikes', 'updatedAt'])
           && request.resource.data.likes is int
@@ -323,6 +343,7 @@ service cloud.firestore {
             )
           );
         allow update: if signedIn()
+          && !isSuspended()
           && statsId == 'summary'
           && request.resource.data.keys().hasOnly(['likes', 'dislikes', 'updatedAt'])
           && request.resource.data.likes is int
@@ -343,6 +364,7 @@ service cloud.firestore {
       match /comments/{commentId} {
         allow read: if true;
         allow create: if signedIn()
+          && !isSuspended()
           && request.resource.data.keys().hasOnly([
             'authorName',
             'text',
@@ -399,11 +421,13 @@ service cloud.firestore {
         match /reactions/{uid} {
           allow read: if signedIn() && request.auth.uid == uid;
           allow create: if signedIn()
+            && !isSuspended()
             && request.auth.uid == uid
             && request.resource.data.keys().hasOnly(['value', 'updatedAt'])
             && request.resource.data.value in ['like', 'dislike']
             && request.resource.data.updatedAt == request.time;
           allow update: if signedIn()
+            && !isSuspended()
             && request.auth.uid == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
               'value',
@@ -411,12 +435,15 @@ service cloud.firestore {
             ])
             && request.resource.data.value in ['like', 'dislike']
             && request.resource.data.updatedAt == request.time;
-          allow delete: if signedIn() && request.auth.uid == uid;
+          allow delete: if signedIn()
+            && !isSuspended()
+            && request.auth.uid == uid;
         }
 
         match /reactionStats/{statsId} {
           allow read: if true;
           allow create: if signedIn()
+            && !isSuspended()
             && statsId == 'summary'
             && request.resource.data.keys().hasOnly([
               'likes',
@@ -441,6 +468,7 @@ service cloud.firestore {
               )
             );
           allow update: if signedIn()
+            && !isSuspended()
             && statsId == 'summary'
             && request.resource.data.keys().hasOnly([
               'likes',
@@ -468,6 +496,7 @@ service cloud.firestore {
         resource.data.authorId == request.auth.uid || isAdmin()
       );
       allow create: if signedIn()
+        && !isSuspended()
         && request.resource.data.keys().hasOnly([
           'authorId',
           'moderatedBy',
@@ -491,6 +520,7 @@ service cloud.firestore {
         resource.data.authorId == request.auth.uid || isAdmin()
       );
       allow create: if signedIn()
+        && !isSuspended()
         && request.resource.data.keys().hasOnly([
           'authorId',
           'reportId',
@@ -514,7 +544,9 @@ service cloud.firestore {
 
     // Daftar dukungan milik satu warga, dipakai untuk dasbor akun.
     match /userVotes/{uid}/reports/{reportId} {
-      allow read, create, delete: if signedIn() && request.auth.uid == uid;
+      allow read, create, delete: if signedIn()
+        && !isSuspended()
+        && request.auth.uid == uid;
       allow update: if false;
     }
 
@@ -522,7 +554,7 @@ service cloud.firestore {
     // atau delete dari klien.
     match /adminLogs/{logId} {
       allow read: if isAdmin();
-      allow create: if isAdmin() || isPjDaerah();
+      allow create: if (isAdmin() || isPjDaerah()) && !isSuspended();
       allow update, delete: if false;
     }
 

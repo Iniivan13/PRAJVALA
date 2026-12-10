@@ -12,6 +12,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { useId, useState } from "react";
+import { AdminPasscodeDialog } from "@/components/admin/admin-passcode-dialog";
 import { logAdminAction } from "@/lib/admin";
 import { prajvalaApi } from "@/lib/api";
 import { PROJECTS, getProject } from "@/lib/data";
@@ -64,6 +65,7 @@ export function EvidencePublisher({ actor, onPublished }: EvidencePublisherProps
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [passcodeOpen, setPasscodeOpen] = useState(false);
 
   const project = getProject(projectId);
 
@@ -102,7 +104,7 @@ export function EvidencePublisher({ actor, onPublished }: EvidencePublisherProps
     setPhotoName("");
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     setSuccess("");
@@ -120,6 +122,14 @@ export function EvidencePublisher({ actor, onPublished }: EvidencePublisherProps
       return;
     }
 
+    setPasscodeOpen(true);
+  };
+
+  const handleConfirm = async () => {
+    if (!project || !photo) return;
+
+    setError("");
+    setSuccess("");
     setSubmitting(true);
     try {
       const stored = await prajvalaApi.publishOfficialEvidence({
@@ -417,6 +427,15 @@ export function EvidencePublisher({ actor, onPublished }: EvidencePublisherProps
           ) : null}
         </div>
       </aside>
+
+      <AdminPasscodeDialog
+        open={passcodeOpen}
+        title="Terbitkan bukti resmi"
+        description={`Bukti resmi untuk ${project?.name ?? "proyek ini"} akan langsung tampil terverifikasi di halaman proyek. Masukkan passcode pengelola untuk melanjutkan.`}
+        confirmLabel="Terbitkan bukti"
+        onConfirm={handleConfirm}
+        onClose={() => setPasscodeOpen(false)}
+      />
     </div>
   );
 }

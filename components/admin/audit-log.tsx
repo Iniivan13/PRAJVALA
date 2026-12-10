@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Trash2,
   UserCog,
+  UserX,
 } from "lucide-react";
 import {
   ADMIN_ACTION_LABEL,
@@ -27,6 +28,7 @@ const ACTION_STYLE: Record<
   delete: { chip: "bg-rose-50 text-rose-900", icon: Trash2 },
   publish: { chip: "bg-pixel-sun text-pixel-line", icon: Camera },
   role: { chip: "bg-amber-50 text-amber-900", icon: UserCog },
+  suspend: { chip: "bg-rose-50 text-rose-900", icon: UserX },
   source: { chip: "bg-sky-50 text-sky-900", icon: Link2 },
 };
 

@@ -31,6 +31,7 @@ import {
 } from "react";
 import { REGIONS } from "@/lib/data";
 import { NOTIFICATIONS } from "@/lib/notify";
+import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import type { AuthResult, RegisterInput, UserProfile } from "@/types";
 import { createFirebaseClient, isFirebaseConfigured } from "@/utils/firebase/client";
 
@@ -154,6 +155,7 @@ async function profileFromFirebase(user: FirebaseUser): Promise<UserProfile> {
     createdAt: user.metadata.creationTime ?? new Date().toISOString(),
     source: "firebase",
     role: "warga",
+    suspended: false,
   };
 
   // Custom claim adalah sumber kebenaran utama. Peran `pj_daerah` dan
@@ -188,6 +190,7 @@ async function profileFromFirebase(user: FirebaseUser): Promise<UserProfile> {
         regionId: resolveRegionId(
           typeof data.regionId === "string" ? data.regionId : undefined,
         ),
+        suspended: data.suspended === true,
       };
     }
   } catch {
@@ -217,7 +220,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      void profileFromFirebase(firebaseUser).then((profile) => {
+      void profileFromFirebase(firebaseUser).then(async (profile) => {
+        if (profile.suspended) {
+          // Sesi lama milik akun yang baru ditangguhkan harus dihentikan.
+          try {
+            const activeClient = createFirebaseClient();
+            if (activeClient) await signOut(activeClient.auth);
+          } catch {
+            // Abaikan; state di memori tetap dibersihkan.
+          }
+          setUser(null);
+          setIsHydrated(true);
+          return;
+        }
         setUser(profile);
         setIsHydrated(true);
       });
@@ -244,6 +259,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      const limited = checkRateLimit(`login:${normalized}`, {
+        action: "mencoba masuk",
+        rule: { limit: 6, windowMs: 10 * 60 * 1000 },
+      });
+      if (limited) return { ok: false, error: limited };
+
       try {
         const credential = await signInWithEmailAndPassword(
           client.auth,
@@ -251,6 +272,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           password,
         );
         const profile = await profileFromFirebase(credential.user);
+        if (profile.suspended) {
+          try {
+            await signOut(client.auth);
+          } catch {
+            // Abaikan; pengguna tetap tidak diberi sesi di aplikasi.
+          }
+          setUser(null);
+          return {
+            ok: false,
+            error:
+              "Akun ini ditangguhkan oleh pengelola. Hubungi pengelola PRAJVALA untuk mengaktifkannya kembali.",
+          };
+        }
+        resetRateLimit(`login:${normalized}`);
         setUser(profile);
         NOTIFICATIONS.login();
         return { ok: true, message: "Berhasil masuk." };
@@ -275,6 +310,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const normalized = normalizeEmail(input.email);
     const displayName = normalizeName(input.name);
+
+    const limited = checkRateLimit(`register:${normalized}`, {
+      action: "mendaftar akun",
+      rule: { limit: 3, windowMs: 60 * 60 * 1000 },
+    });
+    if (limited) return { ok: false, error: limited };
 
     try {
       const credential = await createUserWithEmailAndPassword(
@@ -329,6 +370,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         error: "Firebase belum dikonfigurasi. Hubungi pengelola PRAJVALA.",
       };
     }
+
+    const limited = checkRateLimit(`reset:${normalized}`, {
+      action: "meminta atur ulang kata sandi",
+      rule: { limit: 3, windowMs: 15 * 60 * 1000 },
+    });
+    if (limited) return { ok: false, error: limited };
 
     try {
       await sendPasswordResetEmail(client.auth, normalized);
@@ -403,6 +450,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (currentPassword === nextPassword) {
         return { ok: false, error: "Kata sandi baru harus berbeda dari yang sekarang." };
       }
+
+      const limited = checkRateLimit(`password:${current.uid}`, {
+        action: "mengubah kata sandi",
+        rule: { limit: 5, windowMs: 15 * 60 * 1000 },
+      });
+      if (limited) return { ok: false, error: limited };
 
       try {
         const credential = EmailAuthProvider.credential(current.email, currentPassword);

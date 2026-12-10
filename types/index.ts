@@ -329,6 +329,8 @@ export interface UserProfile {
    * pada dokumen profil. Klien tidak dapat menaikkan perannya sendiri.
    */
   role?: UserRole;
+  /** Akun ditangguhkan pengelola: tidak boleh masuk atau menulis. */
+  suspended?: boolean;
 }
 
 export interface RegisterInput {
