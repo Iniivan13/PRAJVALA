@@ -577,15 +577,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                     </span>
                   </div>
 
-                  <a href="#validasi" className="btn-amber mt-3 w-full">
-                    <Camera size={13} aria-hidden="true" />
-                    Verifikasi lapangan
-                  </a>
-                  <Link href="/anggaran" className="btn-secondary mt-2 w-full">
-                    Lihat anggaran wilayah
-                    <ArrowRight size={12} aria-hidden="true" />
-                  </Link>
-
                   <p className="mt-3 flex items-start gap-1.5 text-[9px] leading-relaxed text-pixel-ink/65">
                     <SpriteDocument size={12} className="mt-0.5 shrink-0 text-pixel-wood-cta" />
                     Dataset demonstrasi: RAB, jadwal, dan foto ilustrasi. Nomor
@@ -593,20 +584,6 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                   </p>
                 </div>
               </div>
-            </div>
-
-            <div className="border-4 border-pixel-line bg-pixel-sun/40 p-3.5 shadow-card">
-              <a
-                href="#validasi"
-                className="inline-flex min-h-7 items-center gap-1.5 font-pixel text-[7px] uppercase leading-[1.6] text-pixel-line"
-              >
-                <Camera size={11} aria-hidden="true" />
-                Punya bukti di lokasi? Kirim laporan lapangan
-                <ArrowRight size={10} aria-hidden="true" />
-              </a>
-              <p className="mt-1.5 text-[9.5px] leading-relaxed text-pixel-ink/80">
-                Identitas dan metadata pribadi akan disamarkan.
-              </p>
             </div>
 
             <div className="flex items-center gap-2.5 border-4 border-pixel-line bg-white px-3 py-2.5 shadow-card">

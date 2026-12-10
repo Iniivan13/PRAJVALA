@@ -108,7 +108,10 @@ export function ValidationSection({ project }: { project: Project }) {
         setOfficialCount(feed.filter((report) => isPublicReport(report)).length);
 
         if (isDemonstration) {
-          setUserReports([]);
+          // Di Mode Demo, feed tetap memakai dataset percontohan, tetapi laporan
+          // yang dikirim akun ini sendiri tetap ditampilkan (ditandai "Laporan
+          // Anda") supaya pengirim tahu laporannya benar-benar tersimpan.
+          setUserReports(feed.filter((report) => report.isUserSubmitted === true));
           const seedIds = seedReports.map((report) => report.id);
           if (seedIds.length > 0) {
             const summary = await prajvalaApi.getVoteSummary(seedIds);
@@ -156,7 +159,9 @@ export function ValidationSection({ project }: { project: Project }) {
   }, [success]);
 
   const allReports = useMemo(() => {
-    const source = isDemonstration ? seedReports : userReports;
+    const source = isDemonstration
+      ? [...userReports, ...seedReports]
+      : userReports;
     // Detail proyek tetap mengikuti filter wilayah yang sama dengan papan
     // laporan. Tanpa ini, laporan Depok bisa tampil di halaman proyek saat
     // pengunjung sedang memfilter Cibinong, tetapi tidak ada di /laporan.
@@ -310,11 +315,10 @@ export function ValidationSection({ project }: { project: Project }) {
 
   const handleSubmitted = (report: CitizenReport) => {
     // Laporan baru selalu milik penonton dan belum tentu lolos moderasi.
-    // Di Mode Demo jangan dimasukkan ke feed percontohan; di Mode Resmi feed
-    // memakai aturan visibilitas yang sama dengan papan laporan.
-    if (!isDemonstration) {
-      setUserReports((previous) => [report, ...previous]);
-    }
+    // Tampilkan langsung agar pengirim tahu laporannya tersimpan; di Mode Demo
+    // laporan ini ditandai "Laporan Anda" dan tidak menggabungkan laporan warga
+    // lain ke dataset percontohan.
+    setUserReports((previous) => [report, ...previous]);
     setIsFormOpen(false);
     setSuccess(true);
     setFilter("Semua");

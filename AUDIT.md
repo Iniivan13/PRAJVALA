@@ -1620,3 +1620,55 @@ Functions).
   `'suspended' in get(ownProfilePath()).data`.
 - Tidak diperlukan redeploy Vercel (perubahan hanya pada `firestore.rules`).
 - URL live: **https://prajvala.vercel.app**.
+
+## 30. Laporan warga terlihat setelah dikirim & sidebar tanpa tombol berlebih — 10 Desember 2026
+
+### 30.1 Laporan tersimpan tetapi tidak terlihat
+
+- Setelah perbaikan aturan (bagian 29), pengiriman laporan berhasil: tiga laporan
+  dari akun "U***" untuk `rehabilitasi-sdn-sukamaju-02` ditemukan di koleksi
+  `reports` produksi (10 Des 2026, 09:53–09:57 UTC, status `pending`).
+- Yang hilang bukan penyimpanannya, melainkan visibilitasnya:
+  - Di Mode Demo, `ValidationSection` sengaja mengosongkan `userReports`
+    sehingga laporan yang baru dikirim tidak muncul di feed percontohan.
+  - Pengirim hanya melihat banner sukses ±9 detik lalu feed demo yang tidak
+    berubah, sehingga menyimpulkan "tidak ada yang masuk".
+- Perbaikan di `components/validation/validation-section.tsx`:
+  - Saat memuat di Mode Demo, `userReports` kini berisi hanya laporan milik
+    penonton sendiri (`isUserSubmitted === true`), bukan kosong.
+  - `allReports` di Mode Demo menggabungkan `userReports` di atas
+    `seedReports`, sehingga laporan sendiri tampil dengan badge **Laporan Anda**
+    dan chip **Menunggu tinjauan** tanpa mencampur laporan warga lain ke
+    dataset percontohan.
+  - `handleSubmitted` selalu menambahkan laporan baru ke `userReports` di semua
+    mode, jadi laporan langsung tampil setelah dikirim.
+- Diverifikasi dengan harness sementara (lalu dikembalikan): feed Mode Demo
+  menampilkan kartu "Laporan Anda" + "Menunggu tinjauan".
+
+### 30.2 Sidebar tanpa tombol berlebih
+
+- `Ringkasan proyek` dihapus dari tombol-tombol redundan:
+  - "Verifikasi lapangan", "Lihat anggaran wilayah", dan kotak
+    "Punya bukti di lokasi? Kirim laporan lapangan".
+- Tombol **Kirim laporan lapangan** tetap ada satu-satunya di bagian
+  "Validasi partisipatif warga" (tempat formulir berada).
+- Sidebar kini murni informasi (pagu, progres, terealisasi/sisa, skor/laporan,
+  status/TA, catatan dataset, sumber) dan hanya setinggi ±433 px — muat penuh
+  bahkan di jendela 1366×768 tanpa scroll internal.
+
+### 30.3 Matriks pengujian
+
+| Pengujian | Hasil |
+| --- | --- |
+| Feed Mode Demo menampilkan laporan sendiri | Kartu "Laporan Anda" + "Menunggu tinjauan" tampil |
+| Tombol kirim di bagian validasi | Tetap ada (1 tombol) |
+| Sidebar 1366×768 | 433 px, muat penuh, tanpa scroll internal |
+| Sidebar sticky | Top 96, bottom 529 |
+| Regresi 320–2560 px | Lulus |
+| Console | 0 error |
+
+### 30.4 Publikasi
+
+- Commit: **`TBD`**.
+- Deploy produksi Vercel: **`TBD`**.
+- URL live: **https://prajvala.vercel.app**.
