@@ -1723,6 +1723,13 @@ Functions).
 
 ### 31.4 Publikasi
 
-- Commit: **`TBD`**.
-- Deploy produksi Vercel: **`TBD`**.
+- Commit: **`75d1386`**
+  (`feat: centralize all citizen reports on the /laporan board`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `75d1386`.
+- Deploy produksi Vercel: **`dpl_GgBeKB9XaZxtDPg5GY1t3rMEnxCK`**, status
+  **READY**, target production.
 - URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: `/laporan` menampilkan laporan asli U***
+  (pending) di Mode Resmi dan Mode Demo (dengan chip "Warga asli" +
+  "Menunggu tinjauan").
