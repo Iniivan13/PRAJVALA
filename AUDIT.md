@@ -1669,6 +1669,14 @@ Functions).
 
 ### 30.4 Publikasi
 
-- Commit: **`TBD`**.
-- Deploy produksi Vercel: **`TBD`**.
+- Commit: **`8e3a1fc`**
+  (`fix: show submitted reports to their author and declutter project
+  sidebar`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `8e3a1fc`.
+- Deploy produksi Vercel: **`dpl_6pJUpJKGX1gV3mApmrvMgXtykjUM`**, status
+  **READY**, target production.
 - URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: tombol berlebih di sidebar hilang, tombol
+  "Kirim laporan lapangan" tetap ada di bagian validasi, dan sidebar setinggi
+  ±433 px muat penuh di 1366×768 tanpa scroll internal.
