@@ -1610,8 +1610,13 @@ Functions).
 
 ### 29.4 Publikasi
 
-- Commit: **`TBD`**.
-- Deploy Firestore Rules produksi: **`TBD`** (melalui `firebase deploy
-  --only firestore:rules`).
+- Commit: **`ed8d43d`**
+  (`fix(firestore): allow writes from profiles created before suspension
+  feature`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `ed8d43d`.
+- Deploy Firestore Rules produksi: sukses via `firebase deploy
+  --only firestore:rules`; ruleset live diverifikasi memuat penjaga field
+  `'suspended' in get(ownProfilePath()).data`.
 - Tidak diperlukan redeploy Vercel (perubahan hanya pada `firestore.rules`).
 - URL live: **https://prajvala.vercel.app**.
