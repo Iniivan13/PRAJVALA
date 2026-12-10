@@ -1486,6 +1486,14 @@ Functions).
 
 ### 27.6 Publikasi
 
-- Commit: **`TBD`**.
-- Deploy produksi Vercel: **`TBD`**.
+- Commit: **`0b55701`**
+  (`feat: dedupe users, suspend accounts, passcode gate, and rate limits`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `0b55701`.
+- Deploy produksi Vercel: **`dpl_BNq5oQZNUs4HPDcX1s7kK1V53dE1`**, status
+  **READY**, target production.
 - URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: beranda, lupa kata sandi, container 2560 px, dan
+  sidebar proyek tetap lulus. Panel admin memerlukan akun pengelola sehingga
+  alur passcode/suspend diuji lewat pratinjau lokal dan unit test. Console
+  bersih.
