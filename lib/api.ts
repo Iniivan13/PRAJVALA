@@ -60,14 +60,17 @@ export function isPublicReport(
 }
 
 /**
- * Laporan yang boleh dilihat penonton: laporan publik, laporan miliknya
- * sendiri (agar bisa dihapus/ditinjau), atau seluruh laporan untuk admin.
+ * Laporan yang boleh dilihat penonton.
+ *
+ * Semua laporan ditampilkan (termasuk yang belum diverifikasi); statusnya
+ * ditandai lewat chip "Menunggu tinjauan" / "Ditandai" / "Lolos moderasi" di
+ * kartu. Ini menjaga satu papan laporan terpusat untuk seluruh wilayah.
  */
 export function isReportVisibleToViewer(
-  report: Pick<CitizenReport, "verified" | "moderationStatus" | "isUserSubmitted">,
-  isAdmin = false,
+  _report: Pick<CitizenReport, "verified" | "moderationStatus" | "isUserSubmitted">,
+  _isAdmin = false,
 ): boolean {
-  return isPublicReport(report) || report.isUserSubmitted === true || isAdmin;
+  return true;
 }
 
 export function computeValidationScore(

@@ -17,6 +17,7 @@ import {
   Search,
   ShieldCheck,
   ThumbsUp,
+  UserRound,
   Users,
   X,
 } from "lucide-react";
@@ -121,7 +122,9 @@ export function ReportsBoard() {
     };
   }, [isDemonstration, user?.id, isAdmin]);
 
-  const baseReports = isDemonstration ? CITIZEN_REPORTS : liveReports;
+  const baseReports = isDemonstration
+    ? [...liveReports, ...CITIZEN_REPORTS]
+    : liveReports;
 
   const reports = useMemo(() => {
     const withProject = baseReports
@@ -194,7 +197,11 @@ export function ReportsBoard() {
 
   const totalUpvotes = reports.reduce((sum, entry) => sum + entry.report.upvotes, 0);
   const verifiedCount = reports.filter((entry) => isPublicReport(entry.report)).length;
-  const sourceLabel = isDemonstration ? "dataset demo" : "Firestore";
+  const sourceLabel = isDemonstration
+    ? liveReports.length > 0
+      ? "demo + warga asli"
+      : "dataset demo"
+    : "Firestore";
 
   const stats = [
     {
@@ -425,15 +432,32 @@ export function ReportsBoard() {
                     <div className="min-w-0">
                       <p className="flex flex-wrap items-center gap-1.5 text-[11.5px] font-bold text-pixel-line">
                         <span className="truncate">{report.author}</span>
+                        {isDemonstration && report.source === "firebase" ? (
+                          <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-sky-50 px-1 py-0.5 text-[9px] font-semibold text-sky-900">
+                            <BadgeCheck size={9} aria-hidden="true" />
+                            Warga asli
+                          </span>
+                        ) : null}
                         {isPublicReport(report) ? (
                           <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-emerald-50 px-1 py-0.5 text-[9px] font-semibold text-emerald-900">
                             <BadgeCheck size={9} aria-hidden="true" />
                             Lolos moderasi
                           </span>
-                        ) : report.isUserSubmitted ? (
+                        ) : report.moderationStatus === "flagged" ? (
+                          <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-rose-50 px-1 py-0.5 text-[9px] font-semibold text-rose-900">
+                            <AlertTriangle size={9} aria-hidden="true" />
+                            Ditandai
+                          </span>
+                        ) : (
                           <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-amber-50 px-1 py-0.5 text-[9px] font-semibold text-amber-900">
                             <Clock3 size={9} aria-hidden="true" />
-                            Laporan Anda · menunggu tinjauan
+                            Menunggu tinjauan
+                          </span>
+                        )}
+                        {report.isUserSubmitted ? (
+                          <span className="inline-flex items-center gap-0.5 border border-pixel-line bg-pixel-sun px-1 py-0.5 text-[9px] font-bold text-pixel-line">
+                            <UserRound size={9} aria-hidden="true" />
+                            Laporan Anda
                           </span>
                         ) : null}
                       </p>

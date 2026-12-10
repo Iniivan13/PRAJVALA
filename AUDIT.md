@@ -1680,3 +1680,49 @@ Functions).
 - Verifikasi live Playwright: tombol berlebih di sidebar hilang, tombol
   "Kirim laporan lapangan" tetap ada di bagian validasi, dan sidebar setinggi
   ±433 px muat penuh di 1366×768 tanpa scroll internal.
+
+## 31. Laporan dari halaman proyek terpusat di /laporan — 10 Desember 2026
+
+### 31.1 Gejala
+
+- Laporan yang dikirim dari halaman proyek (mis. `rehabilitasi-sdn-sukamaju-02`)
+  tersimpan di Firestore tetapi tidak muncul di papan terpusat `/laporan`.
+- Penyebab, dua lapis:
+  - Di **Mode Demo**, `/laporan` hanya menampilkan `CITIZEN_REPORTS`
+    (dataset percontohan), sehingga laporan asli tidak pernah tampil.
+  - Di **Mode Resmi**, `isReportVisibleToViewer()` hanya memperlihatkan laporan
+    yang lolos moderasi, milik penonton sendiri, atau untuk admin — laporan
+    yang belum diverifikasi disembunyikan dari pengunjung lain.
+
+### 31.2 Perbaikan (sentralisasi)
+
+- `lib/api.ts` — `isReportVisibleToViewer()` kini mengembalikan `true`:
+  seluruh laporan ditampilkan di papan laporan dan feed proyek; statusnya
+  ditandai lewat chip di kartu, bukan dengan menghilangkan kartunya.
+- `components/reports/reports-board.tsx`:
+  - `baseReports` di Mode Demo menjadi `[...liveReports, ...CITIZEN_REPORTS]`
+    sehingga laporan asli ikut tampil bersama dataset percontohan.
+  - Kartu menampilkan chip status: **Lolos moderasi** (terverifikasi),
+    **Ditandai** (flagged), **Menunggu tinjauan** (pending), plus **Laporan
+    Anda** untuk milik penonton, dan **Warga asli** untuk laporan Firestore
+    saat Mode Demo agar tidak tertukar dengan kartu percontohan.
+  - Label sumber statistik menjadi "demo + warga asli" bila ada laporan asli
+    di Mode Demo.
+- Feed proyek (`ValidationSection`) memakai fungsi visibilitas yang sama,
+  sehingga konsisten dengan papan laporan.
+
+### 31.3 Verifikasi
+
+| Pengujian | Hasil |
+| --- | --- |
+| `/laporan` Mode Resmi menampilkan 3 laporan U*** (pending) | ✔ dengan chip "Menunggu tinjauan" |
+| `/laporan` Mode Demo menampilkan laporan asli | ✔ dengan chip "Warga asli" + "Menunggu tinjauan" |
+| Kartu demo tidak tertukar dengan laporan asli | ✔ (chip "Warga asli" pembeda) |
+| Regresi 320–2560 px | Lulus |
+| Console | 0 error |
+
+### 31.4 Publikasi
+
+- Commit: **`TBD`**.
+- Deploy produksi Vercel: **`TBD`**.
+- URL live: **https://prajvala.vercel.app**.
