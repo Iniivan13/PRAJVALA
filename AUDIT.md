@@ -1549,6 +1549,14 @@ Functions).
 
 ### 28.4 Publikasi
 
-- Commit: **`TBD`**.
-- Deploy produksi Vercel: **`TBD`**.
+- Commit: **`41caacc`**
+  (`fix: keep project summary sidebar fully visible on laptops`).
+- Push: `private/fix/production-quality`, `origin/main`, dan
+  `origin/fix/production-quality` pada `41caacc`.
+- Deploy produksi Vercel: **`dpl_EWTVNQPRT4fBRYSyW76ccHP7CHzx`**, status
+  **READY**, target production.
 - URL live: **https://prajvala.vercel.app**.
+- Verifikasi live Playwright: pada 1366×768 dan 1280×832, sidebar sticky di
+  top 96 dan bottom 738 — seluruh konten (termasuk kartu "Sumber") terlihat
+  tanpa scroll internal. Panel "Informasi proyek" menampilkan penyedia,
+  kontrak, pelaksanaan, wilayah, alamat, koordinat, dan "Lihat di peta".
