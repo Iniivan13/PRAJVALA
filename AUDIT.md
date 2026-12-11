@@ -350,6 +350,12 @@ Rekomendasi:
 
 Alternatif: default `Demonstrasi` dengan banner besar. Ini lebih terisi, tetapi lebih berisiko disalahartikan. Butuh keputusan pemilik.
 
+> **Catatan keputusan (11 Des 2026).** Opsi alternatif diambil setelah audit
+> kelengkapan menunjukkan halaman inti tampak kosong bagi pengunjung baru.
+> Kunjungan pertama kini dibuka dalam Mode Demonstrasi; integritas dijaga oleh
+> banner wajib, badge `demonstration` pada setiap kartu, dan pilihan pengunjung
+> yang selalu diingat. Lihat `docs/AUDIT-JURI.md` temuan #1.
+
 ---
 
 ## 7. Audit privasi & keamanan
@@ -723,7 +729,7 @@ type PriceReviewStatus =
 ## 16. Keputusan yang sudah diambil
 
 1. **Rencana:** P0 → P1/P2, tanpa redesign. Fase 1–3 selesai; Fase 4 sebagian.
-2. **Mode data default:** `Resmi`, dengan sakelar `Demo` eksplisit yang tersimpan di `prajvala:data-mode:v1`. Default tidak pernah berubah menjadi demo tanpa tindakan pengguna.
+2. **Mode data default:** ~~`Resmi`~~ → **`Demonstrasi` sejak 11 Des 2026** (lihat §6.3). Sakelar `Resmi`/`Demo` tetap eksplisit dan pilihan pengunjung tersimpan di `prajvala:data-mode:v1`; banner + badge sumber wajib tampil selama mode demonstrasi aktif.
 3. **Nasib proyek lama:** semua wilayah dan record lama diarsipkan; `sukamaju` dipertahankan sebagai demo `kota-depok` karena alamat/koordinatnya berada di Depok. Cibinong dan TB Simatupang boleh menampilkan nol proyek/anggaran.
 4. **Privasi:** pisah dokumen publik/privat (`reportPrivate`, `commentPrivate`), UID reaksi hanya dapat dibaca pemilik, agregat reaksi publik di `reactionStats/summary`.
 5. **Retensi:** belum diputuskan. Perlu kebijakan purge laporan/bukti sebelum produksi.

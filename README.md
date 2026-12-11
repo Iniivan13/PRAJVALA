@@ -429,12 +429,19 @@ pola `^https://(drive|docs)\.google\.com/.+`, kategori yang diizinkan, tahun
 
 ### Mode Resmi dan Mode Demo
 
-- **Mode Resmi** adalah default. Halaman hanya menampilkan data resmi dan
-  laporan warga yang sudah lolos moderasi. Wilayah dengan `budgetAvailable:
-  false` menampilkan "tidak tersedia", bukan angka nol.
-- **Mode Demo** harus diaktifkan eksplisit lewat toggle. Dataset percontohan
-  (`PROJECTS`, `CITIZEN_REPORTS`, dokumen, RAB) baru terbuka setelah gerbang
-  demo disetujui, lengkap dengan banner dan badge sumber.
+- **Kunjungan pertama** dibuka dalam **Mode Demonstrasi**. Alasannya praktis:
+  halaman inti (`/proyek`, `/anggaran`, beranda) tidak boleh tampak kosong bagi
+  pengunjung baru. Perlindungan integritasnya bukan pada mode default, melainkan
+  pada label yang wajib: banner kuning di setiap halaman dan badge
+  `demonstration` di setiap kartu menyatakan bahwa proyek, RAB, dan dokumen itu
+  contoh — bukan temuan resmi.
+- **Pilihan pengunjung selalu menang.** Toggle `Resmi`/`Demo` di navigasi
+  menyimpan pilihan ke `prajvala:data-mode:v1`; setelah itu mode yang dipilih
+  menjadi default kunjungan berikutnya, termasuk bila ia memilih Mode Resmi.
+- **Mode Resmi** hanya menampilkan data resmi dan laporan warga. Wilayah dengan
+  `budgetAvailable: false` menampilkan "tidak tersedia", bukan angka nol.
+- Dataset percontohan (`PROJECTS`, `CITIZEN_REPORTS`, dokumen, RAB) tidak pernah
+  menyatu dengan angka resmi DJPK maupun laporan warga terverifikasi.
 - Kedua mode tidak pernah mencampur satu sama lain dalam satu daftar atau satu
   agregat. `lib/aggregation.ts` menjadi satu-satunya sumber agregasi.
 

@@ -12,12 +12,19 @@ import {
 /**
  * Mode tampilan data.
  *
- * `official` adalah default: hanya data resmi dan laporan warga yang
- * ditampilkan. `demonstration` membuka dataset percontohan dengan banner dan
- * badge sumber. Mode tidak pernah mengubah sumber data di server; ia hanya
- * mengatur apa yang boleh tampil.
+ * Kunjungan pertama dibuka dalam `demonstration` agar seluruh produk langsung
+ * terlihat: dataset percontohan selalu membawa banner, badge sumber, dan label
+ * "bukan temuan resmi", sehingga tidak ada data contoh yang menyamar sebagai
+ * data resmi. Begitu pengunjung memilih mode lewat toggle, pilihan itu diingat
+ * dan menjadi default berikutnya — termasuk bila ia memilih `official`.
+ *
+ * Mode tidak pernah mengubah sumber data di server; ia hanya mengatur apa yang
+ * boleh tampil.
  */
 export type DataMode = "official" | "demonstration";
+
+/** Mode sebelum pengunjung menyatakan pilihan eksplisit. */
+const FIRST_VISIT_MODE: DataMode = "demonstration";
 
 const STORAGE_KEY = "prajvala:data-mode:v1";
 
@@ -35,7 +42,7 @@ function isDataMode(value: unknown): value is DataMode {
 }
 
 export function DataModeProvider({ children }: { children: React.ReactNode }) {
-  const [mode, setModeState] = useState<DataMode>("official");
+  const [mode, setModeState] = useState<DataMode>(FIRST_VISIT_MODE);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
