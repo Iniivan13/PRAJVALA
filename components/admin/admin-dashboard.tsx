@@ -136,7 +136,7 @@ function Gate({
               </>
             )}
           </div>
-          <p className="mt-4 flex items-center justify-center gap-1.5 text-[9.5px] text-pixel-ink/65">
+          <p className="mt-4 flex items-center justify-center gap-1.5 text-[9.5px] text-pixel-ink/75">
             <ShieldCheck size={11} className="text-emerald-700" aria-hidden="true" />
             Akses pengelola diverifikasi dari peran akun dan aturan Firestore.
           </p>
@@ -640,7 +640,7 @@ export function AdminDashboard() {
                   <p className="mt-1 text-[9.5px] font-semibold leading-snug text-pixel-ink/80">
                     {stat.label}
                   </p>
-                  <p className="mt-0.5 text-[9px] leading-relaxed text-pixel-ink/60">
+                  <p className="mt-0.5 text-[9px] leading-relaxed text-pixel-ink/75">
                     {stat.hint}
                   </p>
                 </div>
@@ -932,7 +932,7 @@ export function AdminDashboard() {
                         </div>
                       </div>
 
-                      <p className="mt-2.5 text-[9.5px] leading-relaxed text-pixel-ink/60">
+                      <p className="mt-2.5 text-[9.5px] leading-relaxed text-pixel-ink/75">
                         Minimal 8 karakter, mengandung huruf dan angka. Setelah
                         berhasil, gunakan kata sandi baru pada perangkat lain.
                       </p>

@@ -79,7 +79,7 @@ export function DocumentPreview({ doc, regionName, onClose }: DocumentPreviewPro
                   >
                     {doc.title}
                   </h2>
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-pixel-ink/65">
+                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9px] text-pixel-ink/75">
                     <span className="inline-flex items-center gap-1">
                       <CalendarDays size={9} aria-hidden="true" />
                       {formatDateLong(doc.publishedAt)}

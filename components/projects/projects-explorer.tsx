@@ -250,7 +250,7 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
                 aria-hidden="true"
               />
               {label}
-              <span className="text-[9px] text-pixel-ink/60">{statusCounts[label]}</span>
+              <span className="text-[9px] text-pixel-ink/75">{statusCounts[label]}</span>
             </button>
           );
         })}
@@ -266,7 +266,7 @@ export function ProjectsExplorer({ initialQuery = "", initialCategory }: Project
           <div className="relative flex-1">
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/70"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/85"
               aria-hidden="true"
             />
             <label htmlFor="project-search" className="sr-only">

@@ -361,7 +361,7 @@ export function BudgetDashboard() {
                         : "px-0.5 pr-2.5"
                     }
                   >
-                    <p className="font-pixel text-[6.5px] uppercase leading-[1.7] text-pixel-ink/60">
+                    <p className="font-pixel text-[6.5px] uppercase leading-[1.7] text-pixel-ink/75">
                       {stat.label}
                     </p>
                     <p className="mt-1 tabular font-mono text-[11px] font-bold text-pixel-line">

@@ -375,7 +375,7 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
                 >
                   Uraian temuan lapangan <span className="text-rose-700">*</span>
                 </label>
-                <span className="tabular text-[9.5px] text-pixel-ink/60">{comment.length}/600</span>
+                <span className="tabular text-[9.5px] text-pixel-ink/75">{comment.length}/600</span>
               </div>
               <textarea
                 id="report-comment"
@@ -455,7 +455,7 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
                   className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line"
                 >
                   Nama atau inisial{" "}
-                  <span className="font-sans text-[9.5px] font-normal normal-case text-pixel-ink/60">
+                  <span className="font-sans text-[9.5px] font-normal normal-case text-pixel-ink/75">
                     (opsional)
                   </span>
                 </label>
@@ -622,7 +622,7 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
             </div>
 
             <div className="mt-4 flex flex-col-reverse gap-2 border-t-2 border-pixel-line/25 pt-3.5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="flex items-center gap-1.5 text-[9.5px] text-pixel-ink/65">
+              <p className="flex items-center gap-1.5 text-[9.5px] text-pixel-ink/75">
                 <ShieldCheck size={10} aria-hidden="true" />
                 Laporan tersimpan aman di Firebase.
               </p>
@@ -649,7 +649,7 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
               </div>
             </div>
 
-            <p className="mt-3 pb-2 text-center text-[9.5px] text-pixel-ink/60">
+            <p className="mt-3 pb-2 text-center text-[9.5px] text-pixel-ink/75">
               Total karakter uraian: {formatNumber(comment.length)} · Laporan akan tampil
               segera setelah dikirim.
             </p>

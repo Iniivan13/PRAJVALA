@@ -92,7 +92,7 @@ export function KpiCard({
         <div className="mt-2 flex flex-wrap items-center gap-1.5">
           {source ? <SourceBadge source={source} compact /> : null}
           {scope ? (
-            <span className="text-[9px] leading-snug text-pixel-ink/60">
+            <span className="text-[9px] leading-snug text-pixel-ink/75">
               {scope}
               {asOf ? ` · ${asOf}` : ""}
             </span>

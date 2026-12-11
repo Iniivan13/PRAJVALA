@@ -51,7 +51,7 @@ const FILTERS: { value: FilterValue; label: string; shortLabel: string }[] = [
 
 function ReportStars({ rating }: { rating: number }) {
   return (
-    <span className="flex items-center gap-0.5" aria-label={`${rating} dari 5 bintang`}>
+    <span className="flex items-center gap-0.5" role="img" aria-label={`${rating} dari 5 bintang`}>
       {[1, 2, 3, 4, 5].map((star) => (
         <Star
           key={star}
@@ -668,7 +668,7 @@ export function ValidationSection({ project }: { project: Project }) {
                     {row.label}
                   </span>
                   <span className="flex items-center gap-2">
-                    <span className="font-mono text-[9.5px] text-pixel-ink/60">
+                    <span className="font-mono text-[9.5px] text-pixel-ink/75">
                       {formatNumber(row.count)}
                     </span>
                     <span className="w-10 text-right font-mono font-bold tabular text-pixel-line">
@@ -845,7 +845,7 @@ export function ValidationSection({ project }: { project: Project }) {
                         </span>
                       ) : null}
                     </p>
-                    <p className="mt-0.5 text-[9.5px] text-pixel-ink/65">
+                    <p className="mt-0.5 text-[9.5px] text-pixel-ink/75">
                       {formatDateShort(report.createdAt)} ·{" "}
                       {report.source === "firebase" ? "Tersinkron Firebase" : "Laporan warga"}
                     </p>
@@ -990,7 +990,7 @@ export function ValidationSection({ project }: { project: Project }) {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(report.id)}
-                        className="inline-flex min-h-8 items-center gap-1 border-2 border-transparent px-2 py-1 text-[9.5px] font-semibold text-pixel-ink/60 hover:border-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                        className="inline-flex min-h-8 items-center gap-1 border-2 border-transparent px-2 py-1 text-[9.5px] font-semibold text-pixel-ink/75 hover:border-rose-700 hover:bg-rose-50 hover:text-rose-800"
                         aria-label={`Hapus laporan ${report.author} tentang ${project.name}`}
                       >
                         <Trash2 size={10} aria-hidden="true" />
@@ -998,12 +998,12 @@ export function ValidationSection({ project }: { project: Project }) {
                       </button>
                     )
                   ) : null}
-                  <span className="hidden items-center gap-1 text-[9.5px] text-pixel-ink/60 sm:inline-flex">
+                  <span className="hidden items-center gap-1 text-[9.5px] text-pixel-ink/75 sm:inline-flex">
                     <MapPin size={9} aria-hidden="true" />
                     Lokasi sesuai proyek
                   </span>
                 </div>
-                <span className="flex items-center gap-1 text-[9.5px] text-pixel-ink/60">
+                <span className="flex items-center gap-1 text-[9.5px] text-pixel-ink/75">
                   {report.moderationStatus === "pending" ? (
                     <>
                       <Clock3 size={9} aria-hidden="true" />

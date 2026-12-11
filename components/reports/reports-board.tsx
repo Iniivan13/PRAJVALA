@@ -55,7 +55,7 @@ const SUITABILITY_TONE: Record<Suitability, string> = {
 
 function Stars({ rating }: { rating: number }) {
   return (
-    <span className="inline-flex items-center gap-0.5" aria-label={`${rating} dari 5 bintang`}>
+    <span className="inline-flex items-center gap-0.5" role="img" aria-label={`${rating} dari 5 bintang`}>
       {[1, 2, 3, 4, 5].map((star) => (
         <span
           key={star}
@@ -307,7 +307,7 @@ export function ReportsBoard() {
           <span className="sr-only">Cari laporan warga</span>
           <Search
             size={15}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/70"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/85"
             aria-hidden="true"
           />
           <input
@@ -390,7 +390,7 @@ export function ReportsBoard() {
           <button
             type="button"
             onClick={reset}
-            className="inline-flex min-h-9 items-center gap-1 border-2 border-transparent px-2 py-1 font-pixel text-[7px] uppercase text-pixel-ink/60 hover:border-pixel-line hover:text-pixel-line"
+            className="inline-flex min-h-9 items-center gap-1 border-2 border-transparent px-2 py-1 font-pixel text-[7px] uppercase text-pixel-ink/75 hover:border-pixel-line hover:text-pixel-line"
           >
             <RotateCcw size={10} aria-hidden="true" />
             Reset
@@ -461,7 +461,7 @@ export function ReportsBoard() {
                           </span>
                         ) : null}
                       </p>
-                      <p className="mt-0.5 flex items-center gap-1 text-[9.5px] text-pixel-ink/65">
+                      <p className="mt-0.5 flex items-center gap-1 text-[9.5px] text-pixel-ink/75">
                         <CalendarDays size={9} aria-hidden="true" />
                         {formatDateLong(report.createdAt)}
                       </p>
@@ -515,7 +515,7 @@ export function ReportsBoard() {
                       {project.name}
                     </Link>
                   </p>
-                  <p className="mt-0.5 pl-[18px] text-[9.5px] text-pixel-ink/65">
+                  <p className="mt-0.5 pl-[18px] text-[9.5px] text-pixel-ink/75">
                     {project.location.district} · {region?.city}
                   </p>
                   <div className="mt-2 flex items-center justify-end gap-2">

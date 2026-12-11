@@ -142,7 +142,7 @@ export function BeforeAfterSlider({ before, after, projectName }: BeforeAfterSli
             Sesudah: <span className="font-mono">{formatDateTime(after.takenAt)}</span>
           </span>
         </div>
-        <p className="flex items-center gap-1 font-mono text-[9px] text-pixel-ink/55 sm:hidden">
+        <p className="flex items-center gap-1 font-mono text-[9px] text-pixel-ink/75 sm:hidden">
           <MapPin size={9} aria-hidden="true" />
           {toCoordinateLabel(after.coordinates.lat, after.coordinates.lng)}
         </p>
@@ -152,7 +152,7 @@ export function BeforeAfterSlider({ before, after, projectName }: BeforeAfterSli
             Foto ilustrasi · waktu belum terverifikasi
           </span>
           {credits.length > 0 ? (
-            <div className="flex flex-col gap-0.5 text-[8.5px] leading-snug text-pixel-ink/55">
+            <div className="flex flex-col gap-0.5 text-[8.5px] leading-snug text-pixel-ink/75">
               {credits.map((credit) => (
                 <span key={credit}>{credit}</span>
               ))}

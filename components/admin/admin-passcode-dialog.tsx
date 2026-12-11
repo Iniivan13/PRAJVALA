@@ -186,7 +186,7 @@ export function AdminPasscodeDialog({
               />
             </div>
 
-            <p className="mt-2 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-ink/60">
+            <p className="mt-2 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-ink/75">
               <ShieldCheck size={11} className="mt-0.5 shrink-0 text-emerald-700" aria-hidden="true" />
               Passcode tidak disimpan di perangkat. Setelah beberapa kali salah,
               konfirmasi dikunci sementara.

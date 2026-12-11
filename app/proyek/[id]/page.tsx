@@ -365,7 +365,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                   {project.location.address}, {project.location.neighborhood},{" "}
                   {project.location.district}, {project.location.city}
                 </p>
-                <p className="mt-1 font-mono text-[9px] text-pixel-ink/60">
+                <p className="mt-1 font-mono text-[9px] text-pixel-ink/75">
                   {toCoordinateLabel(
                     project.location.coordinates.lat,
                     project.location.coordinates.lng,
@@ -577,7 +577,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                     </span>
                   </div>
 
-                  <p className="mt-3 flex items-start gap-1.5 text-[9px] leading-relaxed text-pixel-ink/65">
+                  <p className="mt-3 flex items-start gap-1.5 text-[9px] leading-relaxed text-pixel-ink/75">
                     <SpriteDocument size={12} className="mt-0.5 shrink-0 text-pixel-wood-cta" />
                     Dataset demonstrasi: RAB, jadwal, dan foto ilustrasi. Nomor
                     kontrak serta LPJ belum ditautkan ke berkas sumber.

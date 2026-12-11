@@ -172,7 +172,7 @@ export function FaqSection() {
                       className="group flex items-center justify-between gap-3 border-2 border-pixel-line bg-pixel-sun px-3 py-2.5 text-pixel-line shadow-chip transition-transform hover:-translate-y-0.5"
                     >
                       <span>
-                        <span className="block font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-line/70">
+                        <span className="block font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-line/85">
                           Mulai dari lapangan
                         </span>
                         <span className="mt-1 block text-[11.5px] font-semibold leading-snug">
@@ -244,7 +244,7 @@ export function GlossarySection() {
             <span className="sr-only">Cari istilah anggaran</span>
             <Search
               size={15}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/70"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/85"
               aria-hidden="true"
             />
             <input

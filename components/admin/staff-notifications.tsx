@@ -203,7 +203,7 @@ export function StaffNotifications() {
               Notifikasi pengelola
             </p>
             {loading ? (
-              <span className="text-[9px] text-pixel-ink/60">Memuat…</span>
+              <span className="text-[9px] text-pixel-ink/75">Memuat…</span>
             ) : (
               <span className="border-2 border-pixel-line bg-white px-1.5 py-0.5 text-[9px] font-bold text-pixel-line">
                 {formatNumber(visible.length)}
@@ -266,10 +266,10 @@ export function StaffNotifications() {
                       <p className="truncate text-[10.5px] font-semibold text-pixel-line">
                         {report.author}
                       </p>
-                      <p className="truncate text-[9.5px] text-pixel-ink/65">
+                      <p className="truncate text-[9.5px] text-pixel-ink/75">
                         {project?.name ?? "Proyek tidak dikenal"}
                       </p>
-                      <p className="mt-0.5 text-[9px] text-pixel-ink/60">
+                      <p className="mt-0.5 text-[9px] text-pixel-ink/75">
                         {report.rating}/5 · {status === "pending" ? "menunggu" : status === "flagged" ? "ditandai" : "terverifikasi"}
                       </p>
                     </div>
@@ -277,12 +277,12 @@ export function StaffNotifications() {
                 );
               })
             ) : unread.length === 0 ? (
-              <p className="px-3 py-4 text-[10px] leading-relaxed text-pixel-ink/65">
+              <p className="px-3 py-4 text-[10px] leading-relaxed text-pixel-ink/75">
                 Tidak ada notifikasi baru. Semua laporan yang perlu perhatian
                 sudah dibaca — buka panel moderasi untuk meninjaunya.
               </p>
             ) : (
-              <p className="px-3 py-4 text-[10px] leading-relaxed text-pixel-ink/65">
+              <p className="px-3 py-4 text-[10px] leading-relaxed text-pixel-ink/75">
                 Tidak ada laporan yang menunggu tinjauan atau berbintang rendah
                 di wilayah Anda.
               </p>

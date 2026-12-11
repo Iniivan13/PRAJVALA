@@ -99,7 +99,7 @@ export function HeroPreview() {
               </span>
               <span className="font-pixel text-[9px] leading-none tabular">
                 {formatNumber(summary.accountabilityScore, 1)}
-                <span className="text-[7px] text-pixel-ink/60">/100</span>
+                <span className="text-[7px] text-pixel-ink/75">/100</span>
               </span>
             </div>
             <div
@@ -170,7 +170,7 @@ export function HeroPreview() {
                 );
               })}
             </div>
-            <div className="mt-1 flex justify-between font-pixel text-[6.5px] uppercase text-pixel-ink/60">
+            <div className="mt-1 flex justify-between font-pixel text-[6.5px] uppercase text-pixel-ink/75">
               <span>Jan</span>
               <span>{latestMonth?.month ?? "Nov"}</span>
             </div>

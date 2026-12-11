@@ -96,7 +96,7 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
 
           <div className="mt-3.5 flex items-end justify-between gap-3 border-t-[3px] border-pixel-line/20 pt-3">
             <div>
-              <p className="font-pixel text-[6.5px] uppercase leading-[1.7] tracking-[0.03em] text-pixel-ink/60">
+              <p className="font-pixel text-[6.5px] uppercase leading-[1.7] tracking-[0.03em] text-pixel-ink/75">
                 Pagu anggaran
               </p>
               <p className="mt-1 tabular font-mono text-[12.5px] font-bold text-pixel-line">

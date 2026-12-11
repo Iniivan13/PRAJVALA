@@ -92,7 +92,7 @@ export function SectorDonut({ sectors, total }: SectorDonutProps) {
             </>
           ) : (
             <>
-              <span className="font-pixel text-[6px] uppercase leading-[1.6] tracking-[0.04em] text-pixel-ink/60">
+              <span className="font-pixel text-[6px] uppercase leading-[1.6] tracking-[0.04em] text-pixel-ink/75">
                 Total pagu
               </span>
               <span className="mt-1 font-pixel text-[11px] leading-none tabular text-pixel-line">

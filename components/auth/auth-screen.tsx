@@ -349,7 +349,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                     )}
                     {isFirebaseMode ? "Tersinkron Firebase" : "Firebase belum aktif"}
                   </span>
-                  <span className="text-[9.5px] text-pixel-ink/65">
+                  <span className="text-[9.5px] text-pixel-ink/75">
                     {isFirebaseMode
                       ? "Laporan & dukungan tersimpan di server"
                       : "Konfigurasi Firebase diperlukan"}
@@ -453,7 +453,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                         {password.length > 0 ? (
                           <div className="-mt-1">
                             <div className="flex items-center justify-between text-[9.5px]">
-                              <span className="text-pixel-ink/65">Kekuatan kata sandi</span>
+                              <span className="text-pixel-ink/75">Kekuatan kata sandi</span>
                               <span
                                 className={cn(
                                   "font-semibold",
@@ -564,7 +564,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                               ))}
                             </select>
                           </div>
-                          <p className="mt-1 text-[9.5px] text-pixel-ink/60">
+                          <p className="mt-1 text-[9.5px] text-pixel-ink/75">
                             Data di beranda dan dashboard akan mengikuti pilihan ini.
                           </p>
                         </div>
@@ -818,7 +818,7 @@ function AuthField({
         />
         {children}
       </div>
-      {hint ? <p className="mt-1 text-[9.5px] text-pixel-ink/60">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-[9.5px] text-pixel-ink/75">{hint}</p> : null}
     </div>
   );
 }
@@ -835,7 +835,7 @@ function PasswordToggle({
       type="button"
       onClick={onToggle}
       aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-      className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center border border-transparent text-pixel-ink/60 transition-colors hover:border-pixel-line hover:bg-pixel-sun hover:text-pixel-line"
+      className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center border border-transparent text-pixel-ink/75 transition-colors hover:border-pixel-line hover:bg-pixel-sun hover:text-pixel-line"
     >
       {visible ? <EyeOff size={15} aria-hidden="true" /> : <Eye size={15} aria-hidden="true" />}
     </button>
@@ -884,7 +884,7 @@ function AlreadySignedIn({
       >
         Keluar dari akun
       </button>
-      <p className="mt-3 flex items-center justify-center gap-1 text-[9.5px] text-pixel-ink/65">
+      <p className="mt-3 flex items-center justify-center gap-1 text-[9.5px] text-pixel-ink/75">
         <CheckCircle2 size={10} className="text-emerald-700" aria-hidden="true" />
         {isFirebaseMode
           ? "Sesi tersinkron lewat Firebase Authentication"

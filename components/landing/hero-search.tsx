@@ -346,7 +346,7 @@ export function HeroSearch() {
 
       {isDemonstration ? (
       <div className="mt-3 flex flex-wrap items-center gap-2">
-        <span className="font-pixel text-[7.5px] uppercase text-pixel-line/70">Coba:</span>
+        <span className="font-pixel text-[7.5px] uppercase text-pixel-line/85">Coba:</span>
         {QUICK_LINKS.map((link) => (
           <button
             key={link.label}

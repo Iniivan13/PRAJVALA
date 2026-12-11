@@ -114,7 +114,7 @@ export function PublicSourceLibrary() {
                       <p className="text-[12px] font-bold leading-snug text-pixel-line">
                         {source.title}
                       </p>
-                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px] text-pixel-ink/65">
+                      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px] text-pixel-ink/75">
                         <span className="inline-flex items-center gap-1">
                           <MapPin size={9} aria-hidden="true" />
                           {region ? region.name : "Semua wilayah"}
@@ -148,7 +148,7 @@ export function PublicSourceLibrary() {
             })}
           </ul>
 
-          <p className="mt-4 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-ink/55">
+          <p className="mt-4 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-ink/75">
             <ShieldCheck size={11} className="mt-0.5 shrink-0" aria-hidden="true" />
             PRAJVALA hanya menautkan dokumen yang dipublikasikan terbuka. Tidak ada
             berkas sensitif, kredensial, atau data pribadi yang disimpan di sini.

@@ -422,7 +422,7 @@ export function PublicSourceFinder({ actor }: PublicSourceFinderProps) {
           })}
         </div>
 
-        <p className="mt-2.5 text-[10px] leading-relaxed text-pixel-ink/65">
+        <p className="mt-2.5 text-[10px] leading-relaxed text-pixel-ink/75">
           {activeGroup.description}
         </p>
 
@@ -467,7 +467,7 @@ export function PublicSourceFinder({ actor }: PublicSourceFinderProps) {
           ))}
         </div>
 
-        <p className="mt-3 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-ink/60">
+        <p className="mt-3 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-ink/75">
           <Link2 size={11} className="mt-0.5 shrink-0" aria-hidden="true" />
           Hasil pencarian dibuka di Google. PRAJVALA tidak mengunduh atau menyimpan
           berkas secara otomatis; administrator meninjau lalu menyimpan tautan yang
@@ -514,7 +514,7 @@ export function PublicSourceFinder({ actor }: PublicSourceFinderProps) {
                 required
               />
               {url.trim() ? (
-                <span className="mt-1 block text-[9px] leading-relaxed text-pixel-ink/60">
+                <span className="mt-1 block text-[9px] leading-relaxed text-pixel-ink/75">
                   {validatePublicSourceUrl(url).ok
                     ? `Terdeteksi: ${PUBLIC_SOURCE_CATEGORY_LABEL[
                         validatePublicSourceUrl(url).category ?? category
@@ -631,7 +631,7 @@ export function PublicSourceFinder({ actor }: PublicSourceFinderProps) {
               <p className="mt-2.5 font-pixel text-[8px] uppercase leading-[1.8] text-pixel-line">
                 Belum ada sumber tersimpan
               </p>
-              <p className="mt-1 text-[10px] leading-relaxed text-pixel-ink/65">
+              <p className="mt-1 text-[10px] leading-relaxed text-pixel-ink/75">
                 Tautan yang disimpan akan tampil di halaman Informasi Publik.
               </p>
             </div>
@@ -651,7 +651,7 @@ export function PublicSourceFinder({ actor }: PublicSourceFinderProps) {
                         <p className="truncate text-[11px] font-bold text-pixel-line">
                           {source.title}
                         </p>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] text-pixel-ink/65">
+                        <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[9px] text-pixel-ink/75">
                           <span
                             className={cn(
                               "inline-flex items-center gap-1 border border-pixel-line px-1 py-0.5 font-semibold",
@@ -707,7 +707,7 @@ export function PublicSourceFinder({ actor }: PublicSourceFinderProps) {
             </ul>
           )}
 
-          <p className="mt-3 text-[9px] leading-relaxed text-pixel-ink/55">
+          <p className="mt-3 text-[9px] leading-relaxed text-pixel-ink/75">
             Hanya tautan yang benar-benar dapat dibuka publik. Jangan menyimpan
             dokumen berisi kredensial, data pribadi, atau berkas internal.
           </p>

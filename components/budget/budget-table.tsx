@@ -84,13 +84,13 @@ function FairnessBadge({ item }: { item: BudgetItem }) {
         Acuan {formatIDR(item.benchmarkUnitPrice)} · {difference > 0 ? "+" : ""}
         {difference}%
       </p>
-      <p className="mt-0.5 text-[9px] leading-snug text-pixel-ink/55">
+      <p className="mt-0.5 text-[9px] leading-snug text-pixel-ink/75">
         {item.benchmarkReference
           ? `${item.benchmarkReference}${item.benchmarkYear ? ` · ${item.benchmarkYear}` : ""}`
           : "Metadata acuan belum lengkap"}
       </p>
       {item.benchmarkReference ? (
-        <details className="mt-0.5 text-[9px] leading-snug text-pixel-ink/55">
+        <details className="mt-0.5 text-[9px] leading-snug text-pixel-ink/75">
           <summary className="cursor-pointer text-[8.5px] font-semibold text-pixel-wood-cta underline decoration-1 underline-offset-2">
             Detail acuan
           </summary>
@@ -303,7 +303,7 @@ export function BudgetTable() {
           <div className="relative flex-1">
             <Search
               size={14}
-              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/70"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/85"
               aria-hidden="true"
             />
             <label htmlFor="budget-search" className="sr-only">
@@ -322,7 +322,7 @@ export function BudgetTable() {
             <div className="relative min-w-0 flex-1 sm:flex-none">
               <SlidersHorizontal
                 size={13}
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-pixel-line/70"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-pixel-line/85"
                 aria-hidden="true"
               />
               <label htmlFor="budget-category" className="sr-only">
@@ -381,7 +381,7 @@ export function BudgetTable() {
 
       <div className="relative">
         <p className="flex items-center gap-1.5 px-4 pb-2 pt-3 text-[10.5px] text-pixel-ink/70 lg:hidden">
-          <MoveHorizontal size={12} className="shrink-0 text-pixel-line/70" aria-hidden="true" />
+          <MoveHorizontal size={12} className="shrink-0 text-pixel-line/85" aria-hidden="true" />
           Geser tabel ke samping untuk melihat kolom lainnya.
         </p>
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tabel RAB dapat digeser">
@@ -460,7 +460,7 @@ export function BudgetTable() {
                     <p className="text-[12px] font-semibold leading-snug text-pixel-line">
                       {item.item}
                     </p>
-                    <p className="mt-0.5 truncate text-[9.5px] text-pixel-ink/65">
+                    <p className="mt-0.5 truncate text-[9.5px] text-pixel-ink/75">
                       {project?.name}
                     </p>
                     {item.note && isReview ? (
@@ -546,7 +546,7 @@ export function BudgetTable() {
             if (totalPages > 6 && Math.abs(pageNumber - safePage) > 1 && pageNumber !== 1 && pageNumber !== totalPages) {
               if (pageNumber === 2 || pageNumber === totalPages - 1) {
                 return (
-                  <span key={pageNumber} className="px-0.5 text-[10px] text-pixel-ink/60">
+                  <span key={pageNumber} className="px-0.5 text-[10px] text-pixel-ink/75">
                     …
                   </span>
                 );

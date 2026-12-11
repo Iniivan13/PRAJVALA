@@ -116,13 +116,13 @@ export function AuditLog({ logs, loading, error, onRefresh }: AuditLogProps) {
                       {log.detail ?? "Tanpa catatan tambahan."}
                     </p>
                     {project ? (
-                      <p className="mt-1 text-[9.5px] text-pixel-ink/60">
+                      <p className="mt-1 text-[9.5px] text-pixel-ink/75">
                         Proyek: {project.name}
                       </p>
                     ) : null}
                   </div>
                 </div>
-                <span className="inline-flex shrink-0 items-center gap-1 text-[9px] text-pixel-ink/55">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[9px] text-pixel-ink/75">
                   <Clock3 size={9} aria-hidden="true" />
                   <time dateTime={log.createdAt} title={formatDateLong(log.createdAt)}>
                     {timeAgo(log.createdAt)}

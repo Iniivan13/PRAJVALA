@@ -91,6 +91,7 @@ function StarRating({ rating }: { rating: number }) {
   return (
     <span
       className="flex items-center gap-1"
+      role="img"
       aria-label={`Penilaian ${rating} dari 5 bintang`}
     >
       {[1, 2, 3, 4, 5].map((star) => (

@@ -288,7 +288,7 @@ export function EvidencePublisher({ actor, onPublished }: EvidencePublisherProps
             >
               Keterangan bukti <span className="text-rose-700">*</span>
             </label>
-            <span className="tabular text-[9.5px] text-pixel-ink/60">
+            <span className="tabular text-[9.5px] text-pixel-ink/75">
               {formatNumber(caption.length)}/600
             </span>
           </div>

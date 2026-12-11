@@ -28,7 +28,7 @@ export function ProjectBudgetTable({ items }: { items: BudgetItem[] }) {
       </div>
 
       <p className="mt-3 flex items-center gap-1.5 text-[10.5px] text-pixel-ink/70 sm:hidden">
-        <MoveHorizontal size={12} className="shrink-0 text-pixel-line/70" aria-hidden="true" />
+        <MoveHorizontal size={12} className="shrink-0 text-pixel-line/85" aria-hidden="true" />
         Geser tabel ke samping untuk melihat semua kolom.
       </p>
       <div

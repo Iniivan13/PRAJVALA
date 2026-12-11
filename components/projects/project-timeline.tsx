@@ -82,7 +82,7 @@ export function ProjectTimeline({ milestones }: ProjectTimelineProps) {
                   <p
                     className={cn(
                       "text-[12px] font-semibold leading-snug",
-                      isDone || isActive ? "text-pixel-line" : "text-pixel-ink/55",
+                      isDone || isActive ? "text-pixel-line" : "text-pixel-ink/75",
                     )}
                   >
                     {milestone.label}
@@ -93,7 +93,7 @@ export function ProjectTimeline({ milestones }: ProjectTimelineProps) {
                       "shrink-0 font-mono text-[9.5px]",
                       isActive
                         ? "font-bold text-pixel-wood-cta"
-                        : "text-pixel-ink/60",
+                        : "text-pixel-ink/75",
                     )}
                   >
                     {formatDateLong(milestone.date)}

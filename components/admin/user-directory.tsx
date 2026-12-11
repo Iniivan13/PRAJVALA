@@ -102,7 +102,7 @@ function UserRow({
                 {USER_ROLE_LABEL[user.role]}
               </span>
               {isSelf ? (
-                <span className="border border-pixel-line/40 bg-pixel-cream px-1.5 py-0.5 text-[8.5px] font-semibold text-pixel-ink/65">
+                <span className="border border-pixel-line/40 bg-pixel-cream px-1.5 py-0.5 text-[8.5px] font-semibold text-pixel-ink/75">
                   Akun Anda
                 </span>
               ) : null}
@@ -113,10 +113,10 @@ function UserRow({
                 </span>
               ) : null}
             </p>
-            <p className="mt-0.5 truncate text-[10.5px] text-pixel-ink/65">
+            <p className="mt-0.5 truncate text-[10.5px] text-pixel-ink/75">
               {user.email || "Email tidak tersedia"}
             </p>
-            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[9.5px] text-pixel-ink/60">
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[9.5px] text-pixel-ink/75">
               <span className="inline-flex items-center gap-1">
                 <MapPin size={9} aria-hidden="true" />
                 {region ? region.name : "Semua wilayah"}
@@ -199,7 +199,7 @@ function UserRow({
       </div>
 
       <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t-2 border-pixel-line/15 pt-2">
-        <p className="text-[9.5px] leading-relaxed text-pixel-ink/65">
+        <p className="text-[9.5px] leading-relaxed text-pixel-ink/75">
           {user.suspended
             ? "Akun ditangguhkan: tidak dapat masuk, mengirim laporan, atau berkomentar sampai diaktifkan."
             : USER_ROLE_HINT[role]}

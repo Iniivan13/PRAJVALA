@@ -220,7 +220,7 @@ export function ModerationBoard({
               setQuery("");
               setFilter("all");
             }}
-            className="inline-flex min-h-9 items-center gap-1 border-2 border-transparent px-2 py-1 font-pixel text-[7px] uppercase text-pixel-ink/60 hover:border-pixel-line hover:text-pixel-line"
+            className="inline-flex min-h-9 items-center gap-1 border-2 border-transparent px-2 py-1 font-pixel text-[7px] uppercase text-pixel-ink/75 hover:border-pixel-line hover:text-pixel-line"
           >
             <RotateCcw size={10} aria-hidden="true" />
             Reset
@@ -275,7 +275,7 @@ export function ModerationBoard({
                           </span>
                         ) : null}
                       </p>
-                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9.5px] text-pixel-ink/65">
+                      <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9.5px] text-pixel-ink/75">
                         <span className="inline-flex items-center gap-1">
                           <MapPin size={9} aria-hidden="true" />
                           {project ? project.name : "Proyek tidak dikenal"}
@@ -301,7 +301,7 @@ export function ModerationBoard({
                     {report.comment}
                   </p>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px] text-pixel-ink/65">
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[9.5px] text-pixel-ink/75">
                     <span className="inline-flex items-center gap-1">
                       <Star size={9} className="text-amber-600" aria-hidden="true" />
                       {report.rating}/5 sesuai RAB
@@ -366,7 +366,7 @@ export function ModerationBoard({
                         type="button"
                         onClick={() => setConfirmDelete(report.id)}
                         disabled={busy}
-                        className="inline-flex min-h-8 items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[9.5px] font-semibold text-pixel-ink/60 hover:border-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                        className="inline-flex min-h-8 items-center gap-1 border-2 border-transparent px-2 py-0.5 text-[9.5px] font-semibold text-pixel-ink/75 hover:border-rose-700 hover:bg-rose-50 hover:text-rose-800"
                       >
                         <Trash2 size={10} aria-hidden="true" />
                         Hapus

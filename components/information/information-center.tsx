@@ -229,7 +229,7 @@ export function InformationCenter() {
               <span className="sr-only">Cari dokumen publik</span>
               <Search
                 size={16}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/70"
+                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-pixel-line/85"
                 aria-hidden="true"
               />
               <input
@@ -296,7 +296,7 @@ export function InformationCenter() {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="inline-flex min-h-9 items-center gap-1 border-2 border-transparent px-2 py-1 font-pixel text-[7px] uppercase text-pixel-ink/60 hover:border-pixel-line hover:text-pixel-line"
+                className="inline-flex min-h-9 items-center gap-1 border-2 border-transparent px-2 py-1 font-pixel text-[7px] uppercase text-pixel-ink/75 hover:border-pixel-line hover:text-pixel-line"
               >
                 <RotateCcw size={10} aria-hidden="true" />
                 Reset
@@ -502,7 +502,7 @@ function DocumentCard({
         </p>
       </button>
 
-      <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-pixel-line/20 pt-2.5 text-[9.5px] text-pixel-ink/65">
+      <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t-2 border-pixel-line/20 pt-2.5 text-[9.5px] text-pixel-ink/75">
         <span className="inline-flex items-center gap-1">
           <CalendarDays size={10} aria-hidden="true" />
           {formatDateLong(doc.publishedAt)}

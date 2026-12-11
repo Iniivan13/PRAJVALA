@@ -175,7 +175,7 @@ function CommentRow({
             <span className="text-[10.5px] font-bold text-pixel-line">
               {maskedName}
             </span>
-            <span className="text-[9px] text-pixel-ink/55">
+            <span className="text-[9px] text-pixel-ink/75">
               {comment.createdAt
                 ? formatDateShort(comment.createdAt.toISOString())
                 : "Baru saja"}
@@ -395,7 +395,7 @@ export function ReportEngagement({
             <p className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line">
               Diskusi warga
             </p>
-            <span className="text-[9px] text-pixel-ink/60">
+            <span className="text-[9px] text-pixel-ink/75">
               {formatNumber(comments.length)} komentar
             </span>
           </div>
@@ -413,7 +413,7 @@ export function ReportEngagement({
               ))}
             </ul>
           ) : (
-            <p className="mt-2 border-2 border-dashed border-pixel-line/30 bg-white px-2.5 py-3 text-center text-[10px] leading-relaxed text-pixel-ink/65">
+            <p className="mt-2 border-2 border-dashed border-pixel-line/30 bg-white px-2.5 py-3 text-center text-[10px] leading-relaxed text-pixel-ink/75">
               Belum ada komentar. Mulai diskusi yang sopan dan berdasarkan bukti.
             </p>
           )}
@@ -433,7 +433,7 @@ export function ReportEngagement({
                 className="w-full resize-y border-2 border-pixel-line bg-white px-2 py-1.5 text-[10.5px] leading-relaxed text-pixel-ink outline-none focus:border-pixel-wood-cta"
               />
               <div className="mt-1.5 flex items-center justify-between gap-2">
-                <span className="text-[9px] text-pixel-ink/55">
+                <span className="text-[9px] text-pixel-ink/75">
                   {draft.length}/600 · nama disamarkan
                 </span>
                 <button
@@ -455,7 +455,7 @@ export function ReportEngagement({
                 <LogIn size={10} aria-hidden="true" />
                 Masuk untuk berkomentar
               </Link>
-              <p className="mt-1.5 text-[9px] leading-snug text-pixel-ink/60">
+              <p className="mt-1.5 text-[9px] leading-snug text-pixel-ink/75">
                 Hanya akun warga terdaftar yang dapat menulis komentar dan reaksi.
               </p>
             </div>

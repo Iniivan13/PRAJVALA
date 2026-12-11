@@ -122,7 +122,7 @@ export function MapCanvas({ projects, activeRegionId }: MapCanvasProps) {
                 <p className="mt-1.5 text-[12.5px] font-bold leading-snug text-pixel-line">
                   {project.name}
                 </p>
-                <p className="mt-1 text-[9.5px] text-pixel-ink/65">
+                <p className="mt-1 text-[9.5px] text-pixel-ink/75">
                   {region?.name} · {project.location.district}
                 </p>
                 <div className="mt-2 flex items-center justify-between border-t-2 border-pixel-line/20 pt-1.5 text-[9.5px]">

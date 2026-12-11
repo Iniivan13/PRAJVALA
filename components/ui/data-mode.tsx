@@ -33,7 +33,7 @@ export function DataModeToggle({ className }: { className?: string }) {
           "inline-flex min-h-8 items-center gap-1 px-1.5 py-1 font-pixel text-[6.5px] uppercase leading-[1.6] transition-colors sm:px-2",
           !isDemo
             ? "bg-emerald-100 text-emerald-950"
-            : "bg-white text-pixel-ink/65 hover:bg-pixel-sun/60",
+            : "bg-white text-pixel-ink/75 hover:bg-pixel-sun/60",
         )}
       >
         <Eye size={9} aria-hidden="true" />
@@ -48,7 +48,7 @@ export function DataModeToggle({ className }: { className?: string }) {
           "inline-flex min-h-8 items-center gap-1 border-l-[3px] border-pixel-line px-1.5 py-1 font-pixel text-[6.5px] uppercase leading-[1.6] transition-colors sm:px-2",
           isDemo
             ? "bg-amber-100 text-amber-950"
-            : "bg-white text-pixel-ink/65 hover:bg-pixel-sun/60",
+            : "bg-white text-pixel-ink/75 hover:bg-pixel-sun/60",
         )}
       >
         <EyeOff size={9} aria-hidden="true" />

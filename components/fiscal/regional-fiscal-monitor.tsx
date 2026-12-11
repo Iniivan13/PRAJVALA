@@ -209,7 +209,7 @@ function KpiSlot({
         <span className="font-pixel text-[8px] uppercase text-pixel-line">
           {percent(total.realization_percentage)}
         </span>
-        <span className="text-right text-[10px] text-pixel-ink/65">
+        <span className="text-right text-[10px] text-pixel-ink/75">
           {total.realization_percentage === null
             ? "pagu nol / tidak tersedia"
             : note}
@@ -268,13 +268,13 @@ function PaguRow({
 
       <dl className="mt-3.5 grid grid-cols-2 gap-3 border-t-2 border-pixel-line/15 pt-3">
         <div>
-          <dt className="font-pixel text-[7px] uppercase text-pixel-ink/60">Pagu</dt>
+          <dt className="font-pixel text-[7px] uppercase text-pixel-ink/75">Pagu</dt>
           <dd className="tabular mt-1 font-mono text-[11.5px] font-bold text-pixel-line">
             {money(total.budget_amount)}
           </dd>
         </div>
         <div className="border-l-2 border-pixel-line/15 pl-3">
-          <dt className="font-pixel text-[7px] uppercase text-pixel-ink/60">
+          <dt className="font-pixel text-[7px] uppercase text-pixel-ink/75">
             Realisasi
           </dt>
           <dd className="tabular mt-1 font-mono text-[11.5px] font-bold text-pixel-line">
@@ -560,7 +560,7 @@ export function RegionalFiscalMonitor({
                 <span className="font-pixel text-[9px] uppercase leading-[1.6]">
                   {label.name}
                 </span>
-                <span className="text-[10px] leading-tight opacity-80">{label.note}</span>
+                <span className="text-[10px] leading-tight text-pixel-ink/80">{label.note}</span>
               </button>
             );
           })}
@@ -692,31 +692,31 @@ export function RegionalFiscalMonitor({
 
               <dl className="mt-3 space-y-2 text-[11px]">
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="text-pixel-ink/65">Entitas APBD</dt>
+                  <dt className="text-pixel-ink/75">Entitas APBD</dt>
                   <dd className="text-right font-semibold text-pixel-line">
                     {snapshot.apbd_entity}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="text-pixel-ink/65">Periode</dt>
+                  <dt className="text-pixel-ink/75">Periode</dt>
                   <dd className="text-right font-semibold text-pixel-line">
                     {periodLabel(snapshot)} · APBD {snapshot.budget_version}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="text-pixel-ink/65">Data diterima SIKD</dt>
+                  <dt className="text-pixel-ink/75">Data diterima SIKD</dt>
                   <dd className="text-right font-semibold text-pixel-line">
                     {snapshot.reported_at ? formatDateShort(snapshot.reported_at) : "tidak terbaca"}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="text-pixel-ink/65">Diambil PRAJVALA</dt>
+                  <dt className="text-pixel-ink/75">Diambil PRAJVALA</dt>
                   <dd className="text-right font-semibold text-pixel-line">
                     {formatDateTime(snapshot.fetched_at)}
                   </dd>
                 </div>
                 <div className="flex items-start justify-between gap-3">
-                  <dt className="text-pixel-ink/65">Akun</dt>
+                  <dt className="text-pixel-ink/75">Akun</dt>
                   <dd className="text-right font-semibold text-pixel-line">
                     {snapshot.accounts.length} baris · {snapshot.quality.valid} valid ·{" "}
                     {snapshot.quality.warning} perhatian · {snapshot.quality.invalid} tidak
@@ -725,7 +725,7 @@ export function RegionalFiscalMonitor({
                 </div>
               </dl>
 
-              <p className="mt-3 border-t-2 border-pixel-line/15 pt-3 font-pixel text-[7px] uppercase text-pixel-ink/55">
+              <p className="mt-3 border-t-2 border-pixel-line/15 pt-3 font-pixel text-[7px] uppercase text-pixel-ink/75">
                 Pemeriksaan integritas
               </p>
               <ul className="mt-1 divide-y-2 divide-pixel-line/10">
@@ -906,7 +906,7 @@ export function RegionalFiscalMonitor({
                             {account.account_name}
                           </span>
                           {account.account_level === 2 ? (
-                            <span className="ml-1.5 text-[9.5px] uppercase tracking-wide text-pixel-ink/45">
+                            <span className="ml-1.5 text-[9.5px] uppercase tracking-wide text-pixel-ink/75">
                               kelompok
                             </span>
                           ) : null}
@@ -965,7 +965,7 @@ export function RegionalFiscalMonitor({
             <p className="mt-1.5 text-[11.5px] leading-relaxed text-pixel-ink/90">
               {DJPK_ATTRIBUTION}
             </p>
-            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-pixel-ink/70">
+            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10.5px] text-pixel-ink/85">
               <a
                 href={DJPK_SOURCE_PORTAL}
                 target="_blank"

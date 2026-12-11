@@ -246,7 +246,7 @@ export function AccountDashboard() {
                 Daftar gratis
               </Link>
             </div>
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-[9.5px] text-pixel-ink/65">
+            <p className="mt-4 flex items-center justify-center gap-1.5 text-[9.5px] text-pixel-ink/75">
               <ShieldCheck size={11} className="text-emerald-700" aria-hidden="true" />
               Akun dan kontribusi tersinkron langsung melalui Firebase.
             </p>
@@ -323,10 +323,10 @@ export function AccountDashboard() {
                         </span>
                       ) : null}
                     </p>
-                    <p className="mt-0.5 truncate text-[11px] text-pixel-ink/65">
+                    <p className="mt-0.5 truncate text-[11px] text-pixel-ink/75">
                       {user.email}
                     </p>
-                    <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-pixel-ink/65">
+                    <p className="mt-1.5 flex items-center gap-1.5 text-[10px] text-pixel-ink/75">
                       <CalendarDays size={11} aria-hidden="true" />
                       Bergabung {formatDateLong(user.createdAt)}
                     </p>
@@ -361,7 +361,7 @@ export function AccountDashboard() {
                     <MapPin size={11} className="text-pixel-wood-cta" aria-hidden="true" />
                     {accountRegion ? accountRegion.name : "Semua wilayah"}
                   </p>
-                  <p className="mt-0.5 text-[9.5px] text-pixel-ink/65">
+                  <p className="mt-0.5 text-[9.5px] text-pixel-ink/75">
                     {accountRegion
                       ? `${accountRegion.level}, ${accountRegion.city}`
                       : `Agregat ${REGIONS.length} wilayah percontohan`}
@@ -384,7 +384,7 @@ export function AccountDashboard() {
                       Terapkan wilayah akun
                     </button>
                   ) : (
-                    <p className="mt-0.5 text-[9.5px] text-pixel-ink/65">
+                    <p className="mt-0.5 text-[9.5px] text-pixel-ink/75">
                       Sudah sesuai wilayah akun
                     </p>
                   )}
@@ -457,7 +457,7 @@ export function AccountDashboard() {
                     <p className="mt-1 text-[9.5px] font-semibold leading-snug text-pixel-ink/80">
                       {stat.label}
                     </p>
-                    <p className="mt-0.5 text-[9px] leading-relaxed text-pixel-ink/60">
+                    <p className="mt-0.5 text-[9px] leading-relaxed text-pixel-ink/75">
                       {stat.hint}
                     </p>
                   </div>
@@ -529,7 +529,7 @@ export function AccountDashboard() {
                               <Icon size={9} aria-hidden="true" />
                               {report.suitability}
                             </span>
-                            <span className="text-[9.5px] text-pixel-ink/60">
+                            <span className="text-[9.5px] text-pixel-ink/75">
                               {timeAgo(report.createdAt)}
                             </span>
                             {project ? (
@@ -563,7 +563,7 @@ export function AccountDashboard() {
                   Berdasarkan status kesesuaian yang Anda pilih.
                 </p>
                 {reports.length === 0 ? (
-                  <p className="mt-3.5 border-2 border-dashed border-pixel-line/40 bg-pixel-panel px-4 py-4 text-center text-[10.5px] text-pixel-ink/65">
+                  <p className="mt-3.5 border-2 border-dashed border-pixel-line/40 bg-pixel-panel px-4 py-4 text-center text-[10.5px] text-pixel-ink/75">
                     Belum ada data untuk ditampilkan.
                   </p>
                 ) : (
@@ -595,7 +595,7 @@ export function AccountDashboard() {
                           </p>
                           <p className="mt-1 font-pixel text-[9px] leading-[1.5] text-pixel-line">
                             {formatNumber(row.count)}
-                            <span className="ml-1 font-sans text-[9px] font-medium text-pixel-ink/60">
+                            <span className="ml-1 font-sans text-[9px] font-medium text-pixel-ink/75">
                               {row.pct}%
                             </span>
                           </p>
@@ -728,7 +728,7 @@ export function AccountDashboard() {
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(true)}
-                      className="mt-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold text-pixel-ink/55 transition-colors hover:text-rose-700"
+                      className="mt-2.5 inline-flex items-center gap-1.5 text-[10px] font-semibold text-pixel-ink/75 transition-colors hover:text-rose-700"
                     >
                       <Trash2 size={11} aria-hidden="true" />
                       Hapus akun permanen

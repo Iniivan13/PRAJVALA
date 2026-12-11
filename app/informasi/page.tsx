@@ -56,7 +56,7 @@ export default function InformasiPage() {
                   <span className="block font-pixel text-[7.5px] uppercase leading-[1.7] text-pixel-line">
                     {anchor.label}
                   </span>
-                  <span className="block text-[9.5px] text-pixel-ink/65">{anchor.note}</span>
+                  <span className="block text-[9.5px] text-pixel-ink/75">{anchor.note}</span>
                 </span>
                 <ArrowRight
                   size={12}

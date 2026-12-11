@@ -766,7 +766,7 @@ export function FeatureTour() {
                       <RotateCcw size={11} aria-hidden="true" />
                       {t("Mulai ulang tur")}
                     </button>
-                    <span className="inline-flex items-center gap-1.5 text-[9.5px] text-pixel-ink/60">
+                    <span className="inline-flex items-center gap-1.5 text-[9.5px] text-pixel-ink/75">
                       <BookOpen size={11} aria-hidden="true" />
                       {t("Panduan bisa dibuka lagi kapan saja")}
                     </span>
