@@ -68,7 +68,11 @@ export function DataModeBanner() {
   if (!isDemonstration) return null;
 
   return (
-    <div className="border-b-4 border-pixel-line bg-amber-100">
+    <div
+      role="region"
+      aria-label={t("Status mode data")}
+      className="border-b-4 border-pixel-line bg-amber-100"
+    >
       <div className="container-page flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2">
         <p className="text-[10.5px] font-semibold leading-snug text-amber-950">
           {t(

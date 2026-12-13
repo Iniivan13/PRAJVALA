@@ -33,7 +33,6 @@ export function ProjectCard({ project, className }: ProjectCardProps) {
         "group flex flex-col border-4 border-pixel-line bg-white shadow-card transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-1 focus-visible:outline-offset-4",
         className,
       )}
-      aria-label={`Lihat detail proyek ${project.name}`}
     >
       {/* Photo plate */}
       <div className="border-b-4 border-pixel-line bg-pixel-panel p-1.5">

@@ -26,8 +26,10 @@
 > chip status moderasi + catatan pengelola di `/akun`, tabel kebijakan
 > `rate-limit.ts`, serta **sunting laporan milik sendiri** yang otomatis kembali
 > ke status `pending`. Verifikasi: `typecheck`, `lint`, `build` (26 rute) lulus;
-> sunting + hapus laporan diuji langsung terhadap Firestore produksi; 8 halaman
-> utama tanpa error konsol.
+> sunting + hapus laporan diuji langsung terhadap Firestore produksi;
+> **axe-core 0 pelanggaran di 12 halaman × 2 lebar (320 & 1440)** setelah label
+> bahasa/wilayah, kontras teks krem, dan fokus tabel APBD diperbaiki; 768 &
+> 2560 px tanpa overflow horizontal.
 > Angka skor pada bagian 1 tetap dipertahankan sebagai baseline agar perbaikan
 > dapat dibandingkan.
 

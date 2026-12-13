@@ -849,7 +849,12 @@ export function RegionalFiscalMonitor({
               </button>
             </div>
 
-            <div className="mt-4 overflow-x-auto border-4 border-pixel-line bg-white shadow-card">
+            <div
+              className="mt-4 overflow-x-auto border-4 border-pixel-line bg-white shadow-card"
+              tabIndex={0}
+              role="region"
+              aria-label="Tabel rincian APBD dapat digeser"
+            >
               <table className="w-full min-w-[760px] border-collapse text-[11.5px]">
                 <caption className="sr-only">
                   Rincian pagu dan realisasi akun APBD {snapshot.apbd_entity}, periode{" "}

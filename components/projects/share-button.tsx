@@ -43,7 +43,6 @@ export function ShareButton() {
       onClick={handleShare}
       className="btn-secondary h-10 px-3.5 py-0 text-[12px]"
       aria-live="polite"
-      aria-label="Salin tautan halaman proyek"
     >
       {state === "copied" ? (
         <Check size={14} className="text-emerald-600" aria-hidden="true" />

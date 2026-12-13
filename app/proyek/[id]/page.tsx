@@ -490,7 +490,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                     </span>
                   </div>
                   <div className="mt-2.5 flex items-end justify-between gap-2">
-                    <span className="font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-cream/70">
+                    <span className="font-pixel text-[6.5px] uppercase leading-[1.6] text-pixel-cream/85">
                       Pagu anggaran
                     </span>
                     <span className="tabular font-mono text-[17px] font-bold leading-none">
@@ -515,7 +515,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
 
                   <div className="mt-3 grid grid-cols-2 gap-2 border-t border-pixel-cream/20 pt-2.5">
                     <div>
-                      <p className="font-pixel text-[6px] uppercase leading-[1.6] text-pixel-cream/65">
+                      <p className="font-pixel text-[6px] uppercase leading-[1.6] text-pixel-cream/85">
                         Terealisasi
                       </p>
                       <p className="mt-1 tabular font-mono text-[11px] font-semibold">
@@ -523,7 +523,7 @@ export default async function ProjectDetailPage({ params }: ProjectDetailProps) 
                       </p>
                     </div>
                     <div>
-                      <p className="font-pixel text-[6px] uppercase leading-[1.6] text-pixel-cream/65">
+                      <p className="font-pixel text-[6px] uppercase leading-[1.6] text-pixel-cream/85">
                         Sisa pagu
                       </p>
                       <p className="mt-1 tabular font-mono text-[11px] font-semibold">

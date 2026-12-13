@@ -965,7 +965,7 @@ export function ValidationSection({ project }: { project: Project }) {
                     onClick={() => handleUpvote(report)}
                     disabled={isPending}
                     aria-pressed={isUpvoted}
-                    aria-label={`Tandai laporan ini membantu. Saat ini ${upvoteCount} dukungan`}
+                    aria-label={`Membantu · ${upvoteCount} — tandai laporan ini membantu`}
                     className={cn(
                       "inline-flex min-h-8 items-center gap-1.5 border-2 border-pixel-line px-2 py-1 text-[9.5px] font-semibold shadow-chip disabled:opacity-60",
                       isUpvoted

@@ -126,7 +126,7 @@ export function Footer() {
                   >
                     <span>
                       {region.name}
-                      <span className="ml-1.5 text-[10.5px] text-pixel-cream/65">
+                      <span className="ml-1.5 text-[10.5px] text-pixel-cream/85">
                         {region.level}
                       </span>
                     </span>
@@ -152,7 +152,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-3">
             <DataModeToggle />
             <div className="flex items-center gap-2">
-              <span className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-cream/70">
+              <span className="font-pixel text-[7px] uppercase leading-[1.7] text-pixel-cream/85">
                 Bahasa
               </span>
               <LanguageSwitcher variant="inline" />
@@ -168,7 +168,7 @@ export function Footer() {
             <span>Techcomfest 2027</span>
           </p>
         </div>
-        <p className="mt-3 text-[10.5px] leading-relaxed text-pixel-cream/70">
+        <p className="mt-3 text-[10.5px] leading-relaxed text-pixel-cream/85">
           Seluruh data pada versi ini merupakan data percontohan yang disusun untuk
           keperluan kompetisi. Nama proyek, penyedia, dan laporan warga tidak merujuk
           pada pihak tertentu.

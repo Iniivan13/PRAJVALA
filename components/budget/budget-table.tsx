@@ -291,7 +291,7 @@ export function BudgetTable() {
               type="button"
               onClick={exportCsv}
               className="btn-secondary h-10 px-3 py-0 text-[9px]"
-              aria-label="Unduh data RAB sebagai CSV"
+              aria-label="Ekspor CSV — unduh data RAB"
             >
               <Download size={13} aria-hidden="true" />
               Ekspor CSV
@@ -396,7 +396,7 @@ export function BudgetTable() {
                   type="button"
                   onClick={() => toggleSort("item")}
                   className="inline-flex min-h-8 items-center gap-1.5 hover:text-pixel-wood-cta"
-                  aria-label={`Urutkan berdasarkan nama item, saat ini ${
+                  aria-label={`Item pekerjaan — urutkan, saat ini ${
                     sortKey === "item" ? sortDirection : "tidak aktif"
                   }`}
                 >
@@ -418,7 +418,7 @@ export function BudgetTable() {
                   type="button"
                   onClick={() => toggleSort("unitPrice")}
                   className="inline-flex min-h-8 items-center gap-1.5 hover:text-pixel-wood-cta"
-                  aria-label={`Urutkan berdasarkan harga satuan, saat ini ${
+                  aria-label={`Harga satuan — urutkan, saat ini ${
                     sortKey === "unitPrice" ? sortDirection : "tidak aktif"
                   }`}
                 >
@@ -431,7 +431,7 @@ export function BudgetTable() {
                   type="button"
                   onClick={() => toggleSort("total")}
                   className="inline-flex min-h-8 items-center gap-1.5 hover:text-pixel-wood-cta"
-                  aria-label={`Urutkan berdasarkan total, saat ini ${
+                  aria-label={`Total — urutkan, saat ini ${
                     sortKey === "total" ? sortDirection : "tidak aktif"
                   }`}
                 >

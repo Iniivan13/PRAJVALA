@@ -295,7 +295,7 @@ export function GlossarySection() {
             <p className="text-[12.5px] font-semibold text-pixel-cream">
               Istilah “{query.trim()}” belum ada di glosarium.
             </p>
-            <p className="mx-auto mt-1.5 max-w-md text-[11px] leading-relaxed text-pixel-cream/65">
+            <p className="mx-auto mt-1.5 max-w-md text-[11px] leading-relaxed text-pixel-cream/85">
               Coba kata kunci lain, atau buka pertanyaan umum untuk penjelasan yang lebih
               luas.
             </p>
@@ -307,7 +307,7 @@ export function GlossarySection() {
         ) : null}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t-2 border-pixel-cream/15 pt-4">
-          <p className="inline-flex items-center gap-1.5 text-[10.5px] text-pixel-cream/70">
+          <p className="inline-flex items-center gap-1.5 text-[10.5px] text-pixel-cream/85">
             <CheckCircle2 size={12} className="text-emerald-400" aria-hidden="true" />
             {formatNumber(filtered.length)} dari {formatNumber(GLOSSARY.length)} istilah
             ditampilkan

@@ -72,7 +72,7 @@ export function LanguageSwitcher({
               role={menuItems ? "menuitemradio" : undefined}
               lang={option}
               title={LOCALE_NAMES[option]}
-              aria-label={`${LOCALE_NAMES[option]}${active ? " ✓" : ""}`}
+              aria-label={`${LOCALE_SHORT[option]} — ${LOCALE_NAMES[option]}${active ? " ✓" : ""}`}
               aria-pressed={menuItems ? undefined : active}
               aria-checked={menuItems ? active : undefined}
               onClick={() => choose(option)}
@@ -100,7 +100,7 @@ export function LanguageSwitcher({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
-        aria-label={`${t("Ganti bahasa")} — ${LOCALE_NAMES[locale]}`}
+        aria-label={`${t("Ganti bahasa")} — ${LOCALE_SHORT[locale]}, ${LOCALE_NAMES[locale]}`}
         className="inline-flex h-9 min-w-10 items-center gap-1.5 border-[3px] border-pixel-line bg-white px-2 font-pixel text-[8px] uppercase leading-none text-pixel-line shadow-chip transition-transform duration-100 hover:-translate-y-0.5 hover:bg-pixel-sun focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-pixel-line"
       >
         <Globe2 size={12} strokeWidth={2.6} aria-hidden="true" />

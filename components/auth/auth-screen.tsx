@@ -297,13 +297,13 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                       <p className="font-pixel text-[12px] leading-[1.5] text-pixel-sun">
                         {stat.value}
                       </p>
-                      <p className="mt-1 font-pixel text-[5.5px] uppercase leading-[1.6] text-pixel-cream/70">
+                      <p className="mt-1 font-pixel text-[5.5px] uppercase leading-[1.6] text-pixel-cream/85">
                         {stat.label}
                       </p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-3.5 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-cream/70">
+                <p className="mt-3.5 flex items-start gap-1.5 text-[9.5px] leading-relaxed text-pixel-cream/85">
                   <ShieldCheck size={11} className="mt-0.5 shrink-0 text-emerald-400" aria-hidden="true" />
                   Akun dan kontribusi tersinkron aman lewat Firebase.
                 </p>

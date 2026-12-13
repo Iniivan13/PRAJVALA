@@ -205,7 +205,7 @@ export function RegionPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listboxId}
-        aria-label={`${label}: ${activeLabel}. Ubah wilayah`}
+        aria-label={`${label} ${activeLabel} — ubah wilayah`}
         className={cn(
           "flex w-full min-h-10 items-center gap-2 border-[3px] border-pixel-line px-2 py-1.5 text-left shadow-chip transition-transform duration-100",
           isDark ? "bg-pixel-wood-darker" : "bg-white",
@@ -229,7 +229,7 @@ export function RegionPicker({
             )}
           >
             {label}
-          </span>
+          </span>{" "}
           <span
             className={cn(
               "mt-1 block truncate text-[12px] font-semibold",
