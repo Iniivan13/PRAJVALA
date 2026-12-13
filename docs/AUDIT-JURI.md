@@ -34,6 +34,17 @@
 > 2560 px tanpa overflow horizontal.
 > Angka skor pada bagian 1 tetap dipertahankan sebagai baseline agar perbaikan
 > dapat dibandingkan.
+>
+> **Pembaruan 13 Des 2026 — asisten PRAJVALA.** Ditambahkan widget tanya-jawab
+> global dan endpoint `POST /api/chat` yang memakai kunci model server-side.
+> Basis pengetahuan disusun dari data aplikasi (`lib/chat/knowledge.ts`) dengan
+> pemisahan tegas antara data demo dan resmi. Pengamanan: validasi same-origin,
+> batas 8 pesan × 800 karakter, saringan prompt-injection, pembatas laju per
+> IP/sesi/global, timeout 25 detik, dan sanitasi keluaran. Diuji langsung:
+> pertanyaan PRAJVALA, pertanyaan di luar topik, permintaan membocorkan prompt/
+> kunci, wilayah tanpa anggaran, serta origin asing. axe-core **0 pelanggaran**
+> pada 320/768/1440/2560 px dengan panel terbuka; tanpa overflow horizontal;
+> fokus kembali ke tombol pembuka setelah Escape.
 
 ## Metodologi
 

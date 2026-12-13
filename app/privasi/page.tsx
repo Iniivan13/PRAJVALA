@@ -85,6 +85,15 @@ export default function PrivasiPage() {
                   </>,
                 ]}
               />
+              <p className="mt-2">
+                <strong>Pesan chatbot.</strong> Bila Anda memakai asisten PRAJVALA,
+                pertanyaan dan jawaban diproses untuk menghasilkan balasan. Pesan
+                dikirim dari server PRAJVALA ke penyedia model AI pihak ketiga dan
+                tidak disimpan ke basis data aplikasi. Pembatas laju menyimpan
+                penghitung sementara di memori server, bukan isi percakapan. Jangan
+                menuliskan NIK, alamat rumah, nomor telepon, kata sandi, atau data
+                pribadi lain di kolom chat.
+              </p>
             </>
           ),
         },
@@ -153,6 +162,12 @@ export default function PrivasiPage() {
                     <strong>Unsplash</strong> menyediakan sebagian foto percontohan pada
                     mode demonstrasi.
                   </>,
+                  <>
+                    <strong>Penyedia model AI</strong> memproses pesan chatbot melalui
+                    server PRAJVALA untuk menyusun jawaban. Penyedia hanya menerima isi
+                    pertanyaan dan konteks PRAJVALA yang diperlukan; kunci akses model
+                    tidak pernah dikirim ke peramban.
+                  </>,
                 ]}
               />
               <p>
@@ -183,7 +198,9 @@ export default function PrivasiPage() {
               <p>
                 Data ini tetap berada di perangkat Anda dan dapat dihapus dengan
                 membersihkan data situs di peramban. Menghapusnya tidak menghapus akun
-                atau laporan yang sudah tersimpan di server.
+                atau laporan yang sudah tersimpan di server. Riwayat percakapan
+                chatbot hanya hidup selama tab terbuka dan tidak ditulis ke
+                <em>localStorage</em>.
               </p>
             </>
           ),
@@ -200,6 +217,7 @@ export default function PrivasiPage() {
                   "Penyamaran nama otomatis pada laporan dan komentar.",
                   "Pembersihan metadata foto sebelum ditampilkan, tanpa koordinat lokasi persis.",
                   "Pembatas laju di peramban untuk mengurangi spam dan percobaan berulang.",
+                  "Validasi masukan, pembatas laju per IP/sesi, dan penyaringan keluaran pada endpoint chatbot; kunci model hanya tersimpan di server.",
                 ]}
               />
               <p>

@@ -11,6 +11,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { Footer } from "@/components/layout/footer";
 import { FeatureTour } from "@/components/ui/feature-tour";
+import { ChatWidget } from "@/components/chat/chat-widget";
 import { LanguageProvider } from "@/components/providers/language-provider";
 import { RegionProvider } from "@/components/providers/region-provider";
 import { DataModeProvider } from "@/components/providers/data-mode-provider";
@@ -205,6 +206,7 @@ export default function RootLayout({
                 </div>
                 <MobileBottomNav />
                 <FeatureTour />
+                <ChatWidget />
               </AuthProvider>
             </LanguageProvider>
           </DataModeProvider>

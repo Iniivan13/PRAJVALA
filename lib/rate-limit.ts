@@ -200,6 +200,10 @@ export const RATE_LIMIT_POLICIES = {
     action: "memberi reaksi",
     rule: { limit: 20, windowMs: 60 * 1000 },
   },
+  chat: {
+    action: "mengirim pesan ke asisten",
+    rule: { limit: 15, windowMs: 10 * 60 * 1000 },
+  },
   comment: {
     action: "mengirim komentar",
     rule: { limit: 3, windowMs: 2 * 60 * 1000 },

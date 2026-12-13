@@ -94,6 +94,121 @@ export const MANUAL_TRANSLATIONS: Record<string, Translation> = {
     ko: "본문으로 건너뛰기",
     ru: "Перейти к основному содержимому",
   },
+  // Asisten PRAJVALA
+  "Tanya PRAJVALA": {
+    en: "Ask PRAJVALA",
+    ko: "PRAJVALA에게 묻기",
+    ru: "Спросить PRAJVALA",
+  },
+  "Asisten PRAJVALA": {
+    en: "PRAJVALA assistant",
+    ko: "PRAJVALA 도우미",
+    ru: "Помощник PRAJVALA",
+  },
+  "Buka asisten PRAJVALA": {
+    en: "Open the PRAJVALA assistant",
+    ko: "PRAJVALA 도우미 열기",
+    ru: "Открыть помощника PRAJVALA",
+  },
+  "Tutup asisten PRAJVALA": {
+    en: "Close the PRAJVALA assistant",
+    ko: "PRAJVALA 도우미 닫기",
+    ru: "Закрыть помощника PRAJVALA",
+  },
+  "Hapus percakapan": {
+    en: "Clear conversation",
+    ko: "대화 지우기",
+    ru: "Очистить переписку",
+  },
+  "Percakapan dengan asisten": {
+    en: "Conversation with the assistant",
+    ko: "도우미와의 대화",
+    ru: "Беседа с помощником",
+  },
+  "Tanya apa saja tentang PRAJVALA.": {
+    en: "Ask anything about PRAJVALA.",
+    ko: "PRAJVALA에 대해 무엇이든 물어보세요.",
+    ru: "Спросите что угодно о PRAJVALA.",
+  },
+  "Asisten ini menjelaskan fitur, mode data, wilayah, anggaran demo, proyek, laporan warga, fiskal, dan privasi.":
+    {
+      en: "This assistant explains features, data modes, regions, demonstration budgets, projects, citizen reports, fiscal data, and privacy.",
+      ko: "이 도우미는 기능, 데이터 모드, 지역, 데모 예산, 프로젝트, 시민 제보, 재정 데이터, 개인정보를 설명합니다.",
+      ru: "Этот помощник объясняет функции, режимы данных, регионы, демонстрационные бюджеты, проекты, отчёты жителей, фискальные данные и конфиденциальность.",
+    },
+  "Coba tanyakan": {
+    en: "Try asking",
+    ko: "이렇게 물어보세요",
+    ru: "Попробуйте спросить",
+  },
+  "Asisten sedang menulis…": {
+    en: "The assistant is writing…",
+    ko: "도우미가 작성 중입니다…",
+    ru: "Помощник печатает…",
+  },
+  Anda: { en: "You", ko: "나", ru: "Вы" },
+  Asisten: { en: "Assistant", ko: "도우미", ru: "Помощник" },
+  "Tulis pertanyaan tentang PRAJVALA": {
+    en: "Write a question about PRAJVALA",
+    ko: "PRAJVALA에 대해 질문을 작성하세요",
+    ru: "Напишите вопрос о PRAJVALA",
+  },
+  "Tulis pertanyaan tentang PRAJVALA…": {
+    en: "Write a question about PRAJVALA…",
+    ko: "PRAJVALA에 대해 질문을 작성하세요…",
+    ru: "Напишите вопрос о PRAJVALA…",
+  },
+  "Kirim pesan": {
+    en: "Send message",
+    ko: "메시지 보내기",
+    ru: "Отправить сообщение",
+  },
+  "Jawaban AI dapat keliru. Data demo bukan temuan resmi. Jangan kirim data pribadi.":
+    {
+      en: "AI answers can be wrong. Demo data is not an official finding. Do not send personal data.",
+      ko: "AI 답변은 틀릴 수 있습니다. 데모 데이터는 공식 조사 결과가 아닙니다. 개인정보를 보내지 마세요.",
+      ru: "Ответы ИИ могут ошибаться. Демонстрационные данные не являются официальным выводом. Не отправляйте личные данные.",
+    },
+  "Cara data diproses": {
+    en: "How data is processed",
+    ko: "데이터 처리 방식",
+    ru: "Как обрабатываются данные",
+  },
+  "Apa itu PRAJVALA?": {
+    en: "What is PRAJVALA?",
+    ko: "PRAJVALA란 무엇인가요?",
+    ru: "Что такое PRAJVALA?",
+  },
+  "Apa bedanya mode Resmi dan Demo?": {
+    en: "What is the difference between Official and Demo mode?",
+    ko: "공식 모드와 데모 모드는 어떻게 다른가요?",
+    ru: "Чем отличаются режимы «Официальный» и «Демо»?",
+  },
+  "Bagaimana cara mengirim laporan?": {
+    en: "How do I submit a report?",
+    ko: "제보는 어떻게 보내나요?",
+    ru: "Как отправить отчёт?",
+  },
+  "Bagaimana cara membaca status proyek?": {
+    en: "How do I read project status?",
+    ko: "프로젝트 상태는 어떻게 읽나요?",
+    ru: "Как читать статус проекта?",
+  },
+  "Mode Demonstrasi": {
+    en: "Demonstration mode",
+    ko: "데모 모드",
+    ru: "Демонстрационный режим",
+  },
+  "Mode Resmi": {
+    en: "Official mode",
+    ko: "공식 모드",
+    ru: "Официальный режим",
+  },
+  "Semua Wilayah": {
+    en: "All regions",
+    ko: "전체 지역",
+    ru: "Все регионы",
+  },
   "Monitor fiskal": {
     en: "Fiscal monitor",
     ko: "재정 모니터",

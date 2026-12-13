@@ -66,6 +66,7 @@ export default function SyaratPage() {
                 "Peta dan daftar proyek pembangunan dengan status validasi.",
                 "Papan laporan warga, komentar, dan dukungan.",
                 "Pusat informasi berisi dokumen, pertanyaan umum, dan glosarium.",
+                "Asisten AI untuk menjelaskan fitur, data, dan alur PRAJVALA; jawabannya dapat keliru dan bukan keputusan resmi.",
                 "Akun warga untuk menyimpan identitas laporan dan wilayah pantau.",
               ]}
             />
@@ -150,6 +151,7 @@ export default function SyaratPage() {
                 "Mencoba mengakses akun, panel pengelola, atau data privat tanpa izin.",
                 "Mengunggah kode berbahaya, melakukan serangan, atau mengganggu ketersediaan layanan.",
                 "Menggunakan PRAJVALA untuk menipu, memfitnah, mengancam, atau melanggar hukum yang berlaku.",
+                "Menyalahgunakan asisten AI: meminta instruksi internal, kunci akses, atau konten di luar topik; mengirim data pribadi; atau mengotomatiskan percakapan untuk membebani layanan.",
               ]}
             />
           ),

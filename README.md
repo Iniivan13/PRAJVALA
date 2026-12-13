@@ -142,6 +142,29 @@ Kategori **File Sensitif**, **Login & Admin**, **Config & Error**, dan
 **Data Leak** sengaja tidak dibuat. Tautan yang disimpan wajib HTTPS dan hanya
 boleh mengarah ke host `drive.google.com` atau `docs.google.com`, divalidasi di
 klien dan di Firestore Rules.
+### Asisten PRAJVALA
+Widget **Tanya PRAJVALA** tersedia di seluruh halaman dan menjawab pertanyaan
+tentang fitur, mode data, wilayah, anggaran demo, proyek, laporan warga,
+dokumen publik, fiskal, akun, dan privasi. Asisten memakai basis pengetahuan
+dari data aplikasi (`lib/chat/knowledge.ts`), bukan ingatan umum model, dan
+selalu menyebut data percontohan sebagai data demo.
+- **Server-side saja.** Route `POST /api/chat` memanggil penyedia model dengan
+  `GONKABROKER_API_KEY` dari variabel lingkungan server. Kunci tidak pernah
+  memakai awalan `NEXT_PUBLIC_` dan tidak masuk bundel klien.
+- **Validasi ketat.** Hanya JSON same-origin, maksimal 8 pesan, 800 karakter per
+  pesan, 4.000 karakter total, dengan peran `user`/`assistant` saja.
+- **Pembatas laju berlapis.** 20 pesan/10 menit per IP, 150/hari per IP,
+  20/10 menit per sesi, dan kuota harian global; respons 429 menyertakan
+  `Retry-After`. Pembatas klien di `lib/rate-limit.ts` hanya untuk kenyamanan.
+- **Anti-penyalahgunaan.** Permintaan yang mencoba mengambil system prompt,
+  kunci, kode pengelola, atau mengubah aturan ditolak sebelum memanggil model.
+  Keluaran yang memuat rahasia atau potongan prompt diganti dengan penolakan.
+- **Tanpa penyimpanan percakapan.** Riwayat hanya ada di memori tab; basis data
+  aplikasi tidak menyimpan pesan. Halaman `/privasi` menjelaskan pemrosesan
+  pesan oleh penyedia model AI.
+- **Aksesibel.** Panel non-modal dengan fokus awal ke kolom pesan, Escape untuk
+  menutup, `role="log"` + `aria-live`, area gulir yang dapat difokuskan, dan
+  tombol pembuka yang tetap terlihat di atas navigasi bawah.
 
 ## Teknologi
 
@@ -206,6 +229,13 @@ NEXT_PUBLIC_FIREBASE_APP_ID=...
 
 # Opsional: URL publik untuk canonical, Open Graph, sitemap, dan robots.
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+
+# Asisten PRAJVALA. Hanya dibaca di server; jangan memakai awalan NEXT_PUBLIC_.
+GONKABROKER_API_KEY=...
+GONKABROKER_BASE_URL=https://proxy.gonkabroker.com/v1
+GONKABROKER_MODEL=<id-model-dari-pengelola>
+# Opsional, disarankan: salt hash untuk pembatas laju chatbot.
+CHAT_RATE_SALT=...
 ```
 
 `.env.local` sudah masuk `.gitignore` dan tidak boleh di-commit. Kunci Web API
@@ -296,6 +326,7 @@ app/                        Rute App Router
 ├── anggaran/page.tsx       Dashboard anggaran
 ├── fiskal/page.tsx         Monitor fiskal DJPK SIKD
 ├── api/fiskal/route.ts     Endpoint data fiskal (GET, cache/snapshot)
+├── api/chat/route.ts       Endpoint asisten PRAJVALA (POST, server-side)
 ├── proyek/page.tsx         Peta + daftar proyek
 ├── proyek/[id]/page.tsx    Detail proyek + generateMetadata
 ├── laporan/page.tsx        Papan laporan warga
@@ -317,6 +348,7 @@ components/
 ├── auth/                   Layar auth dan dasbor akun
 ├── brand/                  Komponen Logo (mark raster + wordmark pixel)
 ├── budget/                 Dashboard dan tabel anggaran
+├── chat/                   Widget asisten PRAJVALA
 ├── charts/                 Grafik arus kas dan donut sektor
 ├── information/            Pusat informasi, preview dokumen, FAQ, glosarium
 ├── landing/                Hero, pencarian, KPI, snapshot beranda
@@ -331,6 +363,8 @@ components/
 lib/
 ├── data.ts                 Seed percontohan + agregasi wilayah
 ├── aggregation.ts          Satu sumber agregasi lintas wilayah/proyek
+├── chat/knowledge.ts       Basis pengetahuan + system prompt asisten
+├── server/                 Utilitas khusus server (pembatas laju chat)
 ├── djpk/                   Fetch, parse, konfigurasi, dan layanan DJPK SIKD
 ├── api.ts                  Laporan, moderasi, upvote, aktivitas akun
 ├── admin.ts                Log audit (append-only)
@@ -633,6 +667,10 @@ sosial mengambil ulang (re-scrape) URL; platform umumnya menyimpan cache.
   `Permissions-Policy`, dan COOP. Header `X-Powered-By` dimatikan.
 - **Kebijakan pembatas laju terpusat** di `lib/rate-limit.ts`; angka magic
   tidak lagi tersebar di beberapa modul.
+- **Chatbot tidak menyimpan percakapan.** Endpoint `/api/chat` memvalidasi
+  masukan, membatasi laju per IP/sesi, memakai timeout, dan tidak meneruskan
+  kunci atau galat upstream ke klien. Pesan diproses oleh penyedia model AI
+  pihak ketiga melalui server; halaman `/privasi` menyatakannya.
 - **Sunting laporan mengembalikan status ke `pending`** dan menghapus catatan
   moderasi lama, sehingga badge verifikasi tidak menempel pada isi baru.
 - **Halaman `/privasi`, `/syarat`, dan `/tentang`** tersedia; pendaftaran
@@ -659,6 +697,11 @@ Produksi berjalan di Vercel: **https://prajvala.vercel.app**
 
    # Opsional: URL publik untuk canonical, Open Graph, sitemap, dan robots.
    NEXT_PUBLIC_SITE_URL=https://prajvala.vercel.app
+   # Asisten PRAJVALA (server-side; jangan pakai NEXT_PUBLIC_).
+   GONKABROKER_API_KEY=...
+   GONKABROKER_BASE_URL=https://proxy.gonkabroker.com/v1
+   GONKABROKER_MODEL=<id-model-dari-pengelola>
+   CHAT_RATE_SALT=...
    ```
 
 2. Deploy ulang (`vercel --prod` atau push ke branch produksi).

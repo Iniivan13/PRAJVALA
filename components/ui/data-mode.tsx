@@ -7,8 +7,8 @@ import { DataNotice } from "@/components/ui/data-notice";
 import { cn } from "@/lib/utils";
 
 /**
- * Sakelar mode data. `Resmi` adalah default; mode demonstrasi harus dipilih
- * secara sadar dan selalu membawa banner serta badge sumber.
+ * Sakelar mode data. Mode Demonstrasi adalah default kunjungan pertama; mode
+ * Resmi harus dipilih secara sadar dan tidak pernah menampilkan angka demo.
  */
 export function DataModeToggle({ className }: { className?: string }) {
   const { mode, setMode } = useDataMode();
