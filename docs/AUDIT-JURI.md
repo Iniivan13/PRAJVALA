@@ -45,6 +45,15 @@
 > kunci, wilayah tanpa anggaran, serta origin asing. axe-core **0 pelanggaran**
 > pada 320/768/1440/2560 px dengan panel terbuka; tanpa overflow horizontal;
 > fokus kembali ke tombol pembuka setelah Escape.
+>
+> **Verifikasi produksi 13 Des 2026.** Deploy `prajvala-dtun4820h` aktif di
+> `https://prajvala.vercel.app`: 15 rute mengembalikan 200, tombol dan panel
+> asisten tampil, jawaban PRAJVALA benar lewat HTTP 200, permintaan injeksi
+> ditolak, kunci tidak muncul di HTML maupun `.next/static`, header CSP/HSTS/
+> `X-Frame-Options` tetap terkirim, dan 0 error konsol. Batas laju server
+> bersifat in-memory (tidak konsisten antar-instans Vercel) — batasan yang
+> disengaja untuk purwarupa; Redis + App Check adalah langkah produksi
+> berikutnya.
 
 ## Metodologi
 
