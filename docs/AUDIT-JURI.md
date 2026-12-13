@@ -25,7 +25,9 @@
 > transitif (#4). Ditambahkan pula `error.tsx`/`global-error.tsx`/`loading.tsx`,
 > chip status moderasi + catatan pengelola di `/akun`, tabel kebijakan
 > `rate-limit.ts`, serta **sunting laporan milik sendiri** yang otomatis kembali
-> ke status `pending`. Verifikasi: `typecheck`, `lint`, `build` (26 rute) lulus;
+> ke status `pending`. Dukungan pada laporan percontohan disimpan di perangkat
+> (tidak menulis ke Firestore), sedangkan dukungan laporan warga tetap
+> tersinkron. Verifikasi: `typecheck`, `lint`, `build` (26 rute) lulus;
 > sunting + hapus laporan diuji langsung terhadap Firestore produksi;
 > **axe-core 0 pelanggaran di 12 halaman × 2 lebar (320 & 1440)** setelah label
 > bahasa/wilayah, kontras teks krem, dan fokus tabel APBD diperbaiki; 768 &

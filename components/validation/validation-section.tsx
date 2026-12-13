@@ -43,6 +43,32 @@ import {
 
 type FilterValue = "Semua" | Suitability;
 
+const DEMO_VOTES_KEY = "prajvala:demo-votes:v1";
+
+/** Dukungan untuk laporan percontohan disimpan lokal, bukan di Firestore. */
+function readDemoVotes(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = window.localStorage.getItem(DEMO_VOTES_KEY);
+    if (!raw) return new Set();
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? new Set(parsed.filter((value): value is string => typeof value === "string"))
+      : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function writeDemoVotes(votes: Set<string>) {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(DEMO_VOTES_KEY, JSON.stringify([...votes]));
+  } catch {
+    // Peramban tanpa localStorage tetap bisa memakai dukungan selama sesi.
+  }
+}
+
 const FILTERS: { value: FilterValue; label: string; shortLabel: string }[] = [
   { value: "Semua", label: "Semua laporan", shortLabel: "Semua" },
   { value: "Sesuai Target", label: "Sesuai target", shortLabel: "Sesuai" },
@@ -118,8 +144,14 @@ export function ValidationSection({ project }: { project: Project }) {
           if (seedIds.length > 0) {
             const summary = await prajvalaApi.getVoteSummary(seedIds);
             if (cancelled) return;
-            setVoteCounts(summary.counts);
-            setVoted(new Set(summary.voted));
+            const demoVotes = readDemoVotes();
+            const demoCounts = Object.fromEntries(
+              seedReports
+                .filter((report) => demoVotes.has(report.id))
+                .map((report) => [report.id, report.upvotes + 1]),
+            );
+            setVoteCounts({ ...summary.counts, ...demoCounts });
+            setVoted(new Set([...summary.voted, ...demoVotes]));
           } else {
             setVoteCounts({});
             setVoted(new Set());
@@ -262,14 +294,35 @@ export function ValidationSection({ project }: { project: Project }) {
   const handleUpvote = async (report: CitizenReport) => {
     if (pendingUpvotes.has(report.id)) return;
 
+    const wasVoted = voted.has(report.id);
+    const currentCount = voteCounts[report.id] ?? report.upvotes;
+
+    // Laporan percontohan tidak punya dokumen `reports/{id}` di Firestore,
+    // sehingga menulis ke sana akan ditolak aturan. Dukungan disimpan di
+    // perangkat agar demo tetap interaktif tanpa data palsu di server.
+    if (report.source !== "firebase") {
+      setVoteError("");
+      const next = new Set(voted);
+      if (wasVoted) next.delete(report.id);
+      else next.add(report.id);
+      setVoted(next);
+      setVoteCounts((previous) => ({
+        ...previous,
+        [report.id]: Math.max(0, currentCount + (wasVoted ? -1 : 1)),
+      }));
+      const demoVotes = readDemoVotes();
+      if (wasVoted) demoVotes.delete(report.id);
+      else demoVotes.add(report.id);
+      writeDemoVotes(demoVotes);
+      return;
+    }
+
     if (!user) {
       setVoteError("Masuk ke akun Anda terlebih dahulu untuk mendukung laporan.");
       return;
     }
 
     setVoteError("");
-    const wasVoted = voted.has(report.id);
-    const currentCount = voteCounts[report.id] ?? report.upvotes;
 
     setVoted((previous) => {
       const next = new Set(previous);
@@ -966,6 +1019,11 @@ export function ValidationSection({ project }: { project: Project }) {
                     disabled={isPending}
                     aria-pressed={isUpvoted}
                     aria-label={`Membantu · ${upvoteCount} — tandai laporan ini membantu`}
+                    title={
+                      report.source === "firebase"
+                        ? undefined
+                        : "Laporan percontohan: dukungan disimpan di perangkat ini."
+                    }
                     className={cn(
                       "inline-flex min-h-8 items-center gap-1.5 border-2 border-pixel-line px-2 py-1 text-[9.5px] font-semibold shadow-chip disabled:opacity-60",
                       isUpvoted

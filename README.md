@@ -80,7 +80,8 @@ Repositori ini berisi satu aplikasi Next.js (App Router) yang mencakup:
   status kesesuaian, cakupan wilayah, dukungan (upvote), dan tautan ke proyek.
   **Mode Resmi** hanya memuat laporan Firestore yang sudah lolos moderasi;
   **Mode Demo** hanya memuat laporan percontohan. Keduanya tidak pernah
-  digabung dalam satu daftar.
+  digabung dalam satu daftar. Dukungan pada laporan percontohan disimpan di
+  perangkat; dukungan laporan warga tersinkron ke Firestore.
 - **Pusat informasi (`/informasi`)** — arsip dokumen APBD/APBDes, RAB, tender,
   LPJ, dan laporan akhir dengan ringkasan bahasa manusia, pencarian, unduhan
   `.txt`, pustaka sumber publik, FAQ, dan glosarium.
