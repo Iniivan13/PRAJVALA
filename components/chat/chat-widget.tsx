@@ -40,9 +40,9 @@ const MAX_INPUT_CHARS = 800;
 
 const SUGGESTIONS = [
   "Apa itu PRAJVALA?",
-  "Apa bedanya mode Resmi dan Demo?",
-  "Bagaimana cara mengirim laporan?",
-  "Bagaimana cara membaca status proyek?",
+  "Mode Resmi vs Demo",
+  "Cara mengirim laporan",
+  "Siapa pembuat PRAJVALA?",
 ] as const;
 
 const ERROR_KEYS: Record<string, string> = {
@@ -326,15 +326,15 @@ export function ChatWidget() {
                 <p className="mt-2.5 font-pixel text-[7px] uppercase leading-[1.7] text-pixel-line">
                   {t("Coba tanyakan")}
                 </p>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <div className="mt-1.5 grid gap-1.5 min-[380px]:grid-cols-2">
                   {SUGGESTIONS.map((suggestion, index) => (
                     <button
                       key={suggestion}
                       type="button"
                       onClick={() => void sendMessage(t(suggestion))}
                       className={cn(
-                        "min-h-9 border-2 border-pixel-line bg-white px-2 py-1.5 text-left text-[10.5px] font-semibold leading-snug text-pixel-line shadow-chip transition-colors hover:bg-pixel-sun/60",
-                        index >= 2 && "hidden min-[380px]:inline-flex",
+                        "min-h-9 w-full border-2 border-pixel-line bg-white px-2 py-1.5 text-left text-[10.5px] font-semibold leading-snug text-pixel-line shadow-chip transition-colors hover:bg-pixel-sun/60",
+                        index >= 2 && "hidden min-[380px]:block",
                       )}
                     >
                       {t(suggestion)}

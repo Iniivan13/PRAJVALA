@@ -54,6 +54,16 @@
 > bersifat in-memory (tidak konsisten antar-instans Vercel) — batasan yang
 > disengaja untuk purwarupa; Redis + App Check adalah langkah produksi
 > berikutnya.
+>
+> **Pembaruan 13 Des 2026 — pengetahuan tim.** Basis pengetahuan asisten dan
+> halaman `/tentang` kini mencantumkan pembuat PRAJVALA: **Nikeisha Naomi M.**,
+> **Riski Muhammad Ivan**, dan **Naisya Puspita Yosa P.** dari Tim Aetherion
+> Vanakei — Cyber University. Asisten juga diperkaya dengan masalah yang
+> dipecahkan, prinsip produk, teknologi, model data, desain/aksesibilitas, dan
+> batasan purwarupa. Diuji langsung: pertanyaan nama pembuat, anggota tim,
+> kampus, kompetisi, teknologi, dan batasan terjawab dari data aplikasi tanpa
+> mengarang peran; pertanyaan model/penyedia AI tetap ditolak; axe-core
+> **0 pelanggaran** pada 320/768/1440/2560 px dengan panel terbuka.
 
 ## Metodologi
 

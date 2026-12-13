@@ -182,6 +182,12 @@ export default function TentangPage() {
                 pengujian keamanan.
               </p>
               <p>
+                Anggota tim dan pembuat PRAJVALA:{" "}
+                <strong>Nikeisha Naomi M.</strong>,{" "}
+                <strong>Riski Muhammad Ivan</strong>, dan{" "}
+                <strong>Naisya Puspita Yosa P.</strong>
+              </p>
+              <p>
                 Umpan balik dari juri, warga, dan peneliti sangat membantu. Saran dapat
                 dikirim ke{" "}
                 <a className="font-semibold underline decoration-2 underline-offset-2" href="mailto:halo@prajvala.id">

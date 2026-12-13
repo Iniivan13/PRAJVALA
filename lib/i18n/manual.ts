@@ -179,6 +179,21 @@ export const MANUAL_TRANSLATIONS: Record<string, Translation> = {
     ko: "PRAJVALA란 무엇인가요?",
     ru: "Что такое PRAJVALA?",
   },
+  "Mode Resmi vs Demo": {
+    en: "Official vs Demo mode",
+    ko: "공식 모드와 데모 모드 비교",
+    ru: "Официальный режим и демо",
+  },
+  "Cara mengirim laporan": {
+    en: "How to submit a report",
+    ko: "제보 보내는 방법",
+    ru: "Как отправить отчёт",
+  },
+  "Siapa pembuat PRAJVALA?": {
+    en: "Who created PRAJVALA?",
+    ko: "PRAJVALA는 누가 만들었나요?",
+    ru: "Кто создал PRAJVALA?",
+  },
   "Apa bedanya mode Resmi dan Demo?": {
     en: "What is the difference between Official and Demo mode?",
     ko: "공식 모드와 데모 모드는 어떻게 다른가요?",

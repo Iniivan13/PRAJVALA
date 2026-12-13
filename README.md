@@ -145,9 +145,10 @@ klien dan di Firestore Rules.
 ### Asisten PRAJVALA
 Widget **Tanya PRAJVALA** tersedia di seluruh halaman dan menjawab pertanyaan
 tentang fitur, mode data, wilayah, anggaran demo, proyek, laporan warga,
-dokumen publik, fiskal, akun, dan privasi. Asisten memakai basis pengetahuan
-dari data aplikasi (`lib/chat/knowledge.ts`), bukan ingatan umum model, dan
-selalu menyebut data percontohan sebagai data demo.
+dokumen publik, fiskal, akun, privasi, serta identitas tim dan pembuat
+PRAJVALA. Asisten memakai basis pengetahuan dari data aplikasi
+(`lib/chat/knowledge.ts`), bukan ingatan umum model, dan selalu menyebut data
+percontohan sebagai data demo.
 - **Server-side saja.** Route `POST /api/chat` memanggil penyedia model dengan
   `GONKABROKER_API_KEY` dari variabel lingkungan server. Kunci tidak pernah
   memakai awalan `NEXT_PUBLIC_` dan tidak masuk bundel klien.
