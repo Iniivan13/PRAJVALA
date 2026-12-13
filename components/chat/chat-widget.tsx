@@ -272,12 +272,16 @@ export function ChatWidget() {
             <div className="min-w-0 flex-1">
               <h2
                 id={TITLE_ID}
-                className="font-pixel text-[9px] uppercase leading-[1.7] text-pixel-line"
+                className="whitespace-nowrap font-pixel text-[8px] uppercase leading-[1.7] text-pixel-line min-[380px]:text-[9px]"
               >
                 {t("Asisten PRAJVALA")}
               </h2>
               <p className="mt-0.5 text-[10px] leading-snug text-pixel-ink/80">
-                {modeLabel} · {regionLabel}
+                {modeLabel}
+                <span className="hidden min-[380px]:inline">
+                  {" · "}
+                  {regionLabel}
+                </span>
               </p>
             </div>
             <button
@@ -323,12 +327,15 @@ export function ChatWidget() {
                   {t("Coba tanyakan")}
                 </p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {SUGGESTIONS.map((suggestion) => (
+                  {SUGGESTIONS.map((suggestion, index) => (
                     <button
                       key={suggestion}
                       type="button"
                       onClick={() => void sendMessage(t(suggestion))}
-                      className="min-h-9 border-2 border-pixel-line bg-white px-2 py-1.5 text-left text-[10.5px] font-semibold leading-snug text-pixel-line shadow-chip transition-colors hover:bg-pixel-sun/60"
+                      className={cn(
+                        "min-h-9 border-2 border-pixel-line bg-white px-2 py-1.5 text-left text-[10.5px] font-semibold leading-snug text-pixel-line shadow-chip transition-colors hover:bg-pixel-sun/60",
+                        index >= 2 && "hidden min-[380px]:inline-flex",
+                      )}
                     >
                       {t(suggestion)}
                     </button>
