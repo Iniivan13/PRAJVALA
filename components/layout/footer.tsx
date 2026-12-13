@@ -14,12 +14,15 @@ const NAVIGATION = [
   { href: "/laporan", label: "Laporan Warga" },
   { href: "/informasi", label: "Pusat Informasi" },
   { href: "/write-up", label: "Write Up" },
+  { href: "/tentang", label: "Tentang PRAJVALA" },
 ];
 
 const RESOURCES = [
   { href: "/informasi#dokumen", label: "Dokumen APBD/APBDes" },
   { href: "/informasi#faq", label: "Pertanyaan Umum" },
   { href: "/informasi#glosarium", label: "Istilah Anggaran" },
+  { href: "/privasi", label: "Kebijakan Privasi" },
+  { href: "/syarat", label: "Syarat & Ketentuan" },
 ];
 
 const ACCOUNT_LINKS = [

@@ -63,6 +63,27 @@ const SUITABILITY_STYLES: Record<
   },
 };
 
+const MODERATION_STYLES: Record<
+  "pending" | "verified" | "flagged",
+  { label: string; chip: string; icon: typeof CheckCircle2 }
+> = {
+  pending: {
+    label: "Menunggu tinjauan",
+    chip: "border-amber-700 bg-amber-50 text-amber-900",
+    icon: Clock3,
+  },
+  verified: {
+    label: "Lolos moderasi",
+    chip: "border-emerald-800 bg-emerald-50 text-emerald-900",
+    icon: BadgeCheck,
+  },
+  flagged: {
+    label: "Ditandai pengelola",
+    chip: "border-rose-700 bg-rose-50 text-rose-900",
+    icon: AlertTriangle,
+  },
+};
+
 const QUICK_ACTIONS = [
   {
     href: "/anggaran",
@@ -517,6 +538,11 @@ export function AccountDashboard() {
                       const project = getProject(report.projectId);
                       const style = SUITABILITY_STYLES[report.suitability];
                       const Icon = style.icon;
+                      const moderationKey =
+                        report.moderationStatus ??
+                        (report.verified ? "verified" : "pending");
+                      const moderation = MODERATION_STYLES[moderationKey];
+                      const ModerationIcon = moderation.icon;
                       return (
                         <li key={report.id} className="px-4 py-3">
                           <div className="flex flex-wrap items-center gap-2">
@@ -531,6 +557,15 @@ export function AccountDashboard() {
                             </span>
                             <span className="text-[9.5px] text-pixel-ink/75">
                               {timeAgo(report.createdAt)}
+                            </span>
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 border-2 px-1.5 py-0.5 text-[8.5px] font-bold",
+                                moderation.chip,
+                              )}
+                            >
+                              <ModerationIcon size={9} aria-hidden="true" />
+                              {moderation.label}
                             </span>
                             {project ? (
                               <Link
@@ -548,6 +583,11 @@ export function AccountDashboard() {
                           <p className="mt-1 line-clamp-2 text-[10.5px] leading-relaxed text-pixel-ink/75">
                             {report.comment}
                           </p>
+                          {report.moderationNote ? (
+                            <p className="mt-1.5 border-l-2 border-pixel-line/40 pl-2 text-[9.5px] leading-relaxed text-pixel-ink/75">
+                              Catatan pengelola: {report.moderationNote}
+                            </p>
+                          ) : null}
                         </li>
                       );
                     })}
@@ -747,10 +787,10 @@ export function AccountDashboard() {
                   persis dibersihkan sebelum laporan tampil publik.
                 </p>
                 <Link
-                  href="/informasi#faq"
+                  href="/privasi"
                   className="mt-2.5 inline-flex items-center gap-1 font-pixel text-[7px] uppercase text-pixel-sun underline decoration-2 underline-offset-4 hover:text-pixel-cream"
                 >
-                  Baca pertanyaan privasi
+                  Baca kebijakan privasi
                   <ArrowRight size={10} aria-hidden="true" />
                 </Link>
               </div>

@@ -13,6 +13,7 @@ import {
   Loader2,
   LogIn,
   MapPin,
+  Pencil,
   ShieldCheck,
   Star,
   Trash2,
@@ -37,6 +38,8 @@ interface ReportFormProps {
   project: Project;
   onClose: () => void;
   onSubmitted: (report: CitizenReport) => void;
+  /** When present, the form edits this report instead of creating a new one. */
+  initialReport?: CitizenReport;
 }
 
 const SUITABILITY_OPTIONS: {
@@ -81,24 +84,38 @@ const RATING_LABELS: Record<number, string> = {
   5: "Sangat sesuai",
 };
 
-export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
+export function ReportForm({
+  project,
+  onClose,
+  onSubmitted,
+  initialReport,
+}: ReportFormProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const fileInputId = useId();
   const { user, isHydrated } = useAuth();
-  const [author, setAuthor] = useState("");
-  const [suitability, setSuitability] = useState<Suitability | null>(null);
-  const [rating, setRating] = useState(0);
-  const [comment, setComment] = useState("");
-  const [photo, setPhoto] = useState<string | null>(null);
-  const [photoName, setPhotoName] = useState("");
+  const editing = Boolean(initialReport);
+  const [author, setAuthor] = useState(initialReport?.author ?? "");
+  const [suitability, setSuitability] = useState<Suitability | null>(
+    initialReport?.suitability ?? null,
+  );
+  const [rating, setRating] = useState(initialReport?.rating ?? 0);
+  const [comment, setComment] = useState(initialReport?.comment ?? "");
+  const [photo, setPhoto] = useState<string | null>(
+    initialReport?.photoUrl ?? null,
+  );
+  const [photoName, setPhotoName] = useState(
+    initialReport?.photoUrl ? "Foto laporan saat ini" : "",
+  );
   const [photoSize, setPhotoSize] = useState(0);
   const [photoMeta, setPhotoMeta] = useState<CompressedPhoto | null>(null);
   const [photoError, setPhotoError] = useState("");
   const [processing, setProcessing] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const [consent, setConsent] = useState(editing);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [detectedAt] = useState(() => new Date());
+  const [detectedAt] = useState(
+    () => (initialReport ? new Date(initialReport.createdAt) : new Date()),
+  );
 
   useEffect(() => {
     if (!isHydrated || !user) return;
@@ -182,25 +199,34 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
 
     setSubmitting(true);
     try {
-      const stored = await prajvalaApi.submitReport({
-        projectId: project.id,
-        author: author.trim()
-          ? maskName(author.trim())
-          : user
-            ? maskName(user.name)
-            : "Warga Anonim",
-        suitability: suitability as Suitability,
-        rating,
-        comment: comment.trim(),
-        photoUrl: photo ?? undefined,
-      });
+      const stored = initialReport
+        ? await prajvalaApi.updateReport(initialReport.id, {
+            suitability: suitability as Suitability,
+            rating,
+            comment: comment.trim(),
+            photoUrl: photo ?? undefined,
+          })
+        : await prajvalaApi.submitReport({
+            projectId: project.id,
+            author: author.trim()
+              ? maskName(author.trim())
+              : user
+                ? maskName(user.name)
+                : "Warga Anonim",
+            suitability: suitability as Suitability,
+            rating,
+            comment: comment.trim(),
+            photoUrl: photo ?? undefined,
+          });
       onSubmitted(prajvalaApi.toFeedItem(stored, user?.id));
     } catch (error) {
       setErrors({
         form:
           error instanceof Error
             ? error.message
-            : "Laporan gagal dikirim. Periksa koneksi Anda lalu coba lagi.",
+            : initialReport
+              ? "Perubahan gagal disimpan. Periksa koneksi Anda lalu coba lagi."
+              : "Laporan gagal dikirim. Periksa koneksi Anda lalu coba lagi.",
       });
       setSubmitting(false);
     }
@@ -227,13 +253,17 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
             <div>
               <div className="flex items-center gap-2">
                 <span className="grid h-8 w-8 place-items-center border-2 border-pixel-line bg-pixel-sun text-pixel-line">
-                  <Camera size={15} aria-hidden="true" />
+                  {editing ? (
+                    <Pencil size={15} aria-hidden="true" />
+                  ) : (
+                    <Camera size={15} aria-hidden="true" />
+                  )}
                 </span>
                 <h2
                   id="report-form-title"
                   className="font-pixel text-[10px] uppercase leading-[1.8] text-pixel-line"
                 >
-                  Kirim laporan lapangan
+                  {editing ? "Ubah laporan lapangan" : "Kirim laporan lapangan"}
                 </h2>
               </div>
               <p
@@ -254,6 +284,16 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
                 dibagikan adalah lokasi proyek, bukan lokasi persis tempat tinggal Anda.
               </p>
             </div>
+
+            {editing ? (
+              <div className="mt-3 flex items-start gap-2 border-2 border-amber-700 bg-amber-50 p-2.5">
+                <Clock3 size={14} className="mt-0.5 shrink-0 text-amber-800" aria-hidden="true" />
+                <p className="text-[10.5px] leading-relaxed text-amber-950">
+                  Setelah disimpan, laporan kembali berstatus <strong>menunggu tinjauan</strong>{" "}
+                  agar isi yang baru diperiksa pengelola.
+                </p>
+              </div>
+            ) : null}
 
             {errors.form ? (
               <div
@@ -464,16 +504,19 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
                   type="text"
                   value={author}
                   maxLength={60}
+                  disabled={editing}
                   onChange={(event) => setAuthor(event.target.value)}
                   placeholder="Contoh: Rina Kusuma"
-                  className="mt-1.5 h-10 w-full border-2 border-pixel-line bg-white px-3 text-[12px] text-pixel-line shadow-inset-field outline-none placeholder:text-ink-500 focus:border-pixel-wood-cta"
+                  className="mt-1.5 h-10 w-full border-2 border-pixel-line bg-white px-3 text-[12px] text-pixel-line shadow-inset-field outline-none placeholder:text-ink-500 focus:border-pixel-wood-cta disabled:bg-pixel-panel disabled:text-pixel-ink/70"
                 />
                 <p className="mt-1 text-[9.5px] leading-relaxed text-pixel-ink/70">
-                  {user
-                    ? `Terisi dari akun Anda dan tetap bisa diubah. Akan tampil sebagai “${maskName(
-                        author.trim() || user.name,
-                      )}”.`
-                    : "Akan ditampilkan sebagai “Rina K.” untuk melindungi privasi."}
+                  {editing
+                    ? "Nama pelapor tidak diubah saat menyunting laporan."
+                    : user
+                      ? `Terisi dari akun Anda dan tetap bisa diubah. Akan tampil sebagai “${maskName(
+                          author.trim() || user.name,
+                        )}”.`
+                      : "Akan ditampilkan sebagai “Rina K.” untuk melindungi privasi."}
                 </p>
               </div>
 
@@ -538,7 +581,8 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
                     </span>
                     <span className="mt-2 flex flex-wrap items-center justify-center gap-2 text-[9.5px] text-pixel-ink/75">
                       <ImageIcon size={11} aria-hidden="true" />
-                      {photoName} · {formatFileSize(photoSize)}
+                      {photoName}
+                      {photoSize > 0 ? ` · ${formatFileSize(photoSize)}` : ""}
                       {photoMeta ? ` · ${photoMeta.width}×${photoMeta.height}` : ""}
                       <span className="inline-flex items-center gap-1 border border-pixel-line bg-emerald-100 px-1 py-0.5 text-[9px] font-semibold text-emerald-900">
                         <ShieldCheck size={9} aria-hidden="true" />
@@ -637,21 +681,29 @@ export function ReportForm({ project, onClose, onSubmitted }: ReportFormProps) {
                 >
                   {submitting ? (
                     <Loader2 size={13} className="animate-spin" aria-hidden="true" />
+                  ) : editing ? (
+                    <Check size={13} aria-hidden="true" />
                   ) : (
                     <UploadCloud size={13} aria-hidden="true" />
                   )}
                   {processing
                     ? "Menyiapkan foto…"
                     : submitting
-                      ? "Mengirim…"
-                      : "Kirim laporan"}
+                      ? editing
+                        ? "Menyimpan…"
+                        : "Mengirim…"
+                      : editing
+                        ? "Simpan perubahan"
+                        : "Kirim laporan"}
                 </button>
               </div>
             </div>
 
             <p className="mt-3 pb-2 text-center text-[9.5px] text-pixel-ink/75">
-              Total karakter uraian: {formatNumber(comment.length)} · Laporan akan tampil
-              segera setelah dikirim.
+              Total karakter uraian: {formatNumber(comment.length)} ·{" "}
+              {editing
+                ? "Perubahan akan tampil setelah disimpan."
+                : "Laporan akan tampil segera setelah dikirim."}
             </p>
           </form>
         </div>

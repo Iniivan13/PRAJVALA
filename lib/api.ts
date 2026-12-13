@@ -7,6 +7,7 @@ import {
   query,
   runTransaction,
   Timestamp,
+  updateDoc,
   where,
   writeBatch,
   type DocumentData,
@@ -19,7 +20,7 @@ import type {
   UserProfile,
 } from "@/types";
 import { clamp, initialsFor, maskName } from "@/lib/utils";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { enforceRateLimit, RATE_LIMIT_POLICIES } from "@/lib/rate-limit";
 import { getProject } from "@/lib/data";
 import { createFirebaseClient } from "@/utils/firebase/client";
 
@@ -28,23 +29,6 @@ export const SCORE_EFFECT: Record<Suitability, number> = {
   Terlambat: -4,
   "Indikasi Kejanggalan": -9,
 };
-
-/**
- * Menahan aksi yang dipanggil terlalu sering dari satu peramban. Batas ini
- * melengkapi aturan Firestore, bukan menggantikannya.
- */
-function enforceRateLimit(
-  key: string,
-  action: string,
-  limit: number,
-  windowMs: number,
-): void {
-  const message = checkRateLimit(key, {
-    action,
-    rule: { limit, windowMs },
-  });
-  if (message) throw new Error(message);
-}
 
 /**
  * Satu definisi "laporan boleh tampil publik" untuk semua permukaan.
@@ -70,6 +54,10 @@ export function isReportVisibleToViewer(
   _report: Pick<CitizenReport, "verified" | "moderationStatus" | "isUserSubmitted">,
   _isAdmin = false,
 ): boolean {
+  // Parameter dipertahankan agar pemanggil dapat menambahkan kebijakan
+  // penyaringan di masa depan tanpa mengubah tanda tangan fungsi.
+  void _report;
+  void _isAdmin;
   return true;
 }
 
@@ -159,8 +147,7 @@ function mapReport(id: string, data: DocumentData): StoredReport {
     moderationStatus,
     moderationNote:
       typeof data.moderationNote === "string" ? data.moderationNote : undefined,
-    moderatedAt:
-      typeof data.moderatedAt !== "undefined" ? toIso(data.moderatedAt) : undefined,
+    moderatedAt: data.moderatedAt ? toIso(data.moderatedAt) : undefined,
   };
 }
 
@@ -246,12 +233,7 @@ export const prajvalaApi = {
       throw new Error("Masuk ke akun Anda terlebih dahulu untuk mengirim laporan.");
     }
 
-    enforceRateLimit(
-      `report:${uid}`,
-      "mengirim laporan",
-      3,
-      10 * 60 * 1000,
-    );
+    enforceRateLimit(`report:${uid}`, RATE_LIMIT_POLICIES.reportSubmit);
 
     const payload = {
       projectId: input.projectId,
@@ -287,6 +269,69 @@ export const prajvalaApi = {
   },
 
   /**
+   * Warga memperbarui laporan miliknya sendiri.
+   *
+   * Kepemilikan diperiksa lewat `reportPrivate` (bukan field publik), dan
+   * setiap perubahan isi mengembalikan laporan ke antrean tinjauan. Dengan
+   * begitu, laporan yang sudah diverifikasi tidak dapat diubah diam-diam
+   * setelah moderator memberinya badge.
+   */
+  async updateReport(
+    reportId: string,
+    input: {
+      suitability: Suitability;
+      rating: number;
+      comment: string;
+      photoUrl?: string;
+    },
+  ): Promise<StoredReport> {
+    const client = requireClient();
+    const uid = client.auth.currentUser?.uid;
+    if (!uid) {
+      throw new Error("Masuk ke akun Anda terlebih dahulu untuk mengubah laporan.");
+    }
+
+    enforceRateLimit(`report:edit:${uid}`, RATE_LIMIT_POLICIES.reportEdit);
+
+    const privateSnapshot = await getDoc(
+      doc(client.db, "reportPrivate", reportId),
+    );
+    if (
+      !privateSnapshot.exists() ||
+      privateSnapshot.data().authorId !== uid
+    ) {
+      throw new Error("Anda hanya dapat mengubah laporan yang Anda kirim.");
+    }
+
+    try {
+      await updateDoc(doc(client.db, "reports", reportId), {
+        suitability: input.suitability,
+        rating: input.rating,
+        comment: input.comment.trim(),
+        photoUrl: input.photoUrl ?? null,
+        verified: false,
+        moderationStatus: "pending" as ModerationStatus,
+        // Catatan lama dibersihkan agar tidak menempel pada isi yang baru.
+        moderationNote: null,
+        moderatedAt: null,
+      });
+
+      const updated = await getDoc(doc(client.db, "reports", reportId));
+      if (!updated.exists()) {
+        throw new Error("Laporan tidak ditemukan.");
+      }
+      return { ...mapReport(reportId, updated.data()), isOwn: true };
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("permission")) {
+        throw new Error(
+          "Laporan belum dapat diubah. Pastikan Anda pemilik laporan lalu coba lagi.",
+        );
+      }
+      throw error;
+    }
+  },
+
+  /**
    * Menerbitkan bukti resmi pengelola. Hanya akun dengan custom claim `admin`
    * yang lolos Firestore Rules; pemeriksaan di klien hanya untuk UX.
    */
@@ -305,9 +350,7 @@ export const prajvalaApi = {
 
     enforceRateLimit(
       `admin:publish:${uid}`,
-      "menerbitkan bukti resmi",
-      5,
-      15 * 60 * 1000,
+      RATE_LIMIT_POLICIES.officialPublish,
     );
 
     const payload = {
@@ -359,9 +402,7 @@ export const prajvalaApi = {
 
     enforceRateLimit(
       `admin:moderate:${uid}`,
-      "meninjau laporan",
-      30,
-      10 * 60 * 1000,
+      RATE_LIMIT_POLICIES.reportModerate,
     );
 
     try {
@@ -390,7 +431,7 @@ export const prajvalaApi = {
       throw new Error("Masuk ke akun Anda terlebih dahulu untuk mendukung laporan.");
     }
 
-    enforceRateLimit(`vote:${userId}`, "memberi dukungan", 30, 60 * 1000);
+    enforceRateLimit(`vote:${userId}`, RATE_LIMIT_POLICIES.reportUpvote);
 
     const reportRef = doc(client.db, "reports", reportId);
     const voteRef = doc(client.db, "reports", reportId, "votes", userId);
@@ -462,12 +503,7 @@ export const prajvalaApi = {
       throw new Error("Masuk ke akun Anda terlebih dahulu untuk menghapus laporan.");
     }
 
-    enforceRateLimit(
-      `admin:delete:${uid}`,
-      "menghapus laporan",
-      10,
-      10 * 60 * 1000,
-    );
+    enforceRateLimit(`admin:delete:${uid}`, RATE_LIMIT_POLICIES.reportDelete);
 
     try {
       const batch = writeBatch(client.db);

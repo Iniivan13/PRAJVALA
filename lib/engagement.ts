@@ -16,23 +16,10 @@ import {
 } from "firebase/firestore";
 import type { UserProfile } from "@/types";
 import { maskName } from "@/lib/utils";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { enforceRateLimit, RATE_LIMIT_POLICIES } from "@/lib/rate-limit";
 import { createFirebaseClient } from "@/utils/firebase/client";
 
 export type ReactionValue = "like" | "dislike";
-
-function enforceRateLimit(
-  key: string,
-  action: string,
-  limit: number,
-  windowMs: number,
-): void {
-  const message = checkRateLimit(key, {
-    action,
-    rule: { limit, windowMs },
-  });
-  if (message) throw new Error(message);
-}
 
 export interface ReactionSummary {
   likes: number;
@@ -367,7 +354,7 @@ export async function setReportReaction(
   _current: ReactionValue | null,
   next: ReactionValue,
 ): Promise<void> {
-  enforceRateLimit(`reaction:${user.id}`, "memberi reaksi", 20, 60 * 1000);
+  enforceRateLimit(`reaction:${user.id}`, RATE_LIMIT_POLICIES.reaction);
   const { ownReactionRef, statsRef } = reactionRefs(
     "report",
     reportId,
@@ -383,7 +370,7 @@ export async function setCommentReaction(
   _current: ReactionValue | null,
   next: ReactionValue,
 ): Promise<void> {
-  enforceRateLimit(`reaction:${user.id}`, "memberi reaksi", 20, 60 * 1000);
+  enforceRateLimit(`reaction:${user.id}`, RATE_LIMIT_POLICIES.reaction);
   const { ownReactionRef, statsRef } = reactionRefs(
     "comment",
     reportId,
@@ -401,7 +388,7 @@ export async function addComment(
   const client = createFirebaseClient();
   if (!client) throw new Error("Firebase belum dikonfigurasi.");
 
-  enforceRateLimit(`comment:${user.id}`, "mengirim komentar", 3, 2 * 60 * 1000);
+  enforceRateLimit(`comment:${user.id}`, RATE_LIMIT_POLICIES.comment);
 
   const commentRef = doc(
     collection(client.db, "reports", reportId, "comments"),

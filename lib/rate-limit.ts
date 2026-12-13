@@ -164,6 +164,72 @@ export interface RateLimitOptions {
   rule: RateLimitRule;
 }
 
+/**
+ * Satu tabel kebijakan untuk seluruh aplikasi.
+ *
+ * Sebelumnya setiap pemanggil menulis angka `limit`/`windowMs` sendiri,
+ * sehingga batas yang sebenarnya sulit ditinjau dan mudah menyimpang antar
+ * modul. Angka di sini adalah pengaman UX, bukan pengganti aturan server.
+ */
+export const RATE_LIMIT_POLICIES = {
+  reportSubmit: {
+    action: "mengirim laporan",
+    rule: { limit: 3, windowMs: 10 * 60 * 1000 },
+  },
+  reportEdit: {
+    action: "mengubah laporan",
+    rule: { limit: 5, windowMs: 10 * 60 * 1000 },
+  },
+  officialPublish: {
+    action: "menerbitkan bukti resmi",
+    rule: { limit: 5, windowMs: 15 * 60 * 1000 },
+  },
+  reportModerate: {
+    action: "meninjau laporan",
+    rule: { limit: 30, windowMs: 10 * 60 * 1000 },
+  },
+  reportDelete: {
+    action: "menghapus laporan",
+    rule: { limit: 10, windowMs: 10 * 60 * 1000 },
+  },
+  reportUpvote: {
+    action: "memberi dukungan",
+    rule: { limit: 30, windowMs: 60 * 1000 },
+  },
+  reaction: {
+    action: "memberi reaksi",
+    rule: { limit: 20, windowMs: 60 * 1000 },
+  },
+  comment: {
+    action: "mengirim komentar",
+    rule: { limit: 3, windowMs: 2 * 60 * 1000 },
+  },
+  login: {
+    action: "mencoba masuk",
+    rule: { limit: 6, windowMs: 10 * 60 * 1000 },
+  },
+  register: {
+    action: "mendaftar akun",
+    rule: { limit: 3, windowMs: 60 * 60 * 1000 },
+  },
+  passwordReset: {
+    action: "meminta atur ulang kata sandi",
+    rule: { limit: 3, windowMs: 15 * 60 * 1000 },
+  },
+  passwordChange: {
+    action: "mengubah kata sandi",
+    rule: { limit: 5, windowMs: 15 * 60 * 1000 },
+  },
+  adminRole: {
+    action: "mengubah peran pengguna",
+    rule: { limit: 10, windowMs: 10 * 60 * 1000 },
+  },
+  adminSuspend: {
+    action: "mengubah status penangguhan pengguna",
+    rule: { limit: 10, windowMs: 10 * 60 * 1000 },
+  },
+} as const satisfies Record<string, RateLimitOptions>;
+
 function evaluateAndReport(
   key: string,
   options: RateLimitOptions,
@@ -186,4 +252,16 @@ export function checkRateLimit(
   consume = true,
 ): string | null {
   return evaluateAndReport(key, options, consume);
+}
+
+/**
+ * Versi yang melempar `Error` untuk dipakai di lapisan API. Pesan sudah siap
+ * ditampilkan oleh komponen pemanggil.
+ */
+export function enforceRateLimit(
+  key: string,
+  policy: RateLimitOptions,
+): void {
+  const message = checkRateLimit(key, policy);
+  if (message) throw new Error(message);
 }

@@ -15,6 +15,22 @@
 > Satu koreksi: chunk `7655` (recharts) **tidak** dimuat di beranda — hanya di
 > `/anggaran` dan `/fiskal`; klaim di §4.3 butir 1 diperbaiki di bawah.
 
+> **Pembaruan 13 Des 2026 — batch kesiapan produksi.** Empat temuan P1 di
+> bagian 2 ditutup dalam satu batch: halaman **`/privasi`, `/syarat`,
+> `/tentang`** beserta persetujuan pendaftaran (#8), **header keamanan
+> produksi** CSP/HSTS/X-Frame-Options/nosniff/Referrer-Policy/Permissions-Policy/
+> COOP (#7), **upvote yang tidak bisa lagi digelembungkan** lewat aturan
+> `exists`/`!exists` (#6), dan **`vercel` dipindah ke devDependencies** sehingga
+> `npm audit --omit=dev` turun dari 45 menjadi **0** dengan override dependensi
+> transitif (#4). Ditambahkan pula `error.tsx`/`global-error.tsx`/`loading.tsx`,
+> chip status moderasi + catatan pengelola di `/akun`, tabel kebijakan
+> `rate-limit.ts`, serta **sunting laporan milik sendiri** yang otomatis kembali
+> ke status `pending`. Verifikasi: `typecheck`, `lint`, `build` (26 rute) lulus;
+> sunting + hapus laporan diuji langsung terhadap Firestore produksi; 8 halaman
+> utama tanpa error konsol.
+> Angka skor pada bagian 1 tetap dipertahankan sebagai baseline agar perbaikan
+> dapat dibandingkan.
+
 ## Metodologi
 
 | Alat | Cakupan |
@@ -81,11 +97,11 @@ Dua rubrik dipakai karena bobot juri lomba berbeda dengan bobot produk nyata.
 | 1 | **P0 — produk** ✅ **diperbaiki** | **Mode default mengosongkan halaman inti.** Pengunjung baru melihat `/proyek` dan `/anggaran` kosong karena seluruh dataset adalah "demo" dan default-nya Mode Resmi. *Perbaikan:* kunjungan pertama kini dibuka dalam Mode Demonstrasi dengan banner + badge wajib; pilihan pengunjung tersimpan. | `components/providers/data-mode-provider.tsx` (`FIRST_VISIT_MODE`); live sebelum perbaikan: `/proyek` 590 karakter, 0 kartu |
 | 2 | **P0 — performa** | **Mobile Performance 45/100**, TBT **7.740 ms**, 20 long task (maks 2.375 ms), TTI 11,9 s. | Lighthouse mobile beranda |
 | 3 | **P0 — proses** | **Tidak ada satu pun tes otomatis, CI, atau monitoring.** Klaim "9 kasus aturan lulus" di AUDIT tidak dapat direproduksi juri karena skripnya ada di `/tmp`. | tidak ada `*.test.*`, `*.spec.*`, `.github/` |
-| 4 | **P1 — higiene** | **`vercel` CLI jadi dependency runtime**: menarik 361 MB `@vercel/*` (dari 1,4 GB `node_modules`) dan **45 kerentanan npm (2 critical, 28 high)**. | `package.json` dependencies; `npm audit --omit=dev` |
+| 4 | **P1 — higiene** ✅ **diperbaiki** | **`vercel` CLI jadi dependency runtime**: menarik 361 MB `@vercel/*` (dari 1,4 GB `node_modules`) dan **45 kerentanan npm (2 critical, 28 high)**. *Perbaikan:* `vercel` pindah ke devDependencies; override `@grpc/grpc-js`, `websocket-driver`, dan `postcss` menutup advisory tanpa upgrade Next.js. | `package.json`; `npm audit --omit=dev` → **0 kerentanan** |
 | 5 | **P1 — penyalahgunaan** | **Tanpa verifikasi email + komentar publik tanpa moderasi + rate limit hanya di `localStorage`.** Siapa pun bisa mendaftar dengan email apa pun lalu mengirim komentar via SDK langsung tanpa batas server. | `auth-provider.tsx` (tanpa `sendEmailVerification`); `firestore.rules` `match /comments` `allow read: if true`; `lib/rate-limit.ts` |
-| 6 | **P1 — integritas** | **Skor dukungan (upvote) bisa digelembungkan.** Aturan hanya mensyaratkan dokumen suara *sudah ada* setelah commit, bukan *baru dibuat* di commit itu, sehingga `upvoteCount + 1` bisa diulang tanpa batas. | `firestore.rules:219–232` |
-| 7 | **P1 — keamanan** | **Tanpa header keamanan**: tidak ada CSP, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`. Hanya HSTS yang ada. | `curl -I https://prajvala.vercel.app/` |
-| 8 | **P1 — legal** | **Tidak ada kebijakan privasi, syarat layanan, atau persetujuan pemrosesan data** padahal mengumpulkan nama, email, wilayah, dan foto. Relevan dengan UU PDP No. 27/2022. | tidak ada rute `/privasi`, `/syarat`; footer hanya `mailto:` |
+| 6 | **P1 — integritas** ✅ **diperbaiki** | **Skor dukungan (upvote) bisa digelembungkan.** Aturan hanya mensyaratkan dokumen suara *sudah ada* setelah commit, bukan *baru dibuat* di commit itu, sehingga `upvoteCount + 1` bisa diulang tanpa batas. *Perbaikan:* kenaikan hanya jika suara belum ada; penurunan hanya jika suara ada. | `firestore.rules` (`existsAfter`/`exists` + `upvoteCount`); rules dideploy ke proyek `prajvala` |
+| 7 | **P1 — keamanan** ✅ **diperbaiki** | **Tanpa header keamanan**: tidak ada CSP, `X-Frame-Options`/`frame-ancestors`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`. Hanya HSTS yang ada. *Perbaikan:* header lengkap dikirim dari `next.config.ts`; CSP hanya di produksi agar HMR tetap berjalan. | `next.config.ts`; dicek di build produksi lokal tanpa error konsol |
+| 8 | **P1 — legal** ✅ **diperbaiki** | **Tidak ada kebijakan privasi, syarat layanan, atau persetujuan pemrosesan data** padahal mengumpulkan nama, email, wilayah, dan foto. Relevan dengan UU PDP No. 27/2022. *Perbaikan:* rute `/privasi`, `/syarat`, `/tentang`, tautan footer, dan persetujuan wajib saat mendaftar. | `app/privasi`, `app/syarat`, `app/tentang`; `components/auth/auth-screen.tsx` |
 | 9 | **P2 — arsitektur** | **i18n diterjemahkan dengan mutasi DOM** (`MutationObserver` + kamus mesin). Cakupan terukur 99% (bagus), tetapi rapuh untuk teks dinamis dan menambah kerja main thread. | `components/ui/dom-translator.tsx`; 88–130 KB kamus per bahasa |
 | 10 | **P2 — skalabilitas** | **Tanpa paginasi & tanpa query server**: `getAllReports()` mengambil seluruh koleksi, dan `/laporan` me-render semuanya. Foto disimpan base64 di dokumen (batas 1 MiB). | `lib/api.ts:218`; `lib/image.ts` |
 
@@ -242,8 +258,8 @@ tetapi main thread yang tersumbat hidrasi + evaluasi skrip.
 
 | Temuan | Lokasi | Dampak |
 | --- | --- | --- |
-| `enforceRateLimit` **ditulis dua kali** identik | `lib/api.ts:36`, `lib/engagement.ts:24` | Perbaikan aturan harus di dua tempat |
-| Kebijakan rate limit **tersebar sebagai angka ajaib** (6/10 menit, 3/1 jam, 30/menit, 3/2 menit) | `api.ts`, `engagement.ts`, `users.ts`, `auth-provider.tsx` | Sulit diaudit; tidak ada tabel kebijakan tunggal |
+| `enforceRateLimit` **ditulis dua kali** identik ✅ **diperbaiki** | `lib/rate-limit.ts` | Kini satu implementasi dipakai `api.ts`, `engagement.ts`, `users.ts`, dan `auth-provider.tsx` |
+| Kebijakan rate limit **tersebar sebagai angka ajaib** (6/10 menit, 3/1 jam, 30/menit, 3/2 menit) ✅ **diperbaiki** | `lib/rate-limit.ts` | Tabel `RATE_LIMIT_POLICIES` menjadi satu sumber kebenaran |
 | Komponen bintang 5 **dua implementasi** | `reports-board.tsx:56`, `validation-section.tsx:52` | Bug a11y yang sama muncul dua kali |
 | Blok kotak pencarian admin **duplikat 45 baris** | `moderation-board.tsx:151–203`, `user-directory.tsx:346–398` | Ekstrak `SearchField` |
 | Kartu statistik **duplikat** | `admin-dashboard.tsx:621`, `account-dashboard.tsx:438` | Ekstrak `StatGrid` |
@@ -273,19 +289,23 @@ tetapi main thread yang tersumbat hidrasi + evaluasi skrip.
 
 | Tingkat | Celah | Detail |
 | --- | --- | --- |
-| **Tinggi** | **Upvote dapat digelembungkan** | `firestore.rules:219–232`: syaratnya `existsAfter(votes/{uid})`, bukan "dokumen suara baru dibuat pada commit ini". Setelah satu kali memilih, klien dapat mengirim `updateDoc(report, {upvoteCount: increment(1)})` berulang. Bandingkan dengan reaksi yang benar: memakai `likeDelta(before, after)` sehingga delta harus berasal dari perubahan dokumen reaksi. **Perbaikan:** tambahkan `&& !exists(.../votes/$(request.auth.uid))` pada cabang +1. *(Keyakinan tinggi dari pembacaan aturan; verifikasi di emulator sebelum klaim final.)* |
+| **Tinggi** | **Upvote dapat digelembungkan** ✅ **diperbaiki** | `firestore.rules`: syaratnya kini `existsAfter(votes/{uid})` **dan** `!exists(votes/{uid})` pada cabang +1, serta `exists(...)` pada cabang −1. Rules sudah dideploy ke proyek `prajvala` dan lolos kompilasi. |
 | **Tinggi** | **Komentar publik tanpa moderasi** | `match /comments` `allow read: if true`, tidak ada `moderationStatus`. Komentar tampil seketika. |
 | **Tinggi** | **Tanpa verifikasi email & tanpa App Check** | Registrasi langsung aktif; penulisan bisa dilakukan lewat SDK di luar aplikasi. |
 | **Sedang** | **Passcode admin bukan kontrol keamanan** | `lib/admin-passcode.ts:20` menyimpan **SHA-256 dari 6 digit** di bundel klien. Bisa di-brute-force offline dalam milidetik; kunci 5 percobaan ada di `localStorage` (bisa dihapus). Sudah didokumentasikan sebagai lapisan UX — jangan dipresentasikan sebagai keamanan. |
-| **Sedang** | **Tanpa header keamanan** | Tidak ada CSP/XFO/`frame-ancestors`/`Referrer-Policy`/`X-Content-Type-Options`. Halaman masuk dapat di-iframe (clickjacking). |
+| **Sedang** | **Tanpa header keamanan** ✅ **diperbaiki** | `next.config.ts` kini mengirim CSP produksi, HSTS, `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `Referrer-Policy`, `X-Content-Type-Options`, `Permissions-Policy`, dan COOP. `poweredByHeader` dimatikan. |
 | **Sedang** | **Laporan `pending` kini publik** (perubahan bagian 31) | Foto & isi laporan yang belum dimoderasi tampil ke semua pengunjung. Trade-off yang dipilih sadar; sebaiknya sembunyikan foto sampai `verified`, atau tampilkan dengan blur + label. |
 | **Rendah** | **`Access-Control-Allow-Origin: *` pada HTML** | Tidak berbahaya untuk HTML, tetapi menandakan konfigurasi header belum disengaja. |
-| **Rendah** | **45 kerentanan npm** | 2 critical (`cross-spawn`, `tar`) & 28 high, hampir semuanya dari `@vercel/*` yang hanya dipakai saat deploy — bukan jalur runtime browser. Tetap harus dirapikan agar audit bersih. |
+| **Rendah** | **45 kerentanan npm** ✅ **diperbaiki** | Semula 2 critical (`cross-spawn`, `tar`) dan 28 high, hampir semuanya dari `@vercel/*`. Setelah `vercel` dipindah ke devDependencies dan override dependensi transitif, `npm audit --omit=dev` melaporkan **0 kerentanan** pada dependensi produksi. |
 
 ### 6.3 Catatan privasi produk
 
-- Belum ada **dasar hukum & masa retensi** data laporan/foto.
-- Belum ada **persetujuan eksplisit** saat registrasi maupun saat mengirim foto.
+- **Dasar hukum & masa retensi** kini dijelaskan di `/privasi` (termasuk hak
+  akses, koreksi, dan penghapusan). ✅
+- **Persetujuan eksplisit** diminta saat registrasi dan saat mengirim laporan;
+  formulir menautkan Syarat & Ketentuan serta Kebijakan Privasi. ✅
+- Sisa pekerjaan: verifikasi email, App Check, dan penghapusan otomatis data
+  yang melewati masa retensi.
 - Belum ada **jalur permintaan penghapusan data** selain hapus akun.
 - Field `authorConsent` ada di `types/index.ts:217` tetapi tidak pernah dipakai.
 

@@ -14,6 +14,9 @@ const PUBLIC_ROUTES: {
   { path: "/laporan", changeFrequency: "daily", priority: 0.8 },
   { path: "/informasi", changeFrequency: "monthly", priority: 0.7 },
   { path: "/write-up", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/tentang", changeFrequency: "monthly", priority: 0.5 },
+  { path: "/privasi", changeFrequency: "yearly", priority: 0.3 },
+  { path: "/syarat", changeFrequency: "yearly", priority: 0.3 },
 ];
 
 /**

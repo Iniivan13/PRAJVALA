@@ -248,7 +248,9 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
 
       <div className="container-page relative py-7 sm:py-10 lg:py-12">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_460px] lg:gap-8">
-          <aside className="relative hidden overflow-hidden border-4 border-pixel-line bg-pixel-wood-darker p-1.5 shadow-panel lg:flex lg:flex-col">
+          {/* A plain div, not <aside>: this panel lives inside <main>, and a
+              complementary landmark nested in main trips axe's top-level rule. */}
+          <div className="relative hidden overflow-hidden border-4 border-pixel-line bg-pixel-wood-darker p-1.5 shadow-panel lg:flex lg:flex-col">
             <div className="flex flex-1 flex-col border-[3px] border-pixel-line bg-pixel-wood-dark p-6 text-pixel-cream">
               <Logo theme="dark" showTagline />
 
@@ -307,7 +309,7 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                 </p>
               </div>
             </div>
-          </aside>
+          </div>
 
           <div className="motion-reduce:animate-none">
             <div className="border-4 border-pixel-line bg-pixel-wood-darker p-1.5 shadow-panel">
@@ -581,6 +583,27 @@ export function AuthScreen({ mode, redirectTo }: AuthScreenProps) {
                             dan dapat dihapus kapan saja.
                           </span>
                         </label>
+                        <p className="-mt-1 px-1 text-[9px] leading-relaxed text-pixel-ink/70">
+                          Dengan membuat akun, Anda menyetujui{" "}
+                          <Link
+                            href="/syarat"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-pixel-wood-cta underline decoration-2 underline-offset-2 hover:text-pixel-line"
+                          >
+                            Syarat &amp; Ketentuan
+                          </Link>{" "}
+                          dan{" "}
+                          <Link
+                            href="/privasi"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-pixel-wood-cta underline decoration-2 underline-offset-2 hover:text-pixel-line"
+                          >
+                            Kebijakan Privasi
+                          </Link>
+                          .
+                        </p>
 
                         <button
                           type="submit"

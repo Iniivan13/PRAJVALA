@@ -31,7 +31,11 @@ import {
 } from "react";
 import { REGIONS } from "@/lib/data";
 import { NOTIFICATIONS } from "@/lib/notify";
-import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
+import {
+  checkRateLimit,
+  RATE_LIMIT_POLICIES,
+  resetRateLimit,
+} from "@/lib/rate-limit";
 import type { AuthResult, RegisterInput, UserProfile } from "@/types";
 import { createFirebaseClient, isFirebaseConfigured } from "@/utils/firebase/client";
 
@@ -259,10 +263,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
-      const limited = checkRateLimit(`login:${normalized}`, {
-        action: "mencoba masuk",
-        rule: { limit: 6, windowMs: 10 * 60 * 1000 },
-      });
+      const limited = checkRateLimit(
+        `login:${normalized}`,
+        RATE_LIMIT_POLICIES.login,
+      );
       if (limited) return { ok: false, error: limited };
 
       try {
@@ -311,10 +315,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const normalized = normalizeEmail(input.email);
     const displayName = normalizeName(input.name);
 
-    const limited = checkRateLimit(`register:${normalized}`, {
-      action: "mendaftar akun",
-      rule: { limit: 3, windowMs: 60 * 60 * 1000 },
-    });
+    const limited = checkRateLimit(
+      `register:${normalized}`,
+      RATE_LIMIT_POLICIES.register,
+    );
     if (limited) return { ok: false, error: limited };
 
     try {
@@ -371,10 +375,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       };
     }
 
-    const limited = checkRateLimit(`reset:${normalized}`, {
-      action: "meminta atur ulang kata sandi",
-      rule: { limit: 3, windowMs: 15 * 60 * 1000 },
-    });
+    const limited = checkRateLimit(
+      `reset:${normalized}`,
+      RATE_LIMIT_POLICIES.passwordReset,
+    );
     if (limited) return { ok: false, error: limited };
 
     try {
@@ -451,10 +455,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return { ok: false, error: "Kata sandi baru harus berbeda dari yang sekarang." };
       }
 
-      const limited = checkRateLimit(`password:${current.uid}`, {
-        action: "mengubah kata sandi",
-        rule: { limit: 5, windowMs: 15 * 60 * 1000 },
-      });
+      const limited = checkRateLimit(
+        `password:${current.uid}`,
+        RATE_LIMIT_POLICIES.passwordChange,
+      );
       if (limited) return { ok: false, error: limited };
 
       try {

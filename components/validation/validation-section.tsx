@@ -11,6 +11,7 @@ import {
   Loader2,
   MapPin,
   MessageSquare,
+  Pencil,
   ShieldCheck,
   Star,
   ThumbsUp,
@@ -82,7 +83,8 @@ export function ValidationSection({ project }: { project: Project }) {
   const [voteError, setVoteError] = useState("");
   const [filter, setFilter] = useState<FilterValue>("Semua");
   const [isFormOpen, setIsFormOpen] = useState(false);
-  const [success, setSuccess] = useState(false);
+  const [editTarget, setEditTarget] = useState<CitizenReport | null>(null);
+  const [success, setSuccess] = useState<null | "submitted" | "updated">(null);
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -154,7 +156,7 @@ export function ValidationSection({ project }: { project: Project }) {
 
   useEffect(() => {
     if (!success) return;
-    const timer = window.setTimeout(() => setSuccess(false), 9000);
+    const timer = window.setTimeout(() => setSuccess(null), 9000);
     return () => window.clearTimeout(timer);
   }, [success]);
 
@@ -320,7 +322,16 @@ export function ValidationSection({ project }: { project: Project }) {
     // lain ke dataset percontohan.
     setUserReports((previous) => [report, ...previous]);
     setIsFormOpen(false);
-    setSuccess(true);
+    setSuccess("submitted");
+    setFilter("Semua");
+  };
+
+  const handleUpdated = (report: CitizenReport) => {
+    setUserReports((previous) =>
+      previous.map((item) => (item.id === report.id ? report : item)),
+    );
+    setEditTarget(null);
+    setSuccess("updated");
     setFilter("Semua");
   };
 
@@ -539,17 +550,20 @@ export function ValidationSection({ project }: { project: Project }) {
             </span>
             <div>
               <p className="text-[11.5px] font-bold text-emerald-900">
-                Laporan berhasil dikirim
+                {success === "updated"
+                  ? "Perubahan laporan disimpan"
+                  : "Laporan berhasil dikirim"}
               </p>
               <p className="mt-0.5 text-[10.5px] leading-relaxed text-emerald-800">
-                Terima kasih. Laporan Anda masuk antrean tinjauan pengelola. Skor
-                validasi diperbarui setelah laporan diverifikasi.
+                {success === "updated"
+                  ? "Laporan kembali masuk antrean tinjauan pengelola. Badge verifikasi lama tidak berlaku untuk isi yang baru."
+                  : "Terima kasih. Laporan Anda masuk antrean tinjauan pengelola. Skor validasi diperbarui setelah laporan diverifikasi."}
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={() => setSuccess(false)}
+            onClick={() => setSuccess(null)}
             className="shrink-0 border-2 border-pixel-line bg-white p-1 text-pixel-line hover:bg-pixel-sun"
             aria-label="Tutup notifikasi"
           >
@@ -966,6 +980,17 @@ export function ValidationSection({ project }: { project: Project }) {
                     />
                     Membantu · {formatNumber(upvoteCount)}
                   </button>
+                  {report.isUserSubmitted && report.source === "firebase" ? (
+                    <button
+                      type="button"
+                      onClick={() => setEditTarget(report)}
+                      className="inline-flex min-h-8 items-center gap-1 border-2 border-transparent px-2 py-1 text-[9.5px] font-semibold text-pixel-ink/75 hover:border-pixel-line hover:bg-pixel-sun/60 hover:text-pixel-line"
+                      aria-label={`Ubah laporan ${report.author} tentang ${project.name}`}
+                    >
+                      <Pencil size={10} aria-hidden="true" />
+                      Ubah
+                    </button>
+                  ) : null}
                   {(report.isUserSubmitted || isAdmin) && report.source === "firebase" ? (
                     deleteTarget === report.id ? (
                       <span className="inline-flex items-center gap-1.5 border-2 border-rose-700 bg-rose-50 px-1.5 py-0.5 text-[9.5px] font-semibold text-rose-900">
@@ -1057,6 +1082,15 @@ export function ValidationSection({ project }: { project: Project }) {
           project={project}
           onClose={() => setIsFormOpen(false)}
           onSubmitted={handleSubmitted}
+        />
+      ) : null}
+
+      {editTarget ? (
+        <ReportForm
+          project={project}
+          initialReport={editTarget}
+          onClose={() => setEditTarget(null)}
+          onSubmitted={handleUpdated}
         />
       ) : null}
     </section>

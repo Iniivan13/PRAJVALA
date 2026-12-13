@@ -220,16 +220,76 @@ service cloud.firestore {
           && (
             (
               request.resource.data.upvoteCount == resource.data.upvoteCount + 1
+              // Naikkan hanya jika suara ini belum ada sebelumnya. Tanpa
+              // `!exists`, klien dapat menaikkan angka berulang kali selama
+              // dokumen suara lama masih ada.
+              && !exists(
+                /databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)
+              )
               && existsAfter(
                 /databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)
               )
             )
             || (
               request.resource.data.upvoteCount == resource.data.upvoteCount - 1
+              // Turunkan hanya jika suara ini memang pernah tercatat.
+              && exists(
+                /databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)
+              )
               && !existsAfter(
                 /databases/$(database)/documents/reports/$(reportId)/votes/$(request.auth.uid)
               )
             )
+          )
+        )
+        // Pemilik laporan boleh memperbaiki isi laporannya sendiri. Setiap
+        // perubahan mengembalikan status ke `pending`, sehingga badge
+        // verifikasi lama tidak otomatis menempel pada isi yang baru.
+        // `authorName`, `projectId`, `regionId`, dan `upvoteCount` sengaja
+        // tidak termasuk allowlist.
+        || (
+          exists(/databases/$(database)/documents/reportPrivate/$(reportId))
+          && get(/databases/$(database)/documents/reportPrivate/$(reportId))
+            .data.authorId == request.auth.uid
+          && (!('official' in resource.data) || resource.data.official != true)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'suitability',
+            'rating',
+            'comment',
+            'photoUrl',
+            'verified',
+            'moderationStatus',
+            'moderationNote',
+            'moderatedAt'
+          ])
+          && request.resource.data.suitability in [
+            'Sesuai Target',
+            'Terlambat',
+            'Indikasi Kejanggalan'
+          ]
+          && request.resource.data.rating is number
+          && request.resource.data.rating >= 1
+          && request.resource.data.rating <= 5
+          && request.resource.data.comment is string
+          && request.resource.data.comment.size() >= 20
+          && request.resource.data.comment.size() <= 2000
+          && (
+            !('photoUrl' in request.resource.data)
+            || request.resource.data.photoUrl == null
+            || (
+              request.resource.data.photoUrl is string
+              && request.resource.data.photoUrl.size() <= 720000
+            )
+          )
+          && request.resource.data.verified == false
+          && request.resource.data.moderationStatus == 'pending'
+          && (
+            !('moderationNote' in request.resource.data)
+            || request.resource.data.moderationNote == null
+          )
+          && (
+            !('moderatedAt' in request.resource.data)
+            || request.resource.data.moderatedAt == null
           )
         )
         || (

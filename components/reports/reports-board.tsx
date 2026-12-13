@@ -122,9 +122,10 @@ export function ReportsBoard() {
     };
   }, [isDemonstration, user?.id, isAdmin]);
 
-  const baseReports = isDemonstration
-    ? [...liveReports, ...CITIZEN_REPORTS]
-    : liveReports;
+  const baseReports = useMemo(
+    () => (isDemonstration ? [...liveReports, ...CITIZEN_REPORTS] : liveReports),
+    [isDemonstration, liveReports],
+  );
 
   const reports = useMemo(() => {
     const withProject = baseReports

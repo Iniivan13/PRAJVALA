@@ -86,6 +86,9 @@ Repositori ini berisi satu aplikasi Next.js (App Router) yang mencakup:
   `.txt`, pustaka sumber publik, FAQ, dan glosarium.
 - **Write Up (`/write-up`)** — halaman jurnal yang disusun dari FAQ (bab) dan
   glosarium (apendiks) dengan daftar isi lengket.
+- **Halaman legal (`/privasi`, `/syarat`, `/tentang`)** — kebijakan privasi,
+  syarat layanan, dan penjelasan platform dengan daftar isi, versi, serta
+  tanggal berlaku. Tautan tersedia di footer dan formulir pendaftaran.
 - **Pemilih wilayah** — data seluruh halaman mengikuti wilayah yang dipilih
   (`Semua wilayah`, `Kota Depok`, `Cibinong`, `TB Simatupang`) dan pilihannya
   tersimpan di perangkat. Wilayah lama (Tanjung Barat, Sukamaju, Tembalang)
@@ -102,6 +105,9 @@ Repositori ini berisi satu aplikasi Next.js (App Router) yang mencakup:
   dapat membaca dan menjelajah, tetapi kontribusi memerlukan akun.
 - Dasbor `/akun` menampilkan identitas, wilayah pantau, riwayat laporan,
   distribusi status kesesuaian, jumlah dukungan, dan aksi cepat.
+- Pemilik laporan dapat **mengubah laporannya sendiri**. Setiap perubahan
+  mengembalikan laporan ke antrean tinjauan sehingga badge verifikasi lama tidak
+  menempel pada isi yang baru.
 - Ganti kata sandi dengan reautentikasi, serta hapus akun (profil + akun
   Firebase) tanpa menghapus laporan yang sudah terkirim.
 
@@ -620,6 +626,19 @@ sosial mengambil ulang (re-scrape) URL; platform umumnya menyimpan cache.
 - **Log audit tidak dapat diubah atau dihapus** dari klien.
 - **Sumber publik dibatasi** ke Google Drive/Docs resmi; tidak ada pencarian
   bebas, pengunduhan otomatis, atau pengambilan kredensial.
+- **Header keamanan produksi** dikirim dari `next.config.ts`: CSP yang
+  membatasi skrip/gambar/koneksi, HSTS, `X-Frame-Options: DENY`,
+  `frame-ancestors 'none'`, `Referrer-Policy`, `X-Content-Type-Options`,
+  `Permissions-Policy`, dan COOP. Header `X-Powered-By` dimatikan.
+- **Kebijakan pembatas laju terpusat** di `lib/rate-limit.ts`; angka magic
+  tidak lagi tersebar di beberapa modul.
+- **Sunting laporan mengembalikan status ke `pending`** dan menghapus catatan
+  moderasi lama, sehingga badge verifikasi tidak menempel pada isi baru.
+- **Halaman `/privasi`, `/syarat`, dan `/tentang`** tersedia; pendaftaran
+  mewajibkan persetujuan eksplisit dan menautkan kedua dokumen legal.
+- **Dependensi produksi bersih**: `npm audit --omit=dev` melaporkan
+  **0 kerentanan** setelah `vercel` dipindah ke devDependencies dan dependensi
+  transitif (`@grpc/grpc-js`, `websocket-driver`, `postcss`) di-override.
 - Halaman akun/auth/admin ditandai `noindex` dan diblokir dari crawler.
 
 ## Deploy

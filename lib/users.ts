@@ -6,7 +6,7 @@ import {
   updateDoc,
   type DocumentData,
 } from "firebase/firestore";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { enforceRateLimit, RATE_LIMIT_POLICIES } from "@/lib/rate-limit";
 import type { UserRole } from "@/types";
 import { createFirebaseClient } from "@/utils/firebase/client";
 
@@ -167,15 +167,13 @@ export async function getAllUsers(): Promise<ManagedUser[]> {
   return users;
 }
 
-function rateLimitFor(action: string, actorId: string): void {
-  const message = checkRateLimit(`admin:${action}:${actorId}`, {
-    action:
-      action === "role"
-        ? "mengubah peran pengguna"
-        : "mengubah status penangguhan pengguna",
-    rule: { limit: 10, windowMs: 10 * 60 * 1000 },
-  });
-  if (message) throw new Error(message);
+function rateLimitFor(action: "role" | "suspend", actorId: string): void {
+  enforceRateLimit(
+    `admin:${action}:${actorId}`,
+    action === "role"
+      ? RATE_LIMIT_POLICIES.adminRole
+      : RATE_LIMIT_POLICIES.adminSuspend,
+  );
 }
 
 function requireAdminClient(): NonNullable<ReturnType<typeof createFirebaseClient>> {
